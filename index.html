@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Matyho trenažér – Výuka piana (MIDI)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    body {
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      transition: background 0.35s ease;
+    }
+    body.theme-classic {
+      background: radial-gradient(circle at top, #111827 0%, #0b0f19 70%);
+    }
+    body.theme-space {
+      background: radial-gradient(circle at 20% 10%, #31105f 0%, #090d24 55%, #030511 100%);
+    }
+    body.theme-dungeon {
+      background: radial-gradient(circle at 50% 0%, #3b1d12 0%, #171210 60%, #090706 100%);
+    }
+
+    /* 3D klaviatura s odlesky */
+    .piano-chassis {
+      background: linear-gradient(180deg, #1e293b 0%, #090d16 100%);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.14),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.85),
+        0 12px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .piano-white {
+      position: relative;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 18%, rgba(15,23,42,0.08) 88%, rgba(15,23,42,0.22) 100%),
+        linear-gradient(180deg, #ffffff 0%, #f8fafc 58%, #e2e8f0 90%, #cbd5e1 100%);
+      border: 1px solid #64748b;
+      border-top: 1px solid #ffffff;
+      border-bottom-left-radius: 9px;
+      border-bottom-right-radius: 9px;
+      box-shadow:
+        0 7px 0 #94a3b8,
+        0 10px 14px rgba(0, 0, 0, 0.55),
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -6px 8px rgba(148, 163, 184, 0.35);
+      transform: translateY(0);
+      transition: transform 0.06s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.06s ease, filter 0.1s ease;
+    }
+    .piano-white::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 24%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+      border-radius: 0 0 8px 8px;
+      pointer-events: none;
+    }
+    body.theme-space .piano-white {
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 20%, rgba(67,56,202,0.16) 100%),
+        linear-gradient(180deg, #ffffff 0%, #eef2ff 60%, #c7d2fe 92%, #a5b4fc 100%);
+      box-shadow:
+        0 7px 0 #6366f1,
+        0 10px 14px rgba(0, 0, 0, 0.6),
+        inset 0 2px 3px rgba(255, 255, 255, 0.95);
+    }
+    body.theme-dungeon .piano-white {
+      background:
+        linear-gradient(90deg, rgba(255,251,235,0.8) 0%, rgba(255,251,235,0) 20%, rgba(146,64,14,0.18) 100%),
+        linear-gradient(180deg, #fffbeb 0%, #fef3c7 60%, #fde68a 92%, #f59e0b 100%);
+      box-shadow:
+        0 7px 0 #b45309,
+        0 10px 14px rgba(0, 0, 0, 0.6),
+        inset 0 2px 3px rgba(255, 255, 255, 0.95);
+    }
+
+    .piano-white:active, .piano-white.active-key {
+      transform: translateY(5px);
+      box-shadow:
+        0 2px 0 #94a3b8,
+        0 3px 6px rgba(0, 0, 0, 0.5),
+        inset 0 3px 6px rgba(99, 102, 241, 0.25);
+      filter: brightness(0.97);
+    }
+    .piano-white.hit-correct {
+      transform: translateY(5px);
+      background: linear-gradient(180deg, #dcfce7 0%, #4ade80 65%, #22c55e 100%) !important;
+      box-shadow:
+        0 2px 0 #15803d,
+        0 0 18px rgba(74, 222, 128, 0.75),
+        inset 0 2px 4px rgba(255, 255, 255, 0.7) !important;
+    }
+    .piano-white.hit-wrong {
+      transform: translateY(5px);
+      background: linear-gradient(180deg, #fee2e2 0%, #f87171 65%, #ef4444 100%) !important;
+      box-shadow:
+        0 2px 0 #991b1b,
+        0 0 18px rgba(248, 113, 113, 0.75),
+        inset 0 2px 4px rgba(255, 255, 255, 0.6) !important;
+    }
+
+    .piano-black {
+      position: absolute;
+      top: 0;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 35%, rgba(0,0,0,0.45) 100%),
+        linear-gradient(180deg, #475569 0%, #1e293b 22%, #0f172a 78%, #020617 100%);
+      border: 1px solid #020617;
+      border-top: 1px solid #64748b;
+      border-bottom-left-radius: 7px;
+      border-bottom-right-radius: 7px;
+      box-shadow:
+        0 6px 0 #020617,
+        0 10px 14px rgba(0, 0, 0, 0.85),
+        inset 0 1px 2px rgba(255, 255, 255, 0.35),
+        inset 0 -4px 5px rgba(255, 255, 255, 0.08);
+      z-index: 20;
+      transform: translateY(0);
+      transition: transform 0.06s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.06s ease;
+    }
+    .piano-black::before {
+      content: "";
+      position: absolute;
+      top: 4%;
+      left: 16%;
+      right: 16%;
+      height: 36%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .piano-black:active, .piano-black.active-key {
+      transform: translateY(4px);
+      box-shadow:
+        0 2px 0 #020617,
+        0 4px 6px rgba(0, 0, 0, 0.8),
+        inset 0 2px 4px rgba(129, 140, 248, 0.45);
+    }
+    .piano-black.hit-correct {
+      transform: translateY(4px);
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 75%, #14532d 100%) !important;
+      box-shadow: 0 2px 0 #14532d, 0 0 16px rgba(34, 197, 94, 0.8) !important;
+    }
+    .piano-black.hit-wrong {
+      transform: translateY(4px);
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 75%, #7f1d1d 100%) !important;
+      box-shadow: 0 2px 0 #7f1d1d, 0 0 16px rgba(239, 68, 68, 0.8) !important;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 146, 60, 0.45); }
+      50% { box-shadow: 0 0 16px 2px rgba(251, 146, 60, 0.75); }
+    }
+    .combo-hot {
+      animation: pulseGlow 1.1s infinite;
+    }
+
+    input[type="range"] {
+      accent-color: #6366f1;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="theme-classic min-h-screen flex flex-col justify-between pb-24">
+
+  <!-- Horní lišta -->
+  <header class="bg-slate-900/90 border-b border-slate-800 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30 backdrop-blur">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white shadow-md shadow-indigo-500/30">
+        🎹
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-base sm:text-lg leading-tight text-white">Matyho trenažér</h1>
+          <span id="total-stars-badge" class="text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full">
+            ⭐ 0
+          </span>
+        </div>
+        <p id="midi-status-text" class="text-[11px] text-slate-400">MIDI nepřipojeno (hraj dotykem / klávesnicí)</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btn-connect-midi" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-xs sm:text-sm font-semibold text-white flex items-center gap-1.5 shadow transition">
+        <span>🔌</span>
+        <span id="btn-midi-label">Připojit MIDI klávesy</span>
+      </button>
+      <button id="btn-toggle-settings" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1 transition">
+        <span>⚙️</span>
+        <span>Nastavení</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hlavní obsah -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 pt-2.5 flex flex-col gap-2.5">
+
+    <!-- Lišta úrovní s hvězdičkami -->
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="levels-bar"></div>
+
+    <!-- Výběr písničky + Mini-výzvy + Kombo lišta -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5 bg-slate-900/95 border border-slate-700/80 rounded-xl px-2.5 py-1 text-xs">
+          <span class="text-amber-300 font-semibold">🎶 Písnička:</span>
+          <select id="song-select" class="bg-slate-950 text-white font-semibold rounded-lg px-2 py-1 border border-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer">
+            <option value="none">🎲 Náhodné noty (podle levelu)</option>
+          </select>
+        </div>
+
+        <div class="flex bg-slate-900/90 p-1 rounded-xl border border-slate-800 text-xs gap-1">
+          <button data-challenge="normal" class="challenge-btn px-2.5 py-1 rounded-lg font-semibold bg-emerald-600 text-white transition">🎯 Běžný</button>
+          <button data-challenge="sprint" class="challenge-btn px-2.5 py-1 rounded-lg font-medium text-slate-300 hover:text-white transition">⚡ Sprint</button>
+          <button data-challenge="flawless" class="challenge-btn px-2.5 py-1 rounded-lg font-medium text-slate-300 hover:text-white transition">💎 Bez chyby</button>
+        </div>
+      </div>
+
+      <div id="combo-badge" class="px-3 py-1 rounded-xl bg-slate-900/90 border border-slate-800 text-xs font-bold text-slate-300 flex items-center gap-1.5 transition">
+        <span id="combo-icon">✨</span>
+        <span id="combo-text">Kombo: 0×</span>
+      </div>
+    </div>
+
+    <!-- Statistiky, postup v levelu a režimy -->
+    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 sm:gap-4">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Postup</div>
+          <div class="text-base sm:text-lg font-bold text-emerald-400">
+            <span id="stat-progress">0</span><span class="text-slate-400 text-xs font-normal"> / <span id="stat-goal">20</span> not</span>
+          </div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Chyby</div>
+          <div id="stat-wrong" class="text-base sm:text-lg font-bold text-rose-400">0</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Rychlost</div>
+          <div id="stat-bpm" class="text-base sm:text-lg font-bold text-cyan-300">35</div>
+        </div>
+        <div id="timer-box" class="hidden">
+          <div class="text-[10px] uppercase tracking-wider text-amber-400">Čas</div>
+          <div id="stat-timer" class="text-base sm:text-lg font-bold text-amber-300">60 s</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Nejlepší skóre</div>
+          <div id="stat-best" class="text-sm sm:text-base font-bold text-indigo-300">0</div>
+        </div>
+      </div>
+
+      <!-- Přepínač herního režimu -->
+      <div class="flex bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
+        <button data-mode="wait" class="mode-btn px-2.5 py-1 rounded-md font-medium bg-indigo-600 text-white transition">Čekat</button>
+        <button data-mode="flow" class="mode-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">Plynule</button>
+        <button data-mode="timed" class="mode-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">Výzva 60s</button>
+      </div>
+    </div>
+
+    <!-- Ukazatel průběhu levelu / písničky -->
+    <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+      <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-150" style="width: 0%;"></div>
+    </div>
+
+    <!-- Notová osnova (Canvas) -->
+    <div id="staff-wrapper" class="relative rounded-2xl border-2 border-slate-700 shadow-2xl overflow-hidden transition-colors duration-300 bg-slate-100">
+      <div class="absolute top-2 left-3 right-3 flex justify-between items-center pointer-events-none z-10 gap-2">
+        <span id="feedback-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800/85 text-white shadow truncate">
+          Zahraj notu na hrací čáře
+        </span>
+        <span id="clef-badge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-200/90 text-slate-700 border border-slate-300 shrink-0">
+          Houslový klíč
+        </span>
+      </div>
+      <canvas id="staff-canvas" class="w-full h-[220px] sm:h-[250px] block"></canvas>
+    </div>
+
+    <!-- Ovládání zobrazené klaviatury -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <div class="flex items-center gap-1.5">
+        <button id="btn-oct-down" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">
+          ◀ Oktáva
+        </button>
+        <span id="keyboard-range-label" class="text-xs font-mono text-slate-300 px-1.5">C4 – C5</span>
+        <button id="btn-oct-up" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">
+          Oktáva ▶
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-xs">
+        <span class="text-slate-400 px-1.5 hidden sm:inline">Zobrazit:</span>
+        <button data-octaves="1" class="oct-count-btn px-2.5 py-0.5 rounded bg-indigo-600 text-white font-semibold">1 oktáva</button>
+        <button data-octaves="2" class="oct-count-btn px-2.5 py-0.5 rounded text-slate-400 hover:text-white">2 oktávy</button>
+        <button data-octaves="3" class="oct-count-btn px-2.5 py-0.5 rounded text-slate-400 hover:text-white">3 oktávy</button>
+      </div>
+    </div>
+
+    <!-- Virtuální 3D klaviatura -->
+    <div id="piano-container" class="piano-chassis relative w-full h-40 sm:h-48 p-2 rounded-2xl border border-slate-700/80 select-none">
+      <!-- Klávesy se vygenerují přes JS -->
+    </div>
+
+  </main>
+
+  <!-- Samostatná záložka / okno Nastavení -->
+  <div id="settings-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <section class="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between gap-2">
+        <h2 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
+          <span>⚙️</span>
+          <span>Nastavení</span>
+        </h2>
+        <button id="btn-close-settings" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+          Hotovo ✓
+        </button>
+      </div>
+
+      <div class="px-4 pt-2.5 bg-slate-950/40 border-b border-slate-800 flex gap-2 text-xs font-semibold">
+        <button type="button" data-stab="training" class="stab-btn px-3.5 py-2 rounded-t-lg border-b-2 border-indigo-500 text-white bg-slate-900 transition">
+          🎯 Trénink a motivy
+        </button>
+        <button type="button" data-stab="aids" class="stab-btn px-3.5 py-2 rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-white transition">
+          🎨 Pomůcky a pravidla
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3.5 text-sm">
+
+        <div id="stab-training" class="stab-content flex flex-col gap-3.5">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-amber-300">🎨 Motiv vzhledu (odemyká se hvězdičkami)</span>
+              <span id="theme-stars-info" class="text-slate-400 font-mono">Máš 0 ★</span>
+            </div>
+            <div id="theme-buttons" class="grid grid-cols-3 gap-2 text-xs">
+              <button type="button" data-theme="classic" class="theme-btn px-2.5 py-2 rounded-lg border font-semibold transition">
+                🎹 Klasik<br><span class="text-[10px] opacity-80">Zdarma</span>
+              </button>
+              <button type="button" data-theme="space" class="theme-btn px-2.5 py-2 rounded-lg border font-semibold transition">
+                🚀 Vesmír<br><span id="theme-req-space" class="text-[10px] opacity-80">Potřeba 3 ★</span>
+              </button>
+              <button type="button" data-theme="dungeon" class="theme-btn px-2.5 py-2 rounded-lg border font-semibold transition">
+                🗡️ Podzemí<br><span id="theme-req-dungeon" class="text-[10px] opacity-80">Potřeba 6 ★</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-emerald-300">🏁 Počet not k dokončení levelu (u náhodných not)</span>
+              <strong id="label-goal" class="text-white font-mono">20 not</strong>
+            </div>
+            <input id="slider-goal" type="range" min="5" max="50" step="5" value="20" class="w-full cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
+              <span>5 not</span>
+              <span>20 not (základ)</span>
+              <span>50 not</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-semibold text-indigo-300">🎯 Rozsah procvičovaných not (Od – Do)</span>
+              <span id="range-preview-badge" class="text-xs bg-indigo-950 text-indigo-200 border border-indigo-700/60 px-2 py-0.5 rounded-md font-mono">
+                C4 – E4 (3 noty)
+              </span>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-preset="C4:E4" class="preset-btn px-2.5 py-1 rounded bg-slate-800 hover:bg-indigo-600 text-xs text-slate-200 transition">Jen C–D–E</button>
+              <button type="button" data-preset="C4:G4" class="preset-btn px-2.5 py-1 rounded bg-slate-800 hover:bg-indigo-600 text-xs text-slate-200 transition">C–G (5 not)</button>
+              <button type="button" data-preset="C4:C5" class="preset-btn px-2.5 py-1 rounded bg-slate-800 hover:bg-indigo-600 text-xs text-slate-200 transition">1 oktáva (C4–C5)</button>
+              <button type="button" data-preset="F3:C4" class="preset-btn px-2.5 py-1 rounded bg-slate-800 hover:bg-indigo-600 text-xs text-slate-200 transition">Bas (F3–C4)</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                  <span>Od noty:</span>
+                  <strong id="label-min-note" class="text-white">C4</strong>
+                </div>
+                <input id="slider-min-note" type="range" min="0" max="21" value="7" class="w-full cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                  <span>Do noty:</span>
+                  <strong id="label-max-note" class="text-white">E4</strong>
+                </div>
+                <input id="slider-max-note" type="range" min="0" max="21" value="9" class="w-full cursor-pointer" />
+              </div>
+            </div>
+            <div id="active-notes-list" class="text-[11px] text-slate-400 font-mono">
+              Vybrané noty: C4, D4, E4
+            </div>
+          </div>
+
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-200">🐢🐇 Rychlost jízdy not</span>
+                <strong id="label-bpm" class="text-indigo-300 font-mono">35</strong>
+              </div>
+              <input id="slider-bpm" type="range" min="5" max="140" step="1" value="35" class="w-full cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
+                <span>5 (velmi pomalu)</span>
+                <span>50 (středně)</span>
+                <span>140 (rychle)</span>
+              </div>
+            </div>
+
+            <label class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2 cursor-pointer text-xs">
+              <span>⚡ Zrychlovat o +5 po každých 10 odehraných notách</span>
+              <input id="opt-auto-accel" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+            </label>
+          </div>
+        </div>
+
+        <div id="stab-aids" class="stab-content hidden flex flex-col gap-2.5 text-xs">
+          <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+            <span>🎨 Barevné noty (Boomwhackers)</span>
+            <input id="opt-colors" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
+          </label>
+          <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+            <span>🖐️ Čísla prstů (1–5)</span>
+            <input id="opt-fingers" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
+          </label>
+          <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+            <span>🔤 Názvy not pod kuličkou</span>
+            <input id="opt-names" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+          </label>
+          <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+            <span>🔀 Neopakovat stejnou notu hned</span>
+            <input id="opt-no-repeat" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
+          </label>
+          <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+            <span>🔔 Zvuková odezva a fanfáry</span>
+            <input id="opt-sfx" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
+          </label>
+          <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+            <span>♯ Půltóny (křížky)</span>
+            <input id="opt-accidentals" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+          </label>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- Modální okno: Level / Písnička dokončena -->
+  <div id="level-complete-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl max-w-sm w-full p-5 shadow-2xl flex flex-col items-center text-center gap-3">
+      <div id="complete-stars" class="text-3xl tracking-wider">⭐⭐⭐</div>
+      <h3 id="complete-title" class="text-xl font-bold text-white">Level splněn!</h3>
+      <p id="complete-subtitle" class="text-xs text-slate-400">Odehráno všech 20 not.</p>
+      <p id="complete-unlock-msg" class="hidden text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-lg px-3 py-1.5"></p>
+
+      <div class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 grid grid-cols-3 gap-2 text-center">
+        <div>
+          <div class="text-[10px] uppercase text-slate-400">Správně</div>
+          <div id="complete-correct" class="text-lg font-bold text-emerald-400">20</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase text-slate-400">Chyby</div>
+          <div id="complete-wrong" class="text-lg font-bold text-rose-400">0</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase text-slate-400">Skóre</div>
+          <div id="complete-score" class="text-lg font-bold text-indigo-300">200</div>
+        </div>
+      </div>
+
+      <div class="w-full flex flex-col gap-2 mt-1">
+        <button id="btn-next-level" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-white transition">
+          Další ▶
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-replay-level" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition">
+            Hrát znovu ↻
+          </button>
+          <button id="btn-choose-level" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold text-slate-200 transition">
+            Vybrat level
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modální okno pro MIDI chybu -->
+  <div id="midi-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl flex flex-col gap-3">
+      <h3 class="text-lg font-bold text-white">Přístup k MIDI byl odepřen</h3>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Nepodařilo se otevřít Web MIDI rozhraní. Pokud stránku spouštíš uvnitř náhledu jiné aplikace, otevři ji přímo v prohlížeči <strong>Google Chrome</strong> přes zabezpečené <strong>https://</strong>.
+      </p>
+      <button id="btn-close-midi-modal" class="mt-1 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-semibold text-white">
+        Rozumím
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. HUDEBNÍ DATA, PÍSNIČKY A KONSTANTY
+    // ==========================================
+    const DIATONIC_NOTES = [
+      { name: 'C3', midi: 48, step: -14, finger: null, letter: 'C' },
+      { name: 'D3', midi: 50, step: -13, finger: null, letter: 'D' },
+      { name: 'E3', midi: 52, step: -12, finger: null, letter: 'E' },
+      { name: 'F3', midi: 53, step: -11, finger: 5,    letter: 'F' },
+      { name: 'G3', midi: 55, step: -10, finger: 4,    letter: 'G' },
+      { name: 'A3', midi: 57, step: -9,  finger: 3,    letter: 'A' },
+      { name: 'H3', midi: 59, step: -8,  finger: 2,    letter: 'H' },
+      { name: 'C4', midi: 60, step: -7,  finger: 1,    letter: 'C' },
+      { name: 'D4', midi: 62, step: -6,  finger: 2,    letter: 'D' },
+      { name: 'E4', midi: 64, step: -5,  finger: 3,    letter: 'E' },
+      { name: 'F4', midi: 65, step: -4,  finger: 4,    letter: 'F' },
+      { name: 'G4', midi: 67, step: -3,  finger: 5,    letter: 'G' },
+      { name: 'A4', midi: 69, step: -2,  finger: null, letter: 'A' },
+      { name: 'H4', midi: 71, step: -1,  finger: null, letter: 'H' },
+      { name: 'C5', midi: 72, step: 0,   finger: null, letter: 'C' },
+      { name: 'D5', midi: 74, step: 1,   finger: null, letter: 'D' },
+      { name: 'E5', midi: 76, step: 2,   finger: null, letter: 'E' },
+      { name: 'F5', midi: 77, step: 3,   finger: null, letter: 'F' },
+      { name: 'G5', midi: 79, step: 4,   finger: null, letter: 'G' },
+      { name: 'A5', midi: 81, step: 5,   finger: null, letter: 'A' },
+      { name: 'H5', midi: 83, step: 6,   finger: null, letter: 'H' },
+      { name: 'C6', midi: 84, step: 7,   finger: null, letter: 'C' }
+    ];
+
+    const NOTE_BY_NAME = Object.fromEntries(DIATONIC_NOTES.map(n => [n.name, n]));
+
+    // 10 českých lidových písniček v zadaném pořadí
+    const FOLK_SONGS = [
+      {
+        id: 'holka_modrooka',
+        title: 'Holka modrooká',
+        notes: ['C4','E4','G4','G4','A4','G4','E4','C4','D4','F4','A4','A4','G4','F4','E4','D4','C4','E4','G4','E4','D4','C4']
+      },
+      {
+        id: 'komari_se_zenili',
+        title: 'Komáři se ženili',
+        notes: ['G4','E4','G4','E4','C4','E4','D4','F4','D4','F4','D4','H3','D4','C4','E4','G4','E4','C4','D4','D4','C4']
+      },
+      {
+        id: 'sla_nanynka_do_zeli',
+        title: 'Šla Nanynka do zelí',
+        notes: ['C4','E4','G4','G4','E4','C4','D4','E4','F4','D4','E4','C4','E4','G4','G4','E4','C4','D4','F4','E4','D4','C4']
+      },
+      {
+        id: 'kocka_leze_dirou',
+        title: 'Kočka leze dírou',
+        notes: ['G4','G4','A4','G4','E4','C4','G4','G4','A4','G4','E4','C4','E4','E4','F4','E4','D4','G4','G4','A4','G4','E4','C4']
+      },
+      {
+        id: 'svit_mi_hvezdicko',
+        title: 'Svit mi, svit mi, hvězdičko',
+        notes: ['C4','C4','G4','G4','A4','A4','G4','F4','F4','E4','E4','D4','D4','C4','G4','G4','F4','F4','E4','E4','D4']
+      },
+      {
+        id: 'stedrej_vecer_nastal',
+        title: 'Štědrej večer nastal',
+        notes: ['G4','E4','G4','C5','A4','G4','E4','F4','D4','H3','G4','E4','C4','G4','E4','D4','C4']
+      },
+      {
+        id: 'pasla_ovecky',
+        title: 'Pásla ovečky',
+        notes: ['E4','E4','D4','C4','G4','G4','E4','C4','E4','E4','D4','C4','G4','G4','E4','C4','D4','E4','F4','E4','D4','C4']
+      },
+      {
+        id: 'ja_mam_kone',
+        title: 'Já mám koně',
+        notes: ['C4','D4','E4','F4','G4','G4','A4','G4','F4','E4','D4','C4','G4','E4','C4','G4','E4','C4','D4','D4','C4']
+      },
+      {
+        id: 'sel_tudy_mel_dudy',
+        title: 'Šel tudy, měl dudy',
+        notes: ['C4','E4','G4','G4','E4','G4','A4','G4','E4','C4','D4','F4','A4','G4','F4','E4','D4','C4']
+      },
+      {
+        id: 'cizecku_cizecku',
+        title: 'Čížečku, čížečku',
+        notes: ['G4','E4','G4','E4','C4','C4','D4','E4','F4','D4','D4','E4','F4','G4','E4','C4','D4','E4','D4','C4']
+      }
+    ];
+
+    const NOTE_COLORS = {
+      'C': '#ef4444',
+      'D': '#f97316',
+      'E': '#eab308',
+      'F': '#22c55e',
+      'G': '#0d9488',
+      'A': '#8b5cf6',
+      'H': '#ec4899'
+    };
+
+    const LEVELS = [
+      { id: 'lvl1', label: 'Lvl 1: C–E', min: 'C4', max: 'E4' },
+      { id: 'lvl2', label: 'Lvl 2: C–G', min: 'C4', max: 'G4' },
+      { id: 'lvl3', label: 'Lvl 3: C4–C5', min: 'C4', max: 'C5' },
+      { id: 'lvl4', label: 'Lvl 4: C4–G5', min: 'C4', max: 'G5' },
+      { id: 'lvl5', label: 'Lvl 5: Bas F3–C4', min: 'F3', max: 'C4' },
+      { id: 'lvl6', label: 'Lvl 6: Bas C3–C4', min: 'C3', max: 'C4' },
+      { id: 'lvl7', label: 'Lvl 7: F3–G5', min: 'F3', max: 'G5' },
+      { id: 'custom', label: 'Vlastní rozsah', min: null, max: null }
+    ];
+
+    const THEMES = {
+      classic: { reqStars: 0, staffBg: '#f1f5f9', lineColor: '#64748b', clefColor: '#1e293b', hitLine: 'rgba(99, 102, 241, 0.35)' },
+      space:   { reqStars: 3, reqLabel: 'Potřeba 3 ★', staffBg: '#e0e7ff', lineColor: '#4338ca', clefColor: '#1e1b4b', hitLine: 'rgba(168, 85, 247, 0.45)' },
+      dungeon: { reqStars: 6, reqLabel: 'Potřeba 6 ★', staffBg: '#fef3c7', lineColor: '#92400e', clefColor: '#451a03', hitLine: 'rgba(234, 88, 12, 0.45)' }
+    };
+
+    const MAX_SPEED = 180;
+
+    // ==========================================
+    // 2. STAV APLIKACE A LOCALSTORAGE
+    // ==========================================
+    const STORAGE_KEY = 'matyho_trenazer_v9';
+    let state = {
+      levelId: 'lvl1',
+      songId: 'none',
+      minIdx: 7,
+      maxIdx: 9,
+      goalNotes: 20,
+      bpm: 35,
+      optAutoAccel: false,
+      challenge: 'normal', // 'normal' | 'sprint' | 'flawless'
+      theme: 'classic',
+      mode: 'wait', // 'wait' | 'flow' | 'timed'
+      visibleOctaves: 1,
+      startOctave: 4,
+      optColors: true,
+      optFingers: true,
+      optNames: false,
+      optNoRepeat: true,
+      optSfx: true,
+      optAccidentals: false,
+      stars: {},
+      bestScores: {}
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved) state = { ...state, ...saved };
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getTotalStars() {
+      return Object.values(state.stars || {}).reduce((acc, v) => acc + (v || 0), 0);
+    }
+
+    function getActiveSong() {
+      if (!state.songId || state.songId === 'none') return null;
+      return FOLK_SONGS.find(s => s.id === state.songId) || null;
+    }
+
+    function getCurrentGoalCount() {
+      const song = getActiveSong();
+      return song ? song.notes.length : state.goalNotes;
+    }
+
+    // Herní runtime proměnné
+    let activeNotes = [];
+    let flyingNotes = [];
+    let particles = [];
+    let completedInLevel = 0;
+    let wrongCount = 0;
+    let comboStreak = 0;
+    let maxComboInRun = 0;
+    let levelLocked = false;
+    let currentSpeed = state.bpm;
+    let sprintSeconds = 0;
+    let sprintInterval = null;
+    let timeLeft = 60;
+    let timerInterval = null;
+    let lastGeneratedMidi = null;
+    let lastFrameTime = performance.now();
+
+    function syncSpeedUI() {
+      document.getElementById('stat-bpm').textContent = currentSpeed;
+      document.getElementById('label-bpm').textContent = currentSpeed;
+      const sliderBpm = document.getElementById('slider-bpm');
+      sliderBpm.max = Math.max(140, currentSpeed);
+      sliderBpm.value = currentSpeed;
+    }
+
+    function updateComboUI() {
+      const badge = document.getElementById('combo-badge');
+      const icon = document.getElementById('combo-icon');
+      const text = document.getElementById('combo-text');
+
+      badge.classList.remove('combo-hot', 'border-orange-500/70', 'bg-orange-950/60', 'border-amber-400', 'bg-amber-950/70', 'border-rose-500', 'bg-rose-950/80');
+
+      if (comboStreak >= 15) {
+        icon.textContent = '☄️';
+        text.textContent = `PEKELNÉ KOMBO: ${comboStreak}×`;
+        badge.classList.add('combo-hot', 'border-rose-500', 'bg-rose-950/80');
+      } else if (comboStreak >= 10) {
+        icon.textContent = '🔥🔥';
+        text.textContent = `SUPER OHEŇ: ${comboStreak}×`;
+        badge.classList.add('combo-hot', 'border-amber-400', 'bg-amber-950/70');
+      } else if (comboStreak >= 5) {
+        icon.textContent = '🔥';
+        text.textContent = `Ohnivá série: ${comboStreak}×`;
+        badge.classList.add('combo-hot', 'border-orange-500/70', 'bg-orange-950/60');
+      } else {
+        icon.textContent = '✨';
+        text.textContent = `Kombo: ${comboStreak}×`;
+      }
+    }
+
+    function applyThemeUI() {
+      const total = getTotalStars();
+      document.getElementById('total-stars-badge').textContent = `⭐ ${total}`;
+      document.getElementById('theme-stars-info').textContent = `Máš ${total} ★`;
+
+      if ((THEMES[state.theme]?.reqStars || 0) > total) {
+        state.theme = 'classic';
+        saveState();
+      }
+
+      document.body.classList.remove('theme-classic', 'theme-space', 'theme-dungeon');
+      document.body.classList.add(`theme-${state.theme}`);
+
+      const staffWrapper = document.getElementById('staff-wrapper');
+      staffWrapper.style.backgroundColor = THEMES[state.theme].staffBg;
+
+      document.getElementById('theme-req-space').textContent = total >= 3 ? 'Odemčeno ✓' : 'Potřeba 3 ★';
+      document.getElementById('theme-req-dungeon').textContent = total >= 6 ? 'Odemčeno ✓' : 'Potřeba 6 ★';
+
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        const tKey = btn.dataset.theme;
+        const req = THEMES[tKey].reqStars;
+        const unlocked = total >= req;
+        const active = state.theme === tKey;
+
+        btn.className = 'theme-btn px-2.5 py-2 rounded-lg border text-xs font-semibold transition ';
+        if (active) {
+          btn.className += 'bg-indigo-600 border-indigo-400 text-white shadow';
+        } else if (unlocked) {
+          btn.className += 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800';
+        } else {
+          btn.className += 'bg-slate-950/60 border-slate-800/80 text-slate-500 opacity-75';
+        }
+      });
+    }
+
+    // ==========================================
+    // 3. ZVUKOVÝ SYNTETIZÁTOR (WEB AUDIO API)
+    // ==========================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playPianoTone(midi) {
+      try {
+        const ctx = getAudioCtx();
+        const freq = 440 * Math.pow(2, (midi - 69) / 12);
+        const now = ctx.currentTime;
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc1.type = 'triangle';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const subGain = ctx.createGain();
+        subGain.gain.setValueAtTime(0.25, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.35, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+
+        osc1.connect(gain);
+        subGain.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 1.15);
+        osc2.stop(now + 1.15);
+      } catch (e) {}
+    }
+
+    function playErrorSfx() {
+      if (!state.optSfx) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.linearRampToValueAtTime(95, now + 0.18);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      } catch (e) {}
+    }
+
+    function playFanfareSfx() {
+      if (!state.optSfx) return;
+      const notes = [60, 64, 67, 72];
+      notes.forEach((m, idx) => {
+        setTimeout(() => playPianoTone(m), idx * 105);
+      });
+    }
+
+    function playAccelSfx() {
+      if (!state.optSfx) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // 4. GENERÁTOR NOT, PÍSNIČKY, VÝZVY A KOMBA
+    // ==========================================
+    function getPool() {
+      const minI = Math.min(state.minIdx, state.maxIdx);
+      const maxI = Math.max(state.minIdx, state.maxIdx);
+      const pool = [];
+
+      for (let i = minI; i <= maxI; i++) {
+        const base = DIATONIC_NOTES[i];
+        pool.push({ ...base, sharp: false });
+        if (state.optAccidentals && i < maxI && base.letter !== 'E' && base.letter !== 'H') {
+          pool.push({
+            name: base.letter + '♯' + base.name.slice(1),
+            midi: base.midi + 1,
+            step: base.step,
+            finger: null,
+            letter: base.letter,
+            sharp: true
+          });
+        }
+      }
+      return pool;
+    }
+
+    function createNoteForIndex(noteIndexInSequence, startX, isBoss = false) {
+      const song = getActiveSong();
+      if (song) {
+        const noteName = song.notes[noteIndexInSequence];
+        const base = NOTE_BY_NAME[noteName] || DIATONIC_NOTES[7];
+        return {
+          ...base,
+          sharp: false,
+          id: Math.random().toString(36).slice(2),
+          x: startX,
+          status: 'pending',
+          isBoss
+        };
+      }
+
+      const pool = getPool();
+      let candidates = pool;
+      if (state.optNoRepeat && pool.length > 1 && lastGeneratedMidi !== null) {
+        candidates = pool.filter(n => n.midi !== lastGeneratedMidi);
+      }
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      lastGeneratedMidi = chosen.midi;
+
+      return {
+        ...chosen,
+        id: Math.random().toString(36).slice(2),
+        x: startX,
+        status: 'pending',
+        isBoss
+      };
+    }
+
+    function spawnSparks(x, y, count = 10, color = '#f59e0b') {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 45 + Math.random() * 95;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 25,
+          life: 0.45 + Math.random() * 0.25,
+          maxLife: 0.7,
+          color,
+          size: 3 + Math.random() * 3
+        });
+      }
+    }
+
+    function startNewAttempt() {
+      completedInLevel = 0;
+      wrongCount = 0;
+      comboStreak = 0;
+      maxComboInRun = 0;
+      levelLocked = false;
+      currentSpeed = state.bpm;
+      sprintSeconds = 0;
+      clearInterval(sprintInterval);
+
+      syncSpeedUI();
+      updateComboUI();
+      document.getElementById('level-complete-modal').classList.add('hidden');
+      activeNotes = [];
+      flyingNotes = [];
+      particles = [];
+
+      if (state.challenge === 'sprint') {
+        sprintInterval = setInterval(() => {
+          if (!levelLocked) sprintSeconds++;
+        }, 1000);
+      }
+
+      const goal = getCurrentGoalCount();
+      const song = getActiveSong();
+      const canvas = document.getElementById('staff-canvas');
+      const w = canvas.clientWidth || 600;
+      const spacing = 115;
+
+      const initialCount = Math.min(5, goal);
+      for (let i = 0; i < initialCount; i++) {
+        const isBoss = (i === goal - 1);
+        const startX = (state.mode === 'wait' ? 115 : w * 0.65) + i * spacing;
+        activeNotes.push(createNoteForIndex(i, startX, isBoss));
+      }
+      updateClefBadge();
+      updateStatsUI();
+
+      if (song) {
+        setFeedback(`🎶 Písnička: ${song.title} – zahraj notu na hrací čáře`, 'neutral');
+      } else {
+        setFeedback(state.challenge === 'flawless' ? '💎 Výzva bez jediné chyby – pozor na každý tón!' : 'Zahraj notu na hrací čáře', 'neutral');
+      }
+    }
+
+    function updateClefBadge() {
+      const song = getActiveSong();
+      const badge = document.getElementById('clef-badge');
+      if (song) {
+        badge.textContent = `🎶 ${song.title}`;
+        return;
+      }
+      const minNote = DIATONIC_NOTES[Math.min(state.minIdx, state.maxIdx)];
+      badge.textContent = minNote.midi < 60 ? 'Houslový i basový klíč' : 'Houslový klíč';
+    }
+
+    function setFeedback(text, type = 'neutral') {
+      const el = document.getElementById('feedback-badge');
+      el.textContent = text;
+      el.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold shadow transition truncate ';
+      if (type === 'ok') el.className += 'bg-emerald-600 text-white';
+      else if (type === 'err') el.className += 'bg-rose-600 text-white';
+      else if (type === 'accel') el.className += 'bg-amber-500 text-slate-950';
+      else el.className += 'bg-slate-800/85 text-white';
+    }
+
+    function getProgressKey() {
+      const song = getActiveSong();
+      return song ? `song_${song.id}` : state.levelId;
+    }
+
+    function failChallenge(reasonText) {
+      levelLocked = true;
+      activeNotes = [];
+      clearInterval(timerInterval);
+      clearInterval(sprintInterval);
+      playErrorSfx();
+
+      const song = getActiveSong();
+      const currentLvl = LEVELS.find(l => l.id === state.levelId);
+      const label = song ? `🎶 ${song.title}` : (currentLvl ? currentLvl.label : 'Level');
+
+      document.getElementById('complete-stars').textContent = '💥';
+      document.getElementById('complete-title').textContent = 'Výzva přerušena!';
+      document.getElementById('complete-subtitle').textContent = `${label}: ${reasonText}`;
+      document.getElementById('complete-unlock-msg').classList.add('hidden');
+      document.getElementById('complete-correct').textContent = completedInLevel;
+      document.getElementById('complete-wrong').textContent = wrongCount;
+      document.getElementById('complete-score').textContent = 0;
+      document.getElementById('btn-next-level').classList.add('hidden');
+
+      document.getElementById('level-complete-modal').classList.remove('hidden');
+      setFeedback(`❌ ${reasonText}`, 'err');
+    }
+
+    function finishLevel() {
+      levelLocked = true;
+      activeNotes = [];
+      clearInterval(timerInterval);
+      clearInterval(sprintInterval);
+      playFanfareSfx();
+
+      const goal = getCurrentGoalCount();
+      const pKey = getProgressKey();
+      const prevTotalStars = getTotalStars();
+      const totalAttempts = completedInLevel + wrongCount;
+      const accuracy = totalAttempts > 0 ? completedInLevel / totalAttempts : 1;
+      let starsEarned = wrongCount === 0 ? 3 : (accuracy >= 0.8 ? 2 : 1);
+      if (state.challenge === 'flawless' && wrongCount === 0) starsEarned = 3;
+
+      const sprintBonus = (state.challenge === 'sprint' && sprintSeconds > 0)
+        ? Math.max(0, (goal * 2 - sprintSeconds) * 2)
+        : 0;
+      const score = Math.max(
+        0,
+        completedInLevel * 10 - wrongCount * 3 + (wrongCount === 0 ? 50 : 0) + maxComboInRun * 2 + sprintBonus
+      );
+
+      const prevStars = state.stars[pKey] || 0;
+      if (starsEarned > prevStars) {
+        state.stars[pKey] = starsEarned;
+      }
+      const prevBest = state.bestScores[pKey] || 0;
+      if (score > prevBest) {
+        state.bestScores[pKey] = score;
+      }
+      saveState();
+
+      const newTotalStars = getTotalStars();
+      let unlockMsg = '';
+      if (prevTotalStars < 3 && newTotalStars >= 3) {
+        unlockMsg = '🚀 Odemčen nový motiv: VESMÍR (najdeš v Nastavení)!';
+      } else if (prevTotalStars < 6 && newTotalStars >= 6) {
+        unlockMsg = '🗡️ Odemčen nový motiv: PODZEMÍ (najdeš v Nastavení)!';
+      }
+
+      renderLevels();
+      renderSongSelect();
+      updateStatsUI();
+      applyThemeUI();
+
+      const song = getActiveSong();
+      const currentLvl = LEVELS.find(l => l.id === state.levelId);
+      document.getElementById('complete-stars').textContent = '⭐'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
+      document.getElementById('complete-title').textContent = song ? `🎶 ${song.title} dohráno!` : `${currentLvl ? currentLvl.label : 'Level'} splněn!`;
+
+      let sub = `Odehráno všech ${goal} not.`;
+      if (state.challenge === 'sprint') sub += ` Čas: ${sprintSeconds} s.`;
+      document.getElementById('complete-subtitle').textContent = sub;
+
+      const unlockEl = document.getElementById('complete-unlock-msg');
+      if (unlockMsg) {
+        unlockEl.textContent = unlockMsg;
+        unlockEl.classList.remove('hidden');
+      } else {
+        unlockEl.classList.add('hidden');
+      }
+
+      document.getElementById('complete-correct').textContent = completedInLevel;
+      document.getElementById('complete-wrong').textContent = wrongCount;
+      document.getElementById('complete-score').textContent = score;
+
+      const nextBtn = document.getElementById('btn-next-level');
+      if (song) {
+        const sIdx = FOLK_SONGS.findIndex(s => s.id === song.id);
+        const hasNextSong = sIdx >= 0 && sIdx < FOLK_SONGS.length - 1;
+        nextBtn.textContent = 'Další písnička ▶';
+        nextBtn.classList.toggle('hidden', !hasNextSong);
+      } else {
+        const currentIdx = LEVELS.findIndex(l => l.id === state.levelId);
+        const hasNextLvl = currentIdx >= 0 && currentIdx < LEVELS.length - 2;
+        nextBtn.textContent = 'Další level ▶';
+        nextBtn.classList.toggle('hidden', !hasNextLvl);
+      }
+
+      document.getElementById('level-complete-modal').classList.remove('hidden');
+      setFeedback(`🏆 Dohráno! Skóre: ${score}`, 'ok');
+    }
+
+    function handleNoteInput(midi) {
+      playPianoTone(midi);
+      highlightKey(midi, 'active');
+
+      const noteOctave = Math.floor(midi / 12) - 1;
+      if (noteOctave < state.startOctave || noteOctave >= state.startOctave + state.visibleOctaves) {
+        state.startOctave = Math.max(2, Math.min(6, noteOctave));
+        renderPiano();
+      }
+
+      if (levelLocked || activeNotes.length === 0) return;
+      const target = activeNotes[0];
+      const goal = getCurrentGoalCount();
+
+      if (midi === target.midi) {
+        highlightKey(midi, 'correct');
+        completedInLevel++;
+        comboStreak++;
+        if (comboStreak > maxComboInRun) maxComboInRun = comboStreak;
+        updateComboUI();
+
+        const sparkColor = comboStreak >= 10 ? '#facc15' : (comboStreak >= 5 ? '#fb923c' : '#22c55e');
+        spawnSparks(target.x, 110, comboStreak >= 5 ? 14 : 7, sparkColor);
+
+        flyingNotes.push({
+          ...target,
+          yOffset: 0,
+          alpha: 1,
+          label: target.isBoss ? '👑 KONEC!' : (comboStreak >= 5 ? `🔥 ${comboStreak}×` : '+1 ✓')
+        });
+
+        activeNotes.shift();
+
+        let acceleratedNow = false;
+        if (state.optAutoAccel && completedInLevel > 0 && completedInLevel % 10 === 0 && completedInLevel < goal) {
+          const nextSpeed = Math.min(MAX_SPEED, currentSpeed + 5);
+          if (nextSpeed > currentSpeed) {
+            currentSpeed = nextSpeed;
+            acceleratedNow = true;
+            syncSpeedUI();
+            playAccelSfx();
+          }
+        }
+
+        updateStatsUI();
+
+        if (completedInLevel >= goal) {
+          finishLevel();
+          return;
+        }
+
+        const remainingQueueNeeded = goal - completedInLevel;
+        if (activeNotes.length < remainingQueueNeeded) {
+          const nextIndexInLevel = completedInLevel + activeNotes.length;
+          const isBossNote = (nextIndexInLevel === goal - 1);
+          const canvas = document.getElementById('staff-canvas');
+          const w = canvas.clientWidth || 600;
+          const lastNote = activeNotes[activeNotes.length - 1];
+          const nextX = Math.max(w + 40, (lastNote ? lastNote.x : w * 0.7) + 115);
+          activeNotes.push(createNoteForIndex(nextIndexInLevel, nextX, isBossNote));
+        }
+
+        if (acceleratedNow) {
+          setFeedback(`⚡ 10 not! Rychlost +5 → ${currentSpeed} (${completedInLevel}/${goal})`, 'accel');
+        } else if (target.isBoss) {
+          setFeedback(`👑 Poslední nota trefena!`, 'ok');
+        } else {
+          setFeedback(`Správně: ${target.name} (${completedInLevel}/${goal})`, 'ok');
+        }
+      } else {
+        highlightKey(midi, 'wrong');
+        wrongCount++;
+        comboStreak = 0;
+        updateComboUI();
+        target.status = 'wrong';
+        playErrorSfx();
+        updateStatsUI();
+
+        if (state.challenge === 'flawless') {
+          failChallenge(`Udělal jsi chybu u noty ${target.name}.`);
+        } else {
+          setFeedback(`Chyba! Hraješ jiný tón než ${target.name}`, 'err');
+        }
+      }
+    }
+
+    function updateStatsUI() {
+      const goal = getCurrentGoalCount();
+      document.getElementById('stat-progress').textContent = completedInLevel;
+      document.getElementById('stat-goal').textContent = goal;
+      document.getElementById('stat-wrong').textContent = wrongCount;
+      document.getElementById('stat-bpm').textContent = currentSpeed;
+      const best = state.bestScores[getProgressKey()] || 0;
+      document.getElementById('stat-best').textContent = best;
+      const pct = Math.min(100, (completedInLevel / Math.max(1, goal)) * 100);
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+    }
+
+    // ==========================================
+    // 5. VYKRESLOVÁNÍ NOTOVÉ OSNOVY (CANVAS)
+    // ==========================================
+    const canvas = document.getElementById('staff-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawStaff(dt) {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const themeCfg = THEMES[state.theme] || THEMES.classic;
+      const song = getActiveSong();
+      const minNote = song
+        ? DIATONIC_NOTES[6]
+        : DIATONIC_NOTES[Math.min(state.minIdx, state.maxIdx)];
+      const useGrandStaff = !song && minNote.midi < 60;
+
+      const lineSpacing = useGrandStaff ? 10 : 14;
+      const halfStep = lineSpacing / 2;
+      const trebleBottomY = useGrandStaff ? h * 0.42 : h * 0.62;
+      const bassTopY = trebleBottomY + lineSpacing * 2.6;
+      const hitLineX = 115;
+
+      ctx.strokeStyle = themeCfg.hitLine;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(hitLineX, 24);
+      ctx.lineTo(hitLineX, h - 18);
+      ctx.stroke();
+
+      ctx.strokeStyle = themeCfg.lineColor;
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 5; i++) {
+        const y = trebleBottomY - i * lineSpacing;
+        ctx.beginPath();
+        ctx.moveTo(16, y);
+        ctx.lineTo(w - 16, y);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = themeCfg.clefColor;
+      ctx.font = `${lineSpacing * 5.2}px serif`;
+      ctx.fillText('𝄞', 22, trebleBottomY + lineSpacing * 0.9);
+
+      if (useGrandStaff) {
+        for (let i = 0; i < 5; i++) {
+          const y = bassTopY + i * lineSpacing;
+          ctx.beginPath();
+          ctx.moveTo(16, y);
+          ctx.lineTo(w - 16, y);
+          ctx.stroke();
+        }
+        ctx.font = `${lineSpacing * 3.8}px serif`;
+        ctx.fillText('𝄢', 24, bassTopY + lineSpacing * 3.1);
+      }
+
+      function getNoteY(step) {
+        if (!useGrandStaff || step >= -7) {
+          return trebleBottomY - (step - (-5)) * halfStep;
+        } else {
+          return bassTopY - (step - (-9)) * halfStep;
+        }
+      }
+
+      if (!levelLocked) {
+        const speedPxPerSec = currentSpeed * 1.45;
+        const minGap = 105;
+
+        for (let i = 0; i < activeNotes.length; i++) {
+          const n = activeNotes[i];
+          if (state.mode === 'wait') {
+            const targetX = hitLineX + i * minGap;
+            if (n.x > targetX) {
+              n.x = Math.max(targetX, n.x - Math.max(speedPxPerSec * 1.8, 45) * dt);
+            }
+          } else {
+            n.x -= speedPxPerSec * dt;
+          }
+        }
+
+        if (state.mode !== 'wait' && activeNotes.length > 0 && activeNotes[0].x < 55) {
+          const missed = activeNotes.shift();
+          wrongCount++;
+          comboStreak = 0;
+          updateComboUI();
+          playErrorSfx();
+          updateStatsUI();
+
+          if (state.challenge === 'flawless') {
+            failChallenge(`Utekla ti nota ${missed.name}.`);
+            return;
+          }
+
+          setFeedback(`Utekla nota ${missed.name}!`, 'err');
+
+          const goal = getCurrentGoalCount();
+          const remainingQueueNeeded = goal - completedInLevel;
+          if (activeNotes.length < remainingQueueNeeded) {
+            const nextIndexInLevel = completedInLevel + activeNotes.length;
+            const isBossNote = (nextIndexInLevel === goal - 1);
+            const lastNote = activeNotes[activeNotes.length - 1];
+            const nextX = Math.max(w + 40, (lastNote ? lastNote.x : w * 0.7) + 115);
+            activeNotes.push(createNoteForIndex(nextIndexInLevel, nextX, isBossNote));
+          }
+        }
+      }
+
+      activeNotes.forEach((n, idx) => {
+        const y = getNoteY(n.step);
+        const isFirst = idx === 0;
+
+        ctx.strokeStyle = themeCfg.lineColor;
+        ctx.lineWidth = 1.6;
+        if (!useGrandStaff && n.step <= -7) {
+          for (let s = -7; s >= n.step; s -= 2) {
+            const ly = getNoteY(s);
+            ctx.beginPath();
+            ctx.moveTo(n.x - 16, ly);
+            ctx.lineTo(n.x + 16, ly);
+            ctx.stroke();
+          }
+        } else if (useGrandStaff && n.step === -7) {
+          ctx.beginPath();
+          ctx.moveTo(n.x - 16, y);
+          ctx.lineTo(n.x + 16, y);
+          ctx.stroke();
+        }
+        if (n.step >= 5) {
+          for (let s = 5; s <= n.step; s += 2) {
+            const ly = getNoteY(s);
+            ctx.beginPath();
+            ctx.moveTo(n.x - 16, ly);
+            ctx.lineTo(n.x + 16, ly);
+            ctx.stroke();
+          }
+        }
+
+        let fill = themeCfg.clefColor;
+        if (n.status === 'wrong' && isFirst) fill = '#dc2626';
+        else if (state.optColors) fill = NOTE_COLORS[n.letter] || themeCfg.clefColor;
+
+        if (comboStreak >= 5 && isFirst) {
+          ctx.strokeStyle = comboStreak >= 10 ? 'rgba(250, 204, 21, 0.8)' : 'rgba(249, 115, 22, 0.75)';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(n.x, y, halfStep * 2.55, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        if (n.isBoss) {
+          ctx.strokeStyle = '#eab308';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(n.x, y, halfStep * 2.35, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#b45309';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('👑 BOSS', n.x, y - halfStep * 2.7);
+        } else if (isFirst) {
+          ctx.strokeStyle = 'rgba(99, 102, 241, 0.45)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(n.x, y, halfStep * 2.1, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        if (n.sharp) {
+          ctx.fillStyle = fill;
+          ctx.font = 'bold 18px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('♯', n.x - 24, y + 6);
+        }
+
+        ctx.save();
+        ctx.translate(n.x, y);
+        ctx.rotate(-0.22);
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, halfStep * 1.32, halfStep * 0.96, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = fill;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        if (n.step < -1) {
+          ctx.moveTo(n.x + halfStep * 1.15, y);
+          ctx.lineTo(n.x + halfStep * 1.15, y - lineSpacing * 3.1);
+        } else {
+          ctx.moveTo(n.x - halfStep * 1.15, y);
+          ctx.lineTo(n.x - halfStep * 1.15, y + lineSpacing * 3.1);
+        }
+        ctx.stroke();
+
+        if (state.optFingers && n.finger) {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(n.finger), n.x, y + 4);
+        }
+
+        if (state.optNames) {
+          ctx.fillStyle = themeCfg.clefColor;
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(n.name, n.x, y + halfStep * 2.6);
+        }
+      });
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 180 * dt;
+        p.life -= dt;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (let i = flyingNotes.length - 1; i >= 0; i--) {
+        const fn = flyingNotes[i];
+        fn.yOffset -= 55 * dt;
+        fn.alpha -= 1.8 * dt;
+        if (fn.alpha <= 0) {
+          flyingNotes.splice(i, 1);
+          continue;
+        }
+        const y = getNoteY(fn.step) + fn.yOffset;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, fn.alpha);
+        ctx.fillStyle = fn.isBoss ? '#eab308' : '#16a34a';
+        ctx.beginPath();
+        ctx.arc(fn.x, y, halfStep * 1.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(fn.label, fn.x, y - 14);
+        ctx.restore();
+      }
+    }
+
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+      drawStaff(dt);
+      requestAnimationFrame(gameLoop);
+    }
+
+    // ==========================================
+    // 6. VIRTUÁLNÍ 3D KLAVIATURA (1–3 OKTÁVY)
+    // ==========================================
+    const pianoContainer = document.getElementById('piano-container');
+    const keyElements = new Map();
+
+    function renderPiano() {
+      pianoContainer.innerHTML = '';
+      keyElements.clear();
+
+      const whitePattern = [
+        { letter: 'C', offset: 0, blackOffset: 1 },
+        { letter: 'D', offset: 2, blackOffset: 3 },
+        { letter: 'E', offset: 4, blackOffset: null },
+        { letter: 'F', offset: 5, blackOffset: 6 },
+        { letter: 'G', offset: 7, blackOffset: 8 },
+        { letter: 'A', offset: 9, blackOffset: 10 },
+        { letter: 'H', offset: 11, blackOffset: null }
+      ];
+
+      const whiteKeys = [];
+      for (let oct = 0; oct < state.visibleOctaves; oct++) {
+        const currentOct = state.startOctave + oct;
+        whitePattern.forEach(item => {
+          whiteKeys.push({
+            midi: (currentOct + 1) * 12 + item.offset,
+            label: item.letter + currentOct,
+            letter: item.letter,
+            blackMidi: item.blackOffset !== null ? (currentOct + 1) * 12 + item.blackOffset : null
+          });
+        });
+      }
+      const topOct = state.startOctave + state.visibleOctaves;
+      whiteKeys.push({
+        midi: (topOct + 1) * 12,
+        label: 'C' + topOct,
+        letter: 'C',
+        blackMidi: null
+      });
+
+      document.getElementById('keyboard-range-label').textContent =
+        `C${state.startOctave} – C${topOct}`;
+
+      const whiteWrapper = document.createElement('div');
+      whiteWrapper.className = 'relative w-full h-full flex gap-[2px]';
+      pianoContainer.appendChild(whiteWrapper);
+
+      const totalWhite = whiteKeys.length;
+      const whiteWidthPct = 100 / totalWhite;
+
+      whiteKeys.forEach((wk, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'piano-white relative flex-1 h-full flex flex-col justify-end items-center pb-2.5 focus:outline-none';
+        btn.dataset.midi = wk.midi;
+
+        if (state.optColors) {
+          const dot = document.createElement('span');
+          dot.className = 'w-2.5 h-2.5 rounded-full mb-1 ring-1 ring-black/25';
+          dot.style.backgroundColor = NOTE_COLORS[wk.letter];
+          dot.style.boxShadow = `0 0 6px ${NOTE_COLORS[wk.letter]}88`;
+          btn.appendChild(dot);
+        }
+
+        const lbl = document.createElement('span');
+        lbl.className = 'text-[11px] sm:text-xs font-bold text-slate-700';
+        lbl.textContent = wk.label;
+        btn.appendChild(lbl);
+
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          handleNoteInput(wk.midi);
+        });
+
+        whiteWrapper.appendChild(btn);
+        keyElements.set(wk.midi, btn);
+
+        if (wk.blackMidi !== null && index < totalWhite - 1) {
+          const blackBtn = document.createElement('button');
+          blackBtn.type = 'button';
+          blackBtn.className = 'piano-black top-0 h-[58%] focus:outline-none';
+          const blackWidth = whiteWidthPct * 0.62;
+          blackBtn.style.width = `${blackWidth}%`;
+          blackBtn.style.left = `${(index + 1) * whiteWidthPct - blackWidth / 2}%`;
+          blackBtn.dataset.midi = wk.blackMidi;
+
+          blackBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            handleNoteInput(wk.blackMidi);
+          });
+
+          whiteWrapper.appendChild(blackBtn);
+          keyElements.set(wk.blackMidi, blackBtn);
+        }
+      });
+    }
+
+    function highlightKey(midi, status) {
+      const el = keyElements.get(midi);
+      if (!el) return;
+      const cls = status === 'correct' ? 'hit-correct' : (status === 'wrong' ? 'hit-wrong' : 'active-key');
+      el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), 220);
+    }
+
+    // ==========================================
+    // 7. WEB MIDI API PŘIPOJENÍ
+    // ==========================================
+    document.getElementById('btn-connect-midi').addEventListener('click', async () => {
+      if (!navigator.requestMIDIAccess) {
+        document.getElementById('midi-modal').classList.remove('hidden');
+        return;
+      }
+      try {
+        const midiAccess = await navigator.requestMIDIAccess();
+        const statusEl = document.getElementById('midi-status-text');
+        const labelEl = document.getElementById('btn-midi-label');
+
+        const bindInputs = () => {
+          const currentInputs = Array.from(midiAccess.inputs.values());
+          currentInputs.forEach(input => {
+            input.onmidimessage = (msg) => {
+              const [cmd, note, vel] = msg.data;
+              if ((cmd & 0xf0) === 0x90 && vel > 0) {
+                handleNoteInput(note);
+              }
+            };
+          });
+          if (currentInputs.length > 0) {
+            statusEl.textContent = `Připojeno: ${currentInputs[0].name}`;
+            statusEl.className = 'text-[11px] text-emerald-400 font-medium';
+            labelEl.textContent = 'MIDI aktivní ✓';
+          } else {
+            statusEl.textContent = 'MIDI povoleno – připoj klávesy kabelem';
+            statusEl.className = 'text-[11px] text-amber-300';
+          }
+        };
+
+        bindInputs();
+        midiAccess.onstatechange = bindInputs;
+      } catch (err) {
+        document.getElementById('midi-modal').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btn-close-midi-modal').addEventListener('click', () => {
+      document.getElementById('midi-modal').classList.add('hidden');
+    });
+
+    // ==========================================
+    // 8. OVLÁDÁNÍ UI, PÍSNIČEK, ÚROVNÍ A NASTAVENÍ
+    // ==========================================
+    function renderSongSelect() {
+      const sel = document.getElementById('song-select');
+      const currentVal = state.songId || 'none';
+      sel.innerHTML = '<option value="none">🎲 Náhodné noty (podle levelu)</option>';
+      FOLK_SONGS.forEach(song => {
+        const st = state.stars[`song_${song.id}`] || 0;
+        const opt = document.createElement('option');
+        opt.value = song.id;
+        opt.textContent = `${song.title} (${song.notes.length} not)${st > 0 ? ' ' + '⭐'.repeat(st) : ''}`;
+        sel.appendChild(opt);
+      });
+      sel.value = currentVal;
+    }
+
+    document.getElementById('song-select').addEventListener('change', (e) => {
+      state.songId = e.target.value;
+      saveState();
+      renderSongSelect();
+      startNewAttempt();
+    });
+
+    function selectLevel(lvlId) {
+      state.songId = 'none';
+      state.levelId = lvlId;
+      const lvl = LEVELS.find(l => l.id === lvlId);
+      if (lvl && lvl.min && lvl.max) {
+        state.minIdx = DIATONIC_NOTES.findIndex(n => n.name === lvl.min);
+        state.maxIdx = DIATONIC_NOTES.findIndex(n => n.name === lvl.max);
+        syncRangeSlidersUI();
+      }
+      saveState();
+      renderSongSelect();
+      renderLevels();
+      startNewAttempt();
+    }
+
+    function renderLevels() {
+      const bar = document.getElementById('levels-bar');
+      bar.innerHTML = '';
+      LEVELS.forEach(lvl => {
+        const isCurrent = state.songId === 'none' && state.levelId === lvl.id;
+        const stars = state.stars[lvl.id] || 0;
+        const btn = document.createElement('button');
+        btn.className = `shrink-0 px-2.5 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition ${
+          isCurrent
+            ? 'bg-indigo-600 border-indigo-400 text-white shadow'
+            : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'
+        }`;
+        btn.innerHTML = `<span>${lvl.label}</span>${stars > 0 ? `<span class="text-[10px]">${'⭐'.repeat(stars)}</span>` : ''}`;
+        btn.addEventListener('click', () => selectLevel(lvl.id));
+        bar.appendChild(btn);
+      });
+    }
+
+    function updateChallengeButtons() {
+      document.querySelectorAll('.challenge-btn').forEach(btn => {
+        const active = btn.dataset.challenge === state.challenge;
+        btn.className = `challenge-btn px-2.5 py-1 rounded-lg text-xs transition ${
+          active
+            ? 'bg-emerald-600 text-white font-semibold shadow'
+            : 'text-slate-300 hover:text-white font-medium'
+        }`;
+      });
+    }
+
+    document.querySelectorAll('.challenge-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.challenge = btn.dataset.challenge;
+        saveState();
+        updateChallengeButtons();
+        startNewAttempt();
+      });
+    });
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tKey = btn.dataset.theme;
+        const req = THEMES[tKey].reqStars;
+        if (getTotalStars() < req) {
+          setFeedback(`🔒 Motiv vyžaduje ${req} ★ (zatím máš ${getTotalStars()} ★)`, 'err');
+          return;
+        }
+        state.theme = tKey;
+        saveState();
+        applyThemeUI();
+      });
+    });
+
+    document.getElementById('btn-replay-level').addEventListener('click', () => {
+      startNewAttempt();
+    });
+    document.getElementById('btn-choose-level').addEventListener('click', () => {
+      document.getElementById('level-complete-modal').classList.add('hidden');
+      document.getElementById('levels-bar').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    document.getElementById('btn-next-level').addEventListener('click', () => {
+      const song = getActiveSong();
+      if (song) {
+        const sIdx = FOLK_SONGS.findIndex(s => s.id === song.id);
+        if (sIdx >= 0 && sIdx < FOLK_SONGS.length - 1) {
+          state.songId = FOLK_SONGS[sIdx + 1].id;
+          saveState();
+          renderSongSelect();
+          startNewAttempt();
+        }
+        return;
+      }
+      const idx = LEVELS.findIndex(l => l.id === state.levelId);
+      if (idx >= 0 && idx < LEVELS.length - 2) {
+        selectLevel(LEVELS[idx + 1].id);
+      }
+    });
+
+    const sliderGoal = document.getElementById('slider-goal');
+    sliderGoal.value = state.goalNotes;
+    document.getElementById('label-goal').textContent = `${state.goalNotes} not`;
+    sliderGoal.addEventListener('input', (e) => {
+      state.goalNotes = parseInt(e.target.value, 10);
+      document.getElementById('label-goal').textContent = `${state.goalNotes} not`;
+      saveState();
+      startNewAttempt();
+    });
+
+    function syncRangeSlidersUI() {
+      const sMin = document.getElementById('slider-min-note');
+      const sMax = document.getElementById('slider-max-note');
+      sMin.max = DIATONIC_NOTES.length - 1;
+      sMax.max = DIATONIC_NOTES.length - 1;
+      sMin.value = state.minIdx;
+      sMax.value = state.maxIdx;
+
+      const low = Math.min(state.minIdx, state.maxIdx);
+      const high = Math.max(state.minIdx, state.maxIdx);
+      const minNote = DIATONIC_NOTES[low];
+      const maxNote = DIATONIC_NOTES[high];
+
+      document.getElementById('label-min-note').textContent = minNote.name;
+      document.getElementById('label-max-note').textContent = maxNote.name;
+
+      const selectedNames = DIATONIC_NOTES.slice(low, high + 1).map(n => n.name);
+      document.getElementById('range-preview-badge').textContent =
+        `${minNote.name} – ${maxNote.name} (${selectedNames.length} ${selectedNames.length === 1 ? 'nota' : (selectedNames.length < 5 ? 'noty' : 'not')})`;
+      document.getElementById('active-notes-list').textContent =
+        `Vybrané noty: ${selectedNames.join(', ')}`;
+    }
+
+    document.getElementById('slider-min-note').addEventListener('input', (e) => {
+      state.songId = 'none';
+      state.minIdx = parseInt(e.target.value, 10);
+      state.levelId = 'custom';
+      syncRangeSlidersUI();
+      saveState();
+      renderSongSelect();
+      renderLevels();
+      startNewAttempt();
+    });
+
+    document.getElementById('slider-max-note').addEventListener('input', (e) => {
+      state.songId = 'none';
+      state.maxIdx = parseInt(e.target.value, 10);
+      state.levelId = 'custom';
+      syncRangeSlidersUI();
+      saveState();
+      renderSongSelect();
+      renderLevels();
+      startNewAttempt();
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.songId = 'none';
+        const [minName, maxName] = btn.dataset.preset.split(':');
+        state.minIdx = DIATONIC_NOTES.findIndex(n => n.name === minName);
+        state.maxIdx = DIATONIC_NOTES.findIndex(n => n.name === maxName);
+        state.levelId = 'custom';
+        syncRangeSlidersUI();
+        saveState();
+        renderSongSelect();
+        renderLevels();
+        startNewAttempt();
+      });
+    });
+
+    const sliderBpm = document.getElementById('slider-bpm');
+    sliderBpm.value = state.bpm;
+    document.getElementById('label-bpm').textContent = state.bpm;
+    sliderBpm.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      state.bpm = val;
+      currentSpeed = val;
+      syncSpeedUI();
+      saveState();
+    });
+
+    const optAutoAccel = document.getElementById('opt-auto-accel');
+    optAutoAccel.checked = state.optAutoAccel;
+    optAutoAccel.addEventListener('change', (e) => {
+      state.optAutoAccel = e.target.checked;
+      if (!state.optAutoAccel) {
+        currentSpeed = state.bpm;
+        syncSpeedUI();
+      }
+      saveState();
+    });
+
+    const optionBindings = [
+      ['opt-colors', 'optColors', true],
+      ['opt-fingers', 'optFingers', false],
+      ['opt-names', 'optNames', false],
+      ['opt-no-repeat', 'optNoRepeat', false],
+      ['opt-sfx', 'optSfx', false],
+      ['opt-accidentals', 'optAccidentals', false]
+    ];
+    optionBindings.forEach(([elId, key, reRenderPiano]) => {
+      const el = document.getElementById(elId);
+      el.checked = state[key];
+      el.addEventListener('change', (e) => {
+        state[key] = e.target.checked;
+        saveState();
+        if (reRenderPiano) renderPiano();
+        if (key === 'optAccidentals') startNewAttempt();
+      });
+    });
+
+    const settingsModal = document.getElementById('settings-modal');
+    document.getElementById('btn-toggle-settings').addEventListener('click', () => {
+      settingsModal.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-settings').addEventListener('click', () => {
+      settingsModal.classList.add('hidden');
+    });
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) settingsModal.classList.add('hidden');
+    });
+
+    document.querySelectorAll('.stab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetTab = btn.dataset.stab;
+        document.querySelectorAll('.stab-btn').forEach(b => {
+          const active = b.dataset.stab === targetTab;
+          b.className = `stab-btn px-3.5 py-2 rounded-t-lg border-b-2 transition ${
+            active
+              ? 'border-indigo-500 text-white bg-slate-900'
+              : 'border-transparent text-slate-400 hover:text-white'
+          }`;
+        });
+        document.querySelectorAll('.stab-content').forEach(sec => {
+          sec.classList.toggle('hidden', sec.id !== `stab-${targetTab}`);
+        });
+      });
+    });
+
+    function setMode(newMode, resetAttempt = true) {
+      state.mode = newMode;
+      saveState();
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        const active = b.dataset.mode === newMode;
+        b.className = `mode-btn px-2.5 py-1 rounded-md font-medium transition ${
+          active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+        }`;
+      });
+
+      clearInterval(timerInterval);
+      const timerBox = document.getElementById('timer-box');
+      if (newMode === 'timed') {
+        timerBox.classList.remove('hidden');
+        timeLeft = 60;
+        document.getElementById('stat-timer').textContent = `${timeLeft} s`;
+        timerInterval = setInterval(() => {
+          timeLeft--;
+          document.getElementById('stat-timer').textContent = `${timeLeft} s`;
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            playFanfareSfx();
+            setFeedback(`⏱️ Čas vypršel! Odehráno ${completedInLevel} not`, 'ok');
+            setMode('wait', false);
+          }
+        }, 1000);
+      } else {
+        timerBox.classList.add('hidden');
+      }
+      if (resetAttempt) startNewAttempt();
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode, true));
+    });
+
+    function updateOctaveButtons() {
+      document.querySelectorAll('.oct-count-btn').forEach(btn => {
+        const cnt = parseInt(btn.dataset.octaves, 10);
+        btn.className = `oct-count-btn px-2.5 py-0.5 rounded transition ${
+          cnt === state.visibleOctaves ? 'bg-indigo-600 text-white font-semibold' : 'text-slate-400 hover:text-white'
+        }`;
+      });
+    }
+
+    document.querySelectorAll('.oct-count-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.visibleOctaves = parseInt(btn.dataset.octaves, 10);
+        saveState();
+        updateOctaveButtons();
+        renderPiano();
+      });
+    });
+
+    document.getElementById('btn-oct-down').addEventListener('click', () => {
+      state.startOctave = Math.max(2, state.startOctave - 1);
+      saveState();
+      renderPiano();
+    });
+
+    document.getElementById('btn-oct-up').addEventListener('click', () => {
+      state.startOctave = Math.min(6, state.startOctave + 1);
+      saveState();
+      renderPiano();
+    });
+
+    const PC_KEY_MAP = {
+      'a': 0, 'w': 1, 's': 2, 'e': 3, 'd': 4, 'f': 5, 't': 6,
+      'g': 7, 'y': 8, 'h': 9, 'u': 10, 'j': 11, 'k': 12
+    };
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      const offset = PC_KEY_MAP[e.key.toLowerCase()];
+      if (offset !== undefined) {
+        const midi = (state.startOctave + 1) * 12 + offset;
+        handleNoteInput(midi);
+      }
+    });
+
+    // ==========================================
+    // 9. INICIALIZACE
+    // ==========================================
+    resizeCanvas();
+    syncRangeSlidersUI();
+    renderSongSelect();
+    renderLevels();
+    updateChallengeButtons();
+    applyThemeUI();
+    updateOctaveButtons();
+    renderPiano();
+    setMode(state.mode, true);
+    requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>
