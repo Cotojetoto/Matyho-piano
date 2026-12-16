@@ -12,6 +12,10 @@
       -webkit-user-select: none;
       touch-action: manipulation;
     }
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
     body {
       background-color: #0b0f19;
       color: #f1f5f9;
@@ -174,37 +178,41 @@
     }
   </style>
 </head>
-<body class="theme-classic min-h-screen flex flex-col justify-between pb-20">
+<body class="theme-classic min-h-screen flex flex-col justify-between pb-16">
 
-  <!-- Horní lišta (jeden tenký řádek) -->
-  <header class="bg-slate-900/95 border-b border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-1.5 sticky top-0 z-30 backdrop-blur overflow-x-auto no-scrollbar">
-    <div class="flex items-center gap-1.5 shrink-0">
-      <div class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-sm font-bold text-white shadow shadow-indigo-500/30">
+  <!-- Horní lišta (jeden tenký řádek, všechny ikony přehledné i na stojato) -->
+  <header class="bg-slate-900/95 border-b border-slate-800 px-2 py-1.5 flex items-center justify-between gap-1 sticky top-0 z-30 backdrop-blur">
+    <div class="flex items-center gap-1 min-w-0 shrink">
+      <div class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-sm font-bold text-white shadow shadow-indigo-500/30 shrink-0">
         🎹
       </div>
-      <div class="flex items-center gap-1.5">
-        <h1 id="app-title-text" class="font-bold text-sm sm:text-base leading-none text-white whitespace-nowrap">Matyho trenažér</h1>
-        <span id="total-stars-badge" class="text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30 px-1.5 py-0.5 rounded-full whitespace-nowrap">
-          ⭐ 0
-        </span>
-      </div>
+      <h1 id="app-title-text" class="hidden sm:block font-bold text-sm leading-none text-white whitespace-nowrap truncate">Matyho trenažér</h1>
+      <span id="total-stars-badge" class="text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30 px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
+        ⭐ 0
+      </span>
       <span id="midi-status-text" class="hidden xl:inline text-[11px] text-slate-400 ml-1 whitespace-nowrap">MIDI nepřipojeno</span>
     </div>
 
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button type="button" id="btn-connect-midi" title="Připojit MIDI klávesy" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-xs font-semibold text-white flex items-center gap-1 shadow transition whitespace-nowrap">
+    <div class="flex items-center gap-1 shrink-0">
+      <button type="button" id="btn-connect-midi" title="Připojit MIDI klávesy" aria-label="Připojit MIDI klávesy" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-xs font-semibold text-white flex items-center gap-1 shadow transition whitespace-nowrap">
         <span>🔌</span>
-        <span id="btn-midi-label">MIDI</span>
+        <span id="btn-midi-label" class="hidden xs:inline sm:inline">MIDI</span>
       </button>
 
-      <select id="header-level-select" aria-label="Volba levelu" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-100 focus:outline-none focus:border-indigo-500 cursor-pointer transition max-w-[140px] sm:max-w-[180px]">
+      <select id="header-level-select" aria-label="Volba levelu" class="px-1.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-100 focus:outline-none focus:border-indigo-500 cursor-pointer transition max-w-[104px] sm:max-w-[165px]">
       </select>
 
-      <button type="button" id="btn-toggle-settings" title="Nastavení" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1 transition whitespace-nowrap">
-        <span>⚙️</span>
-        <span>Nastavení</span>
+      <!-- Jen ikonka vlastního rozsahu bez názvu -->
+      <button type="button" id="btn-custom-range-icon" title="Vlastní rozsah not" aria-label="Vlastní rozsah not" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-indigo-300 flex items-center justify-center transition shrink-0">
+        🎛️
       </button>
 
+      <!-- Nastavení jen jako ozubené kolečko -->
+      <button type="button" id="btn-toggle-settings" title="Nastavení" aria-label="Nastavení" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center transition shrink-0">
+        ⚙️
+      </button>
+
+      <!-- Nápověda jen jako otazník -->
       <button type="button" id="btn-toggle-help" title="Nápověda" aria-label="Nápověda" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-200 flex items-center justify-center transition shrink-0">
         ❓
       </button>
@@ -212,63 +220,63 @@
   </header>
 
   <!-- Hlavní obsah -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-2.5 pt-2 flex flex-col gap-2">
+  <main class="flex-1 max-w-4xl w-full mx-auto px-2 pt-1.5 flex flex-col gap-1.5">
 
-    <div class="flex flex-wrap items-center justify-between gap-1.5">
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <div class="flex items-center gap-1 bg-slate-900/95 border border-slate-700/80 rounded-xl px-2 py-0.5 text-xs">
-          <span class="text-amber-300 font-semibold">🎶 Písnička:</span>
-          <select id="song-select" class="bg-slate-950 text-white font-semibold rounded-lg px-1.5 py-0.5 border border-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer">
+    <div class="flex flex-wrap items-center justify-between gap-1">
+      <div class="flex items-center gap-1 flex-wrap">
+        <div class="flex items-center gap-1 bg-slate-900/95 border border-slate-700/80 rounded-xl px-1.5 py-0.5 text-xs">
+          <span title="Písnička" class="text-amber-300 font-semibold">🎶</span>
+          <select id="song-select" aria-label="Výběr písničky" class="bg-slate-950 text-white font-semibold rounded-lg px-1.5 py-0.5 border border-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer max-w-[125px] sm:max-w-none">
             <option value="none">Žádná</option>
           </select>
         </div>
 
-        <div class="flex bg-slate-900/90 p-0.5 rounded-xl border border-slate-800 text-xs gap-0.5">
-          <button type="button" data-challenge="normal" class="challenge-btn px-2 py-0.5 rounded-lg font-semibold bg-emerald-600 text-white transition">🎯 Běžný</button>
-          <button type="button" data-challenge="sprint" class="challenge-btn px-2 py-0.5 rounded-lg font-medium text-slate-300 hover:text-white transition">⚡ Sprint</button>
-          <button type="button" data-challenge="flawless" class="challenge-btn px-2 py-0.5 rounded-lg font-medium text-slate-300 hover:text-white transition">💎 Bez chyby</button>
+        <div class="flex bg-slate-900/90 p-0.5 rounded-xl border border-slate-800 text-[11px] sm:text-xs gap-0.5">
+          <button type="button" data-challenge="normal" class="challenge-btn px-1.5 sm:px-2 py-0.5 rounded-lg font-semibold bg-emerald-600 text-white transition whitespace-nowrap">🎯 Běžný</button>
+          <button type="button" data-challenge="sprint" class="challenge-btn px-1.5 sm:px-2 py-0.5 rounded-lg font-medium text-slate-300 hover:text-white transition whitespace-nowrap">⚡ Sprint</button>
+          <button type="button" data-challenge="flawless" class="challenge-btn px-1.5 sm:px-2 py-0.5 rounded-lg font-medium text-slate-300 hover:text-white transition whitespace-nowrap">💎 Bez chyby</button>
         </div>
       </div>
 
-      <div id="combo-badge" class="px-2.5 py-0.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs font-bold text-slate-300 flex items-center gap-1 transition">
+      <div id="combo-badge" class="px-2 py-0.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] sm:text-xs font-bold text-slate-300 flex items-center gap-1 transition whitespace-nowrap">
         <span id="combo-icon">✨</span>
         <span id="combo-text">Kombo: 0×</span>
       </div>
     </div>
 
-    <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+    <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-2 py-1 flex flex-wrap items-center justify-between gap-1.5">
+      <div class="flex items-center gap-2.5 sm:gap-4 flex-wrap">
         <div>
           <div class="text-[10px] uppercase tracking-wider text-slate-400">Postup</div>
-          <div class="text-sm sm:text-base font-bold text-emerald-400 leading-tight">
-            <span id="stat-progress">0</span><span class="text-slate-400 text-xs font-normal"> / <span id="stat-goal">20</span> not</span>
+          <div class="text-xs sm:text-sm font-bold text-emerald-400 leading-tight">
+            <span id="stat-progress">0</span><span class="text-slate-400 text-[11px] font-normal"> / <span id="stat-goal">20</span></span>
           </div>
         </div>
         <div>
           <div class="text-[10px] uppercase tracking-wider text-slate-400">Chyby</div>
-          <div id="stat-wrong" class="text-sm sm:text-base font-bold text-rose-400 leading-tight">0</div>
+          <div id="stat-wrong" class="text-xs sm:text-sm font-bold text-rose-400 leading-tight">0</div>
         </div>
-        <div class="flex flex-col min-w-[115px] sm:min-w-[155px]">
+        <div class="flex flex-col min-w-[96px] sm:min-w-[145px]">
           <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400">
-            <span>🐢 Rychlost 🐇</span>
+            <span>🐢/🐇</span>
             <span id="stat-bpm" class="text-xs font-bold text-cyan-300 font-mono">80</span>
           </div>
           <input id="quick-slider-bpm" type="range" min="5" max="160" step="1" value="80" class="w-full h-1.5 mt-0.5 cursor-pointer" />
         </div>
         <div id="timer-box" class="hidden">
           <div class="text-[10px] uppercase tracking-wider text-amber-400">Čas</div>
-          <div id="stat-timer" class="text-sm sm:text-base font-bold text-amber-300 leading-tight">60 s</div>
+          <div id="stat-timer" class="text-xs sm:text-sm font-bold text-amber-300 leading-tight">60 s</div>
         </div>
         <div>
-          <div class="text-[10px] uppercase tracking-wider text-slate-400">Nejlepší</div>
-          <div id="stat-best" class="text-sm sm:text-base font-bold text-indigo-300 leading-tight">0</div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Top</div>
+          <div id="stat-best" class="text-xs sm:text-sm font-bold text-indigo-300 leading-tight">0</div>
         </div>
       </div>
 
-      <div class="flex bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-xs">
-        <button type="button" data-mode="wait" class="mode-btn px-2 py-0.5 rounded-md font-medium bg-indigo-600 text-white transition">Čekat</button>
-        <button type="button" data-mode="flow" class="mode-btn px-2 py-0.5 rounded-md font-medium text-slate-400 hover:text-white transition">Plynulý pohyb</button>
-        <button type="button" data-mode="timed" class="mode-btn px-2 py-0.5 rounded-md font-medium text-slate-400 hover:text-white transition">Výzva 60s</button>
+      <div class="flex bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[11px] sm:text-xs">
+        <button type="button" data-mode="wait" class="mode-btn px-1.5 sm:px-2 py-0.5 rounded-md font-medium bg-indigo-600 text-white transition whitespace-nowrap">Čekat</button>
+        <button type="button" data-mode="flow" class="mode-btn px-1.5 sm:px-2 py-0.5 rounded-md font-medium text-slate-400 hover:text-white transition whitespace-nowrap">Plynulý</button>
+        <button type="button" data-mode="timed" class="mode-btn px-1.5 sm:px-2 py-0.5 rounded-md font-medium text-slate-400 hover:text-white transition whitespace-nowrap">60s</button>
       </div>
     </div>
 
@@ -285,10 +293,10 @@
           Houslový klíč
         </span>
       </div>
-      <canvas id="staff-canvas" class="w-full h-[210px] sm:h-[240px] block"></canvas>
+      <canvas id="staff-canvas" class="w-full h-[200px] sm:h-[235px] block"></canvas>
     </div>
 
-    <div id="piano-container" class="piano-chassis relative w-full h-40 sm:h-48 p-2 rounded-2xl border border-slate-700/80 select-none"></div>
+    <div id="piano-container" class="piano-chassis relative w-full h-36 sm:h-48 p-2 rounded-2xl border border-slate-700/80 select-none"></div>
 
   </main>
 
@@ -365,9 +373,9 @@
             <input id="slider-goal" type="range" min="5" max="50" step="5" value="20" class="w-full cursor-pointer" />
           </div>
 
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
+          <div id="range-settings-card" class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-semibold text-indigo-300">🎯 Rozsah procvičovaných not (Od – Do)</span>
+              <span class="font-semibold text-indigo-300">🎛️ Rozsah procvičovaných not (Od – Do)</span>
               <span id="range-preview-badge" class="text-xs bg-indigo-950 text-indigo-200 border border-indigo-700/60 px-2 py-0.5 rounded-md font-mono">
                 C4 – E4 (3 noty)
               </span>
@@ -414,7 +422,7 @@
           <div class="bg-slate-950/70 border border-rose-950/70 rounded-xl p-3 flex items-center justify-between gap-3">
             <div>
               <div class="text-xs font-semibold text-rose-300">🗑️ Resetovat postup</div>
-              <div class="text-[11px] text-slate-400">Vymaže získané hvězdičky, soutěžní skóre i nejlepší výsledky.</div>
+              <div class="text-[11px] text-slate-400">Vymaže získané hvězdičky, žebříčky top 10 i nejlepší výsledky.</div>
             </div>
             <button id="btn-reset-progress" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-700/70 text-xs font-semibold text-rose-200 transition">
               Resetovat postup
@@ -467,7 +475,7 @@
       <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
         <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1">
           <div class="font-bold text-white">🎹 Jak hrát a připojit MIDI</div>
-          <p>Notu zahraješ stiskem klávesy na displeji, na klávesnici počítače (A–K) nebo připojením MIDI kláves přes tlačítko <strong>MIDI</strong> v horní liště.</p>
+          <p>Notu zahraješ stiskem klávesy na displeji, na klávesnici počítače (A–K) nebo připojením MIDI kláves přes tlačítko <strong>🔌</strong> v horní liště.</p>
         </div>
         <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
           <div class="font-bold text-emerald-300">🏆 Soutěže (Běžný, Sprint, Bez chyby)</div>
@@ -476,39 +484,73 @@
           <p><strong class="text-white">💎 Bez chyby:</strong> První chyba nebo ušlá nota misi okamžitě ukončí.</p>
         </div>
         <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1">
-          <div class="font-bold text-indigo-300">⚙️ Nastavení a oktávy</div>
-          <p>V <strong>Nastavení</strong> upravíš počet zobrazených oktáv (1–4) i posun oktáv, rozsah not, rychlost pohybu not, pomůcky i motivy vzhledu.</p>
+          <div class="font-bold text-indigo-300">⚙️ Nastavení, 🎛️ rozsah a oktávy</div>
+          <p>V <strong>⚙️</strong> upravíš počet zobrazených oktáv (1–4) i posun oktáv, v <strong>🎛️</strong> nastavíš vlastní rozsah not Od–Do.</p>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- Dokončení mise + Soutěžní žebříček -->
-  <div id="level-complete-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl max-w-sm w-full p-5 shadow-2xl flex flex-col items-center text-center gap-3">
+  <!-- Dokončení mise + Podpis do Top 10 + Žebříčky Top 10 -->
+  <div id="level-complete-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-2xl flex flex-col items-center text-center gap-3 max-h-[92vh] overflow-y-auto">
       <div id="complete-stars" class="text-3xl tracking-wider">⭐⭐⭐</div>
       <h3 id="complete-title" class="text-xl font-bold text-white">Level splněn!</h3>
       <p id="complete-subtitle" class="text-xs text-slate-400">Odehráno všech 20 not.</p>
       <p id="complete-unlock-msg" class="hidden text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-lg px-3 py-1.5"></p>
-      <div class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 grid grid-cols-3 gap-2 text-center">
+
+      <div class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 grid grid-cols-3 gap-2 text-center">
         <div>
           <div class="text-[10px] uppercase text-slate-400">Správně</div>
-          <div id="complete-correct" class="text-lg font-bold text-emerald-400">20</div>
+          <div id="complete-correct" class="text-base sm:text-lg font-bold text-emerald-400">20</div>
         </div>
         <div>
           <div class="text-[10px] uppercase text-slate-400">Chyby</div>
-          <div id="complete-wrong" class="text-lg font-bold text-rose-400">0</div>
+          <div id="complete-wrong" class="text-base sm:text-lg font-bold text-rose-400">0</div>
         </div>
         <div>
           <div class="text-[10px] uppercase text-slate-400">Skóre</div>
-          <div id="complete-score" class="text-lg font-bold text-indigo-300">200</div>
+          <div id="complete-score" class="text-base sm:text-lg font-bold text-indigo-300">200</div>
         </div>
       </div>
-      <div class="w-full bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-left flex flex-col gap-1.5">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">🏅 Žebříček soutěží (nejvyšší skóre)</div>
-        <div id="challenge-leaderboard-list" class="flex flex-col gap-1 text-xs"></div>
+
+      <!-- Podpis při umístění do Top 10 -->
+      <div id="top10-sign-box" class="hidden w-full bg-amber-500/10 border border-amber-400/50 rounded-xl p-3 text-left flex flex-col gap-2">
+        <div id="top10-sign-heading" class="text-xs font-bold text-amber-300">
+          🎉 Umístil ses v TOP 10! Podepiš svůj výsledek:
+        </div>
+        <div class="flex gap-2">
+          <input
+            id="top10-signature-input"
+            type="text"
+            maxlength="20"
+            placeholder="Tvůj podpis / jméno..."
+            class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"
+          />
+          <button
+            type="button"
+            id="btn-save-signature"
+            class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shrink-0"
+          >
+            Podepsat ✓
+          </button>
+        </div>
       </div>
-      <div class="w-full flex flex-col gap-2 mt-1">
+
+      <!-- Žebříček TOP 10 pro každou kategorii -->
+      <div class="w-full bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-left flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">🏅 Žebříček TOP 10</span>
+          <div id="leaderboard-category-tabs" class="flex bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[11px] gap-0.5">
+            <button type="button" data-lb-cat="normal" class="lb-cat-btn px-2 py-0.5 rounded bg-emerald-600 text-white font-semibold">🎯 Běžný</button>
+            <button type="button" data-lb-cat="sprint" class="lb-cat-btn px-2 py-0.5 rounded text-slate-400 hover:text-white">⚡ Sprint</button>
+            <button type="button" data-lb-cat="flawless" class="lb-cat-btn px-2 py-0.5 rounded text-slate-400 hover:text-white">💎 Bez chyby</button>
+          </div>
+        </div>
+        <div id="challenge-leaderboard-list" class="flex flex-col gap-1 text-xs max-h-48 overflow-y-auto pr-0.5"></div>
+      </div>
+
+      <div class="w-full flex flex-col gap-2 mt-0.5">
         <button type="button" id="btn-next-level" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-white transition">Další ▶</button>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="btn-replay-level" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition">Hrát znovu ↻</button>
@@ -588,7 +630,7 @@
       { id: 'lvl5', label: 'Lvl 5: Bas F3–C4', min: 'F3', max: 'C4' },
       { id: 'lvl6', label: 'Lvl 6: Bas C3–C4', min: 'C3', max: 'C4' },
       { id: 'lvl7', label: 'Lvl 7: F3–G5', min: 'F3', max: 'G5' },
-      { id: 'custom', label: 'Vlastní rozsah', min: null, max: null }
+      { id: 'custom', label: '🎛️', min: null, max: null }
     ];
     const CHALLENGE_META = {
       normal:   { title: '🎯 Běžný',    badge: 'Běžný' },
@@ -610,19 +652,29 @@
       return Number.isNaN(num) ? 80 : Math.max(MIN_SPEED, Math.min(MAX_SPEED, num));
     }
 
-    const STORAGE_KEY = 'matyho_trenazer_v16';
+    const STORAGE_KEY = 'matyho_trenazer_v17';
     let state = {
       levelId: 'lvl1', songId: 'none', minIdx: 7, maxIdx: 9, goalNotes: 20, bpm: 80,
       optAutoAccel: false, challenge: 'normal', theme: 'classic', mode: 'wait',
       visibleOctaves: 1, startOctave: 4, optColors: true, optFingers: true,
       optNames: false, optNoRepeat: true, optSfx: true, optAccidentals: false,
-      stars: {}, bestScores: {}, challengeHighScores: { normal: 0, sprint: 0, flawless: 0 }
+      stars: {}, bestScores: {},
+      lastSignature: 'Maty',
+      leaderboards: { normal: [], sprint: [], flawless: [] }
     };
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (saved) {
-        state = { ...state, ...saved, challengeHighScores: { normal: 0, sprint: 0, flawless: 0, ...(saved.challengeHighScores || {}) } };
+        state = {
+          ...state,
+          ...saved,
+          leaderboards: {
+            normal: Array.isArray(saved.leaderboards?.normal) ? saved.leaderboards.normal : [],
+            sprint: Array.isArray(saved.leaderboards?.sprint) ? saved.leaderboards.sprint : [],
+            flawless: Array.isArray(saved.leaderboards?.flawless) ? saved.leaderboards.flawless : []
+          }
+        };
       }
     } catch (e) {}
     state.bpm = clampNoteSpeed(state.bpm);
@@ -644,27 +696,127 @@
       return song ? song.events.length : state.goalNotes;
     }
 
-    function recordChallengeScore(challengeKey, score) {
-      if (score > (state.challengeHighScores[challengeKey] || 0)) {
-        state.challengeHighScores[challengeKey] = score;
-        saveState();
-      }
+    let activeLeaderboardTab = 'normal';
+    let pendingEntryId = null;
+
+    function getMissionLabel() {
+      const song = getActiveSong();
+      if (song) return song.title;
+      const lvl = LEVELS.find(l => l.id === state.levelId);
+      return (lvl && lvl.id !== 'custom') ? lvl.label : 'Vlastní';
     }
 
-    function renderChallengeLeaderboard(activeChallengeKey) {
-      const listEl = document.getElementById('challenge-leaderboard-list');
-      const sorted = ['normal', 'sprint', 'flawless']
-        .map(k => ({ key: k, title: CHALLENGE_META[k].title, score: state.challengeHighScores[k] || 0 }))
-        .sort((a, b) => b.score - a.score);
+    function submitRunToLeaderboard(challengeKey, score, seconds) {
+      const list = state.leaderboards[challengeKey] || [];
+      const entryId = 'run_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const entry = {
+        id: entryId,
+        name: state.lastSignature || 'Hráč',
+        score,
+        seconds: challengeKey === 'sprint' ? seconds : null,
+        mission: getMissionLabel()
+      };
 
-      listEl.innerHTML = sorted.map((item, idx) => {
-        const isCurrent = item.key === activeChallengeKey;
-        const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : '🥉');
-        return `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border ${
-          isCurrent ? 'bg-indigo-950/60 border-indigo-500/60 text-white font-semibold' : 'bg-slate-900/70 border-slate-800/80 text-slate-300'
-        }"><span>${medal} ${item.title}</span><span class="font-mono font-bold text-amber-300">${item.score} b.</span></div>`;
+      const candidateList = [...list, entry].sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (challengeKey === 'sprint' && a.seconds != null && b.seconds != null) return a.seconds - b.seconds;
+        return 0;
+      }).slice(0, 10);
+
+      const madeTop10 = candidateList.some(item => item.id === entryId);
+      if (madeTop10) {
+        state.leaderboards[challengeKey] = candidateList;
+        pendingEntryId = entryId;
+        saveState();
+        return { madeTop10: true, rank: candidateList.findIndex(item => item.id === entryId) + 1 };
+      }
+      pendingEntryId = null;
+      return { madeTop10: false, rank: null };
+    }
+
+    function updateSignatureInLeaderboard(challengeKey, entryId, newName) {
+      const clean = (newName || '').trim().slice(0, 20) || 'Hráč';
+      state.lastSignature = clean;
+      const list = state.leaderboards[challengeKey] || [];
+      const target = list.find(item => item.id === entryId);
+      if (target) {
+        target.name = clean;
+      }
+      saveState();
+    }
+
+    function setupLeaderboardUI(challengeKey, madeTop10, rank) {
+      activeLeaderboardTab = challengeKey;
+      const signBox = document.getElementById('top10-sign-box');
+      const heading = document.getElementById('top10-sign-heading');
+      const input = document.getElementById('top10-signature-input');
+
+      if (madeTop10 && pendingEntryId) {
+        heading.textContent = `🎉 #${rank} v TOP 10 (${CHALLENGE_META[challengeKey].badge})! Podepiš se:`;
+        input.value = state.lastSignature || '';
+        signBox.classList.remove('hidden');
+      } else {
+        signBox.classList.add('hidden');
+      }
+
+      renderChallengeLeaderboard(activeLeaderboardTab);
+    }
+
+    function renderChallengeLeaderboard(catKey) {
+      document.querySelectorAll('.lb-cat-btn').forEach(btn => {
+        const isAct = btn.dataset.lbCat === catKey;
+        btn.className = `lb-cat-btn px-2 py-0.5 rounded transition ${
+          isAct ? 'bg-emerald-600 text-white font-semibold' : 'text-slate-400 hover:text-white'
+        }`;
+      });
+
+      const listEl = document.getElementById('challenge-leaderboard-list');
+      const entries = (state.leaderboards[catKey] || []).slice(0, 10);
+
+      if (!entries.length) {
+        listEl.innerHTML = `<div class="text-slate-500 text-center py-2">Zatím žádné výsledky v kategorii ${CHALLENGE_META[catKey].badge}.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = entries.map((item, idx) => {
+        const isJustSigned = item.id === pendingEntryId;
+        const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}.`));
+        const extra = (catKey === 'sprint' && item.seconds != null) ? ` · ${item.seconds}s` : '';
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border ${
+            isJustSigned
+              ? 'bg-amber-500/15 border-amber-400/70 text-white font-semibold'
+              : 'bg-slate-900/70 border-slate-800/80 text-slate-300'
+          }">
+            <span class="truncate">
+              <span class="font-mono mr-1">${medal}</span>
+              <strong class="text-white">${escapeHtml(item.name)}</strong>
+              <span class="text-[11px] text-slate-400 ml-1">(${escapeHtml(item.mission || '')}${extra})</span>
+            </span>
+            <span class="font-mono font-bold text-amber-300 shrink-0">${item.score} b.</span>
+          </div>
+        `;
       }).join('');
     }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    document.querySelectorAll('.lb-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeLeaderboardTab = btn.dataset.lbCat;
+        renderChallengeLeaderboard(activeLeaderboardTab);
+      });
+    });
+
+    document.getElementById('btn-save-signature').addEventListener('click', () => {
+      if (!pendingEntryId) return;
+      const val = document.getElementById('top10-signature-input').value;
+      updateSignatureInLeaderboard(activeLeaderboardTab, pendingEntryId, val);
+      renderChallengeLeaderboard(activeLeaderboardTab);
+      document.getElementById('top10-sign-box').classList.add('hidden');
+    });
 
     let activeNotes = [], flyingNotes = [], particles = [];
     let completedInLevel = 0, wrongCount = 0, comboStreak = 0, maxComboInRun = 0;
@@ -852,6 +1004,7 @@
     function startNewAttempt() {
       completedInLevel = 0; wrongCount = 0; comboStreak = 0; maxComboInRun = 0;
       levelLocked = false; sprintSeconds = 0; clearInterval(sprintInterval);
+      pendingEntryId = null;
       currentSpeed = state.bpm;
       syncSpeedUI(); updateComboUI();
       document.getElementById('level-complete-modal').classList.add('hidden');
@@ -911,12 +1064,13 @@
     function failChallenge(reasonText) {
       const activeChallengeKey = state.challenge;
       const partialScore = Math.max(0, completedInLevel * 10 - wrongCount * 3 + maxComboInRun * 2);
-      recordChallengeScore(activeChallengeKey, partialScore);
+      const lbResult = submitRunToLeaderboard(activeChallengeKey, partialScore, sprintSeconds);
+
       levelLocked = true; activeNotes = []; clearInterval(timerInterval); clearInterval(sprintInterval);
       playErrorSfx(); updateStatsUI();
       const song = getActiveSong();
       const currentLvl = LEVELS.find(l => l.id === state.levelId);
-      const label = song ? `🎶 ${song.title}` : (currentLvl ? currentLvl.label : 'Level');
+      const label = song ? `🎶 ${song.title}` : ((currentLvl && currentLvl.id !== 'custom') ? currentLvl.label : '🎛️');
       document.getElementById('complete-stars').textContent = '💥';
       document.getElementById('complete-title').textContent = 'Výzva přerušena!';
       document.getElementById('complete-subtitle').textContent = `${label} (${CHALLENGE_META[activeChallengeKey].badge}): ${reasonText}`;
@@ -925,7 +1079,8 @@
       document.getElementById('complete-wrong').textContent = wrongCount;
       document.getElementById('complete-score').textContent = partialScore;
       document.getElementById('btn-next-level').classList.add('hidden');
-      renderChallengeLeaderboard(activeChallengeKey);
+
+      setupLeaderboardUI(activeChallengeKey, lbResult.madeTop10, lbResult.rank);
       document.getElementById('level-complete-modal').classList.remove('hidden');
       setFeedback(`❌ ${reasonText}`, 'err');
     }
@@ -941,7 +1096,9 @@
       if (activeChallengeKey === 'flawless' && wrongCount === 0) starsEarned = 3;
       const sprintBonus = (activeChallengeKey === 'sprint' && sprintSeconds > 0) ? Math.max(0, (goal * 2 - sprintSeconds) * 2) : 0;
       const score = Math.max(0, completedInLevel * 10 - wrongCount * 3 + (wrongCount === 0 ? 50 : 0) + maxComboInRun * 2 + sprintBonus);
-      recordChallengeScore(activeChallengeKey, score);
+
+      const lbResult = submitRunToLeaderboard(activeChallengeKey, score, sprintSeconds);
+
       if (starsEarned > (state.stars[pKey] || 0)) state.stars[pKey] = starsEarned;
       if (score > (state.bestScores[pKey] || 0)) state.bestScores[pKey] = score;
       saveState();
@@ -951,10 +1108,12 @@
       if (prevTotalStars < 3 && newTotalStars >= 3) unlockMsg = '🚀 Odemčen nový motiv: VESMÍR (najdeš v Nastavení)!';
       else if (prevTotalStars < 6 && newTotalStars >= 6) unlockMsg = '🗡️ Odemčen nový motiv: PODZEMÍ (najdeš v Nastavení)!';
 
-      renderLevels(); renderSongSelect(); updateStatsUI(); applyThemeUI(); renderChallengeLeaderboard(activeChallengeKey);
+      renderLevels(); renderSongSelect(); updateStatsUI(); applyThemeUI();
+      setupLeaderboardUI(activeChallengeKey, lbResult.madeTop10, lbResult.rank);
+
       const song = getActiveSong(), currentLvl = LEVELS.find(l => l.id === state.levelId);
       document.getElementById('complete-stars').textContent = '⭐'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
-      document.getElementById('complete-title').textContent = song ? `🎶 ${song.title} dohráno!` : `${currentLvl ? currentLvl.label : 'Level'} splněn!`;
+      document.getElementById('complete-title').textContent = song ? `🎶 ${song.title} dohráno!` : `${(currentLvl && currentLvl.id !== 'custom') ? currentLvl.label : '🎛️'} splněn!`;
       document.getElementById('complete-subtitle').textContent = `Odehráno všech ${goal} not (${CHALLENGE_META[activeChallengeKey].badge}).` + (activeChallengeKey === 'sprint' ? ` Čas: ${sprintSeconds} s.` : '');
       const unlockEl = document.getElementById('complete-unlock-msg');
       if (unlockMsg) { unlockEl.textContent = unlockMsg; unlockEl.classList.remove('hidden'); } else unlockEl.classList.add('hidden');
@@ -1029,7 +1188,9 @@
       document.getElementById('stat-goal').textContent = goal;
       document.getElementById('stat-wrong').textContent = wrongCount;
       document.getElementById('stat-bpm').textContent = `${currentSpeed}`;
-      document.getElementById('stat-best').textContent = Math.max(state.challengeHighScores[state.challenge] || 0, state.bestScores[getProgressKey()] || 0);
+      const catTop = (state.leaderboards[state.challenge]?.[0]?.score) || 0;
+      const itemBest = state.bestScores[getProgressKey()] || 0;
+      document.getElementById('stat-best').textContent = Math.max(catTop, itemBest);
       document.getElementById('progress-bar-fill').style.width = `${Math.min(100, (completedInLevel / Math.max(1, goal)) * 100)}%`;
     }
 
@@ -1046,7 +1207,7 @@
 
     function drawStaff(dt) {
       const w = canvas.clientWidth || 600;
-      const h = canvas.clientHeight || 210;
+      const h = canvas.clientHeight || 200;
       ctx.clearRect(0, 0, w, h);
       const themeCfg = THEMES[state.theme] || THEMES.classic;
       const song = getActiveSong();
@@ -1204,7 +1365,7 @@
       whiteKeys.forEach((wk, index) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'piano-white relative flex-1 h-full flex flex-col justify-end items-center pb-2.5 focus:outline-none';
+        btn.className = 'piano-white relative flex-1 h-full flex flex-col justify-end items-center pb-2 focus:outline-none';
         if (state.optColors) {
           const dot = document.createElement('span');
           dot.className = `${showCompactLabels ? 'w-2 h-2' : 'w-2.5 h-2.5'} rounded-full mb-1 ring-1 ring-black/25`;
@@ -1261,7 +1422,7 @@
           if (inputs.length > 0) {
             statusEl.textContent = `MIDI: ${inputs[0].name}`;
             statusEl.className = 'hidden xl:inline text-[11px] text-emerald-400 font-medium ml-1 whitespace-nowrap';
-            labelEl.textContent = 'MIDI ✓';
+            labelEl.textContent = '✓';
           } else {
             statusEl.textContent = 'MIDI povoleno';
             statusEl.className = 'hidden xl:inline text-[11px] text-amber-300 ml-1 whitespace-nowrap';
@@ -1318,17 +1479,34 @@
         const stars = state.stars[lvl.id] || 0;
         const opt = document.createElement('option');
         opt.value = lvl.id;
-        opt.textContent = `🎯 ${lvl.label}${stars > 0 ? ' ' + '⭐'.repeat(stars) : ''}`;
+        opt.textContent = lvl.id === 'custom'
+          ? `🎛️${stars > 0 ? ' ' + '⭐'.repeat(stars) : ''}`
+          : `🎯 ${lvl.label}${stars > 0 ? ' ' + '⭐'.repeat(stars) : ''}`;
         selectEl.appendChild(opt);
       });
       selectEl.value = state.songId === 'none' ? state.levelId : 'custom';
     }
     document.getElementById('header-level-select').addEventListener('change', (e) => selectLevel(e.target.value));
 
+    function openCustomRangeInSettings() {
+      clearSongSelection();
+      state.levelId = 'custom';
+      saveState();
+      renderLevels();
+      settingsModal.classList.remove('hidden');
+      document.querySelectorAll('.stab-btn').forEach(b => {
+        const active = b.dataset.stab === 'training';
+        b.className = `stab-btn px-3.5 py-2 rounded-t-lg border-b-2 transition ${active ? 'border-indigo-500 text-white bg-slate-900' : 'border-transparent text-slate-400 hover:text-white'}`;
+      });
+      document.querySelectorAll('.stab-content').forEach(sec => sec.classList.toggle('hidden', sec.id !== 'stab-training'));
+      document.getElementById('range-settings-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    document.getElementById('btn-custom-range-icon').addEventListener('click', openCustomRangeInSettings);
+
     function updateChallengeButtons() {
       document.querySelectorAll('.challenge-btn').forEach(btn => {
         const active = btn.dataset.challenge === state.challenge;
-        btn.className = `challenge-btn px-2 py-0.5 rounded-lg text-xs transition ${active ? 'bg-emerald-600 text-white font-semibold shadow' : 'text-slate-300 hover:text-white font-medium'}`;
+        btn.className = `challenge-btn px-1.5 sm:px-2 py-0.5 rounded-lg text-[11px] sm:text-xs transition whitespace-nowrap ${active ? 'bg-emerald-600 text-white font-semibold shadow' : 'text-slate-300 hover:text-white font-medium'}`;
       });
     }
     document.querySelectorAll('.challenge-btn').forEach(btn => {
@@ -1365,9 +1543,9 @@
       btnResetProgress.dataset.confirm = 'false';
       btnResetProgress.textContent = 'Resetovat postup';
       btnResetProgress.className = 'shrink-0 px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-700/70 text-xs font-semibold text-rose-200 transition';
-      state.stars = {}; state.bestScores = {}; state.challengeHighScores = { normal: 0, sprint: 0, flawless: 0 }; state.theme = 'classic';
+      state.stars = {}; state.bestScores = {}; state.leaderboards = { normal: [], sprint: [], flawless: [] }; state.theme = 'classic';
       saveState(); applyThemeUI(); renderLevels(); renderSongSelect(); updateStatsUI();
-      setFeedback('🗑️ Postup, hvězdičky i soutěžní skóre byly vynulovány.', 'neutral');
+      setFeedback('🗑️ Postup, hvězdičky i žebříčky top 10 byly vynulovány.', 'neutral');
     });
 
     document.getElementById('btn-replay-level').addEventListener('click', startNewAttempt);
@@ -1484,7 +1662,7 @@
       state.mode = newMode; saveState();
       document.querySelectorAll('.mode-btn').forEach(b => {
         const active = b.dataset.mode === newMode;
-        b.className = `mode-btn px-2 py-0.5 rounded-md font-medium transition ${active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`;
+        b.className = `mode-btn px-1.5 sm:px-2 py-0.5 rounded-md font-medium transition whitespace-nowrap ${active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`;
       });
       clearInterval(timerInterval);
       const timerBox = document.getElementById('timer-box');
@@ -1524,6 +1702,7 @@
 
     const PC_KEY_MAP = { a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12 };
     window.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
       if (e.repeat) return;
       const offset = PC_KEY_MAP[e.key.toLowerCase()];
       if (offset !== undefined) handleNoteInput((state.startOctave + 1) * 12 + offset);
