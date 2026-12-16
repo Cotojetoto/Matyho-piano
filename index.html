@@ -238,7 +238,7 @@
       </div>
     </div>
 
-    <!-- Statistiky, přímý posuvník rychlosti (BPM) a režimy -->
+    <!-- Statistiky, přímý posuvník rychlosti pohybu not a režimy -->
     <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
         <div>
@@ -253,10 +253,10 @@
         </div>
         <div class="flex flex-col min-w-[135px] sm:min-w-[165px]">
           <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400">
-            <span>🐢 Rychlost 🐇</span>
-            <span id="stat-bpm" class="text-xs font-bold text-cyan-300 font-mono">80 BPM</span>
+            <span>🐢 Rychlost not 🐇</span>
+            <span id="stat-bpm" class="text-xs font-bold text-cyan-300 font-mono">80</span>
           </div>
-          <input id="quick-slider-bpm" type="range" min="20" max="160" step="1" value="80" class="w-full h-2 mt-1 cursor-pointer" />
+          <input id="quick-slider-bpm" type="range" min="5" max="160" step="1" value="80" class="w-full h-2 mt-1 cursor-pointer" />
         </div>
         <div id="timer-box" class="hidden">
           <div class="text-[10px] uppercase tracking-wider text-amber-400">Čas</div>
@@ -271,7 +271,7 @@
       <!-- Přepínač herního režimu -->
       <div class="flex bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
         <button data-mode="wait" class="mode-btn px-2.5 py-1 rounded-md font-medium bg-indigo-600 text-white transition">Čekat</button>
-        <button data-mode="flow" class="mode-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">Karaoke / Plynule</button>
+        <button data-mode="flow" class="mode-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">Plynulý pohyb</button>
         <button data-mode="timed" class="mode-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">Výzva 60s</button>
       </div>
     </div>
@@ -417,19 +417,19 @@
           <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
             <div>
               <div class="flex justify-between text-xs mb-1">
-                <span class="font-semibold text-slate-200">🐢🐇 Tempo (BPM – u písniček udává karaoke rychlost)</span>
+                <span class="font-semibold text-slate-200">🐢🐇 Rychlost pohybu not při cvičení</span>
                 <strong id="label-bpm" class="text-indigo-300 font-mono">80</strong>
               </div>
-              <input id="slider-bpm" type="range" min="20" max="160" step="1" value="80" class="w-full cursor-pointer" />
+              <input id="slider-bpm" type="range" min="5" max="160" step="1" value="80" class="w-full cursor-pointer" />
               <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
-                <span>20 BPM (pomalu)</span>
-                <span>80 BPM (středně)</span>
-                <span>160 BPM (rychle)</span>
+                <span>5 (velmi pomalu)</span>
+                <span>80 (středně)</span>
+                <span>160 (rychle)</span>
               </div>
             </div>
 
             <label class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2 cursor-pointer text-xs">
-              <span>⚡ Zrychlovat o +5 BPM po každých 10 odehraných notách</span>
+              <span>⚡ Zrychlovat o +5 po každých 10 odehraných notách</span>
               <input id="opt-auto-accel" type="checkbox" class="w-4 h-4 accent-indigo-600" />
             </label>
           </div>
@@ -582,7 +582,6 @@
       {
         id: 'pec_nam_spadla',
         title: 'Pec nám spadla',
-        bpm: 96,
         events: parseSongEvents([
           ['G4', 1], ['E4', 1], ['E4', 1], ['E4', 1],
           ['G4', 1], ['E4', 1], ['E4', 1], ['E4', 1],
@@ -597,7 +596,6 @@
       {
         id: 'na_tom_prazskem_moste',
         title: 'Na tom pražském mostě',
-        bpm: 100,
         events: parseSongEvents([
           ['G4', 1], ['G4', 1], ['G4', 1], ['G4', 1],
           ['C5', 1], ['G4', 2],
@@ -616,7 +614,6 @@
       {
         id: 'vyletela_holubicka',
         title: 'Vyletěla holubička',
-        bpm: 90,
         events: parseSongEvents([
           ['C4', 1], ['D4', 1], ['E4', 1], ['G4', 1], ['A4', 1], ['H4', 1], ['G4', 1],
           ['C5', 1], ['C5', 1],
@@ -632,7 +629,6 @@
       {
         id: 'pasla_ovecky',
         title: 'Pásla ovečky',
-        bpm: 92,
         events: parseSongEvents([
           ['G4', 1], ['F4', 1], ['E4', 1], ['G4', 1], ['C5', 1],
           ['H4', 1], ['A4', 1], ['H4', 1], ['C5', 1], ['G4', 1], ['G4', 2],
@@ -643,7 +639,6 @@
       {
         id: 'travicka_zelena',
         title: 'Travička zelená',
-        bpm: 88,
         events: parseSongEvents([
           ['E4', 1], ['E4', 1], ['F4', 1], ['G4', 1], ['G4', 1], ['E4', 2],
           ['F4', 1], ['F4', 1], ['D4', 1], ['D4', 1], ['G4', 1], ['G4', 1], ['E4', 1], ['E4', 2],
@@ -658,7 +653,6 @@
       {
         id: 'skakal_pes',
         title: 'Skákal pes',
-        bpm: 104,
         events: parseSongEvents([
           ['G4', 1], ['G4', 1], ['E4', 1],
           ['G4', 1], ['G4', 1], ['E4', 1],
@@ -673,7 +667,6 @@
       {
         id: 'sla_nanynka_do_zeli',
         title: 'Šla Nanynka do zelí',
-        bpm: 96,
         events: parseSongEvents([
           ['G4', 1], ['G4', 1], ['A4', 1], ['A4', 1], ['H4', 1], ['A4', 1], ['G4', 2],
           ['H4', 1], ['A4', 1], ['G4', 2],
@@ -714,8 +707,15 @@
       dungeon: { reqStars: 6, reqLabel: 'Potřeba 6 ★', staffBg: '#fef3c7', lineColor: '#92400e', clefColor: '#451a03', hitLine: 'rgba(234, 88, 12, 0.45)' }
     };
 
+    const MIN_SPEED = 5;
     const MAX_SPEED = 180;
     const HIT_LINE_X = 115;
+
+    function clampNoteSpeed(val) {
+      const num = parseInt(val, 10);
+      if (Number.isNaN(num)) return 80;
+      return Math.max(MIN_SPEED, Math.min(MAX_SPEED, num));
+    }
 
     // ==========================================
     // 2. STAV APLIKACE A LOCALSTORAGE
@@ -748,6 +748,8 @@
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (saved) state = { ...state, ...saved };
     } catch (e) {}
+
+    state.bpm = clampNoteSpeed(state.bpm);
 
     function saveState() {
       try {
@@ -790,21 +792,23 @@
       return song ? 92 : 115;
     }
 
-    function getKaraokeSpeedPxPerSec() {
+    function getNoteMoveSpeedPxPerSec() {
       const beatsPerSec = currentSpeed / 60;
       return beatsPerSec * getBeatPixelWidth();
     }
 
     function syncSpeedUI() {
       const maxSlider = Math.max(160, currentSpeed);
-      document.getElementById('stat-bpm').textContent = `${currentSpeed} BPM`;
+      document.getElementById('stat-bpm').textContent = `${currentSpeed}`;
       document.getElementById('label-bpm').textContent = currentSpeed;
 
       const sliderBpm = document.getElementById('slider-bpm');
+      sliderBpm.min = MIN_SPEED;
       sliderBpm.max = maxSlider;
       sliderBpm.value = currentSpeed;
 
       const quickSliderBpm = document.getElementById('quick-slider-bpm');
+      quickSliderBpm.min = MIN_SPEED;
       quickSliderBpm.max = maxSlider;
       quickSliderBpm.value = currentSpeed;
     }
@@ -1048,14 +1052,7 @@
       sprintSeconds = 0;
       clearInterval(sprintInterval);
 
-      const song = getActiveSong();
-      if (song) {
-        currentSpeed = song.bpm;
-        state.bpm = song.bpm;
-        saveState();
-      } else {
-        currentSpeed = state.bpm;
-      }
+      currentSpeed = state.bpm;
 
       syncSpeedUI();
       updateComboUI();
@@ -1076,8 +1073,8 @@
       const beatPx = getBeatPixelWidth();
       const initialCount = Math.min(10, goal);
 
-      const isKaraokeFlow = !!song && state.mode === 'flow';
-      let cursorX = isKaraokeFlow
+      const isMovingFlow = state.mode === 'flow';
+      let cursorX = isMovingFlow
         ? Math.max(w * 0.72, HIT_LINE_X + beatPx * 4)
         : (state.mode === 'wait' ? HIT_LINE_X : Math.max(w * 0.65, HIT_LINE_X + beatPx * 3));
 
@@ -1089,11 +1086,12 @@
         cursorX += stepGap;
       }
 
+      const song = getActiveSong();
       updateClefBadge();
       updateStatsUI();
 
       if (song) {
-        setFeedback(`🎶 ${song.title} (${currentSpeed} BPM) – hraj do rytmu`, 'neutral');
+        setFeedback(`🎶 ${song.title} – zahraj notu na hrací čáře`, 'neutral');
       } else {
         setFeedback(state.challenge === 'flawless' ? '💎 Výzva bez jediné chyby – pozor na každý tón!' : 'Zahraj notu na hrací čáře', 'neutral');
       }
@@ -1122,7 +1120,7 @@
       const song = getActiveSong();
       const badge = document.getElementById('clef-badge');
       if (song) {
-        badge.textContent = `🎶 ${song.title} · ${currentSpeed} BPM`;
+        badge.textContent = `🎶 ${song.title} · rychlost ${currentSpeed}`;
         return;
       }
       const minNote = DIATONIC_NOTES[Math.min(state.minIdx, state.maxIdx)];
@@ -1308,7 +1306,7 @@
         appendNextNoteIfNeeded();
 
         if (acceleratedNow) {
-          setFeedback(`⚡ 10 not! Tempo +5 → ${currentSpeed} BPM (${completedInLevel}/${goal})`, 'accel');
+          setFeedback(`⚡ 10 not! Rychlost +5 → ${currentSpeed} (${completedInLevel}/${goal})`, 'accel');
         } else if (target.isBoss) {
           setFeedback(`👑 Poslední nota trefena!`, 'ok');
         } else {
@@ -1336,7 +1334,7 @@
       document.getElementById('stat-progress').textContent = completedInLevel;
       document.getElementById('stat-goal').textContent = goal;
       document.getElementById('stat-wrong').textContent = wrongCount;
-      document.getElementById('stat-bpm').textContent = `${currentSpeed} BPM`;
+      document.getElementById('stat-bpm').textContent = `${currentSpeed}`;
       const best = state.bestScores[getProgressKey()] || 0;
       document.getElementById('stat-best').textContent = best;
       const pct = Math.min(100, (completedInLevel / Math.max(1, goal)) * 100);
@@ -1417,7 +1415,7 @@
       }
 
       if (!levelLocked) {
-        const karaokeSpeed = getKaraokeSpeedPxPerSec();
+        const moveSpeed = getNoteMoveSpeedPxPerSec();
         const beatPx = getBeatPixelWidth();
 
         for (let i = 0; i < activeNotes.length; i++) {
@@ -1426,14 +1424,13 @@
             const targetX = HIT_LINE_X + i * beatPx;
             const diff = n.x - targetX;
             if (Math.abs(diff) > 0.2) {
-              // Hladký exponenciální dojezd bez trhavých skoků
               const ease = Math.min(1, dt * 16);
               n.x -= diff * ease;
             } else {
               n.x = targetX;
             }
           } else {
-            n.x -= karaokeSpeed * dt;
+            n.x -= moveSpeed * dt;
           }
         }
 
@@ -1619,7 +1616,6 @@
     function gameLoop(now) {
       const rawDt = (now - lastFrameTime) / 1000;
       lastFrameTime = now;
-      // Ochrana proti zasekávání při přepnutí okna nebo pomalejším snímku
       const dt = rawDt > 0 && rawDt < 0.1 ? rawDt : 0.016;
       drawStaff(dt);
       requestAnimationFrame(gameLoop);
@@ -1790,7 +1786,7 @@
         const st = state.stars[`song_${song.id}`] || 0;
         const opt = document.createElement('option');
         opt.value = song.id;
-        opt.textContent = `${song.title} (${song.bpm} BPM)${st > 0 ? ' ' + '⭐'.repeat(st) : ''}`;
+        opt.textContent = `${song.title}${st > 0 ? ' ' + '⭐'.repeat(st) : ''}`;
         sel.appendChild(opt);
       });
       sel.value = currentVal;
@@ -1800,9 +1796,6 @@
       state.songId = e.target.value;
       if (state.songId !== 'none') {
         const song = getActiveSong();
-        if (song && state.mode === 'wait') {
-          setMode('flow', false);
-        }
         const needsHighNotes = song && song.events.some(ev => (getNoteSpec(ev.note)?.midi || 60) > 72);
         if (needsHighNotes && state.startOctave + state.visibleOctaves < 6) {
           state.startOctave = 4;
@@ -2016,19 +2009,20 @@
       });
     });
 
-    function handleBpmChange(val) {
-      state.bpm = val;
-      currentSpeed = val;
+    function handleSpeedChange(val) {
+      const clamped = clampNoteSpeed(val);
+      state.bpm = clamped;
+      currentSpeed = clamped;
       syncSpeedUI();
       updateClefBadge();
       saveState();
     }
 
     document.getElementById('slider-bpm').addEventListener('input', (e) => {
-      handleBpmChange(parseInt(e.target.value, 10));
+      handleSpeedChange(e.target.value);
     });
     document.getElementById('quick-slider-bpm').addEventListener('input', (e) => {
-      handleBpmChange(parseInt(e.target.value, 10));
+      handleSpeedChange(e.target.value);
     });
 
     const optAutoAccel = document.getElementById('opt-auto-accel');
@@ -2036,8 +2030,7 @@
     optAutoAccel.addEventListener('change', (e) => {
       state.optAutoAccel = e.target.checked;
       if (!state.optAutoAccel) {
-        const song = getActiveSong();
-        currentSpeed = song ? song.bpm : state.bpm;
+        currentSpeed = state.bpm;
         syncSpeedUI();
         updateClefBadge();
       }
