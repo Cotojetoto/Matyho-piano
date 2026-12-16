@@ -164,6 +164,34 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+
+    /* Kompaktní přizpůsobení pro telefon otočený na šířku */
+    @media (orientation: landscape) and (max-height: 540px) {
+      body {
+        padding-bottom: 6px;
+      }
+      header {
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+      }
+      #midi-status-text {
+        display: none;
+      }
+      main {
+        padding-top: 6px !important;
+        gap: 6px !important;
+      }
+      #staff-canvas {
+        height: 122px !important;
+      }
+      #piano-container {
+        height: 106px !important;
+        padding: 4px !important;
+      }
+      .piano-white {
+        padding-bottom: 6px !important;
+      }
+    }
   </style>
 </head>
 <body class="theme-classic min-h-screen flex flex-col justify-between pb-24">
@@ -230,32 +258,32 @@
     </div>
 
     <!-- Statistiky, přímý posuvník rychlosti pohybu not a režimy -->
-    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2 sm:p-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
         <div>
           <div class="text-[10px] uppercase tracking-wider text-slate-400">Postup</div>
-          <div class="text-base sm:text-lg font-bold text-emerald-400">
+          <div class="text-sm sm:text-lg font-bold text-emerald-400">
             <span id="stat-progress">0</span><span class="text-slate-400 text-xs font-normal"> / <span id="stat-goal">20</span> not</span>
           </div>
         </div>
         <div>
           <div class="text-[10px] uppercase tracking-wider text-slate-400">Chyby</div>
-          <div id="stat-wrong" class="text-base sm:text-lg font-bold text-rose-400">0</div>
+          <div id="stat-wrong" class="text-sm sm:text-lg font-bold text-rose-400">0</div>
         </div>
-        <div class="flex flex-col min-w-[135px] sm:min-w-[165px]">
+        <div class="flex flex-col min-w-[125px] sm:min-w-[165px]">
           <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400">
             <span>🐢 Rychlost not 🐇</span>
             <span id="stat-bpm" class="text-xs font-bold text-cyan-300 font-mono">80</span>
           </div>
-          <input id="quick-slider-bpm" type="range" min="5" max="160" step="1" value="80" class="w-full h-2 mt-1 cursor-pointer" />
+          <input id="quick-slider-bpm" type="range" min="5" max="160" step="1" value="80" class="w-full h-2 mt-0.5 cursor-pointer" />
         </div>
         <div id="timer-box" class="hidden">
           <div class="text-[10px] uppercase tracking-wider text-amber-400">Čas</div>
-          <div id="stat-timer" class="text-base sm:text-lg font-bold text-amber-300">60 s</div>
+          <div id="stat-timer" class="text-sm sm:text-lg font-bold text-amber-300">60 s</div>
         </div>
         <div>
           <div class="text-[10px] uppercase tracking-wider text-slate-400">Nejlepší skóre</div>
-          <div id="stat-best" class="text-sm sm:text-base font-bold text-indigo-300">0</div>
+          <div id="stat-best" class="text-xs sm:text-base font-bold text-indigo-300">0</div>
         </div>
       </div>
 
@@ -268,13 +296,13 @@
     </div>
 
     <!-- Ukazatel průběhu levelu / písničky -->
-    <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+    <div class="w-full h-1.5 sm:h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
       <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-150" style="width: 0%;"></div>
     </div>
 
     <!-- Notová osnova (Canvas) -->
     <div id="staff-wrapper" class="relative rounded-2xl border-2 border-slate-700 shadow-2xl overflow-hidden transition-colors duration-300 bg-slate-100">
-      <div class="absolute top-2 left-3 right-3 flex justify-between items-center pointer-events-none z-10 gap-2">
+      <div class="absolute top-1.5 left-3 right-3 flex justify-between items-center pointer-events-none z-10 gap-2">
         <span id="feedback-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800/85 text-white shadow truncate">
           Zahraj notu na hrací čáře
         </span>
@@ -1047,9 +1075,7 @@
       }
       if (!Number.isFinite(minMidi) || !Number.isFinite(maxMidi)) return;
 
-      // V klaviatuře začíná oktáva na C (midi = (oct + 1) * 12) a končí horním C ((topOct + 1) * 12)
       const lowOct = Math.max(1, Math.min(6, Math.floor(minMidi / 12) - 1));
-      // Pokud je nejvyšší nota přesně horní C (např. C6 = 84), potřebujeme rozsah končící alespoň na C6 (topOct >= 6)
       const neededTopOct = maxMidi % 12 === 0
         ? Math.max(2, Math.min(7, Math.floor(maxMidi / 12) - 1))
         : Math.max(2, Math.min(7, Math.floor(maxMidi / 12)));
@@ -1057,7 +1083,6 @@
       let spanOctaves = Math.max(1, Math.min(4, neededTopOct - lowOct));
       let startOct = lowOct;
 
-      // Pokud je rozpětí větší než 4 oktávy, posuneme start tak, aby obsáhl co nejvíce rozsahu
       if (neededTopOct - lowOct > 4) {
         spanOctaves = 4;
         startOct = Math.max(1, Math.min(7 - spanOctaves, neededTopOct - 4));
@@ -1282,8 +1307,6 @@
       playPianoTone(midi);
       highlightKey(midi, 'active');
 
-      // Klaviatura zobrazuje oktávy od state.startOctave do topOct = state.startOctave + state.visibleOctaves,
-      // přičemž nejvyšší klávesa na displeji je C(topOct) s MIDI hodnotou (topOct + 1) * 12.
       const minVisibleMidi = (state.startOctave + 1) * 12;
       const maxVisibleMidi = (state.startOctave + state.visibleOctaves + 1) * 12;
       const maxStartOct = Math.max(1, 7 - state.visibleOctaves);
@@ -1405,16 +1428,17 @@
         : DIATONIC_NOTES[Math.min(state.minIdx, state.maxIdx)];
       const useGrandStaff = !song && minNote.midi < 60;
 
-      const lineSpacing = useGrandStaff ? 10 : 14;
+      const baseSpacing = Math.max(7, Math.min(14, h / 16));
+      const lineSpacing = useGrandStaff ? Math.min(10, baseSpacing * 0.78) : baseSpacing;
       const halfStep = lineSpacing / 2;
-      const trebleBottomY = useGrandStaff ? h * 0.42 : h * 0.62;
-      const bassTopY = trebleBottomY + lineSpacing * 2.6;
+      const trebleBottomY = useGrandStaff ? h * 0.42 : h * 0.66;
+      const bassTopY = trebleBottomY + lineSpacing * 2.5;
 
       ctx.strokeStyle = themeCfg.hitLine;
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(HIT_LINE_X, 24);
-      ctx.lineTo(HIT_LINE_X, h - 18);
+      ctx.moveTo(HIT_LINE_X, 20);
+      ctx.lineTo(HIT_LINE_X, h - 12);
       ctx.stroke();
 
       ctx.strokeStyle = themeCfg.lineColor;
@@ -1428,7 +1452,7 @@
       }
 
       ctx.fillStyle = themeCfg.clefColor;
-      ctx.font = `${lineSpacing * 5.2}px serif`;
+      ctx.font = `${lineSpacing * 5.0}px serif`;
       ctx.fillText('𝄞', 22, trebleBottomY + lineSpacing * 0.9);
 
       if (useGrandStaff) {
@@ -1439,8 +1463,8 @@
           ctx.lineTo(w - 16, y);
           ctx.stroke();
         }
-        ctx.font = `${lineSpacing * 3.8}px serif`;
-        ctx.fillText('𝄢', 24, bassTopY + lineSpacing * 3.1);
+        ctx.font = `${lineSpacing * 3.6}px serif`;
+        ctx.fillText('𝄢', 24, bassTopY + lineSpacing * 3.0);
       }
 
       function getNoteY(step) {
@@ -1552,9 +1576,9 @@
 
         if (n.sharp) {
           ctx.fillStyle = fill;
-          ctx.font = 'bold 18px sans-serif';
+          ctx.font = 'bold 16px sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText('♯', n.x - 24, y + 6);
+          ctx.fillText('♯', n.x - 22, y + 5);
         }
 
         if (state.mode !== 'wait' && (n.dur || 1) > 1) {
@@ -1585,25 +1609,25 @@
         ctx.beginPath();
         if (n.step < -1) {
           ctx.moveTo(n.x + halfStep * 1.15, y);
-          ctx.lineTo(n.x + halfStep * 1.15, y - lineSpacing * 3.1);
+          ctx.lineTo(n.x + halfStep * 1.15, y - lineSpacing * 3.0);
         } else {
           ctx.moveTo(n.x - halfStep * 1.15, y);
-          ctx.lineTo(n.x - halfStep * 1.15, y + lineSpacing * 3.1);
+          ctx.lineTo(n.x - halfStep * 1.15, y + lineSpacing * 3.0);
         }
         ctx.stroke();
 
         if (state.optFingers && n.finger) {
           ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 11px sans-serif';
+          ctx.font = 'bold 10px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(String(n.finger), n.x, y + 4);
+          ctx.fillText(String(n.finger), n.x, y + 3.5);
         }
 
         if (state.optNames) {
           ctx.fillStyle = themeCfg.clefColor;
-          ctx.font = 'bold 11px sans-serif';
+          ctx.font = 'bold 10px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(n.name, n.x, y + halfStep * 2.6);
+          ctx.fillText(n.name, n.x, y + halfStep * 2.5);
         }
       });
 
@@ -1641,9 +1665,9 @@
         ctx.beginPath();
         ctx.arc(fn.x, y, halfStep * 1.25, 0, Math.PI * 2);
         ctx.fill();
-        ctx.font = 'bold 13px sans-serif';
+        ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(fn.label, fn.x, y - 14);
+        ctx.fillText(fn.label, fn.x, y - 12);
         ctx.restore();
       }
     }
