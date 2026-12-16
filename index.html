@@ -185,11 +185,17 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 flex-wrap">
       <button id="btn-connect-midi" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-xs sm:text-sm font-semibold text-white flex items-center gap-1.5 shadow transition">
         <span>🔌</span>
         <span id="btn-midi-label">Připojit MIDI klávesy</span>
       </button>
+
+      <div class="relative flex items-center">
+        <select id="header-level-select" aria-label="Volba levelu" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-100 focus:outline-none focus:border-indigo-500 cursor-pointer transition">
+        </select>
+      </div>
+
       <button id="btn-toggle-settings" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1 transition">
         <span>⚙️</span>
         <span>Nastavení</span>
@@ -198,10 +204,7 @@
   </header>
 
   <!-- Hlavní obsah -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-3 pt-2.5 flex flex-col gap-2.5">
-
-    <!-- Lišta úrovní s hvězdičkami -->
-    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="levels-bar"></div>
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 pt-3 flex flex-col gap-2.5">
 
     <!-- Výběr písničky + Mini-výzvy + Kombo lišta -->
     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1031,6 +1034,44 @@
       }
     }
 
+    function fitKeyboardToSong(song) {
+      if (!song || !song.events || song.events.length === 0) return;
+      let minMidi = Infinity;
+      let maxMidi = -Infinity;
+      for (const ev of song.events) {
+        const spec = getNoteSpec(ev.note);
+        if (spec && typeof spec.midi === 'number') {
+          if (spec.midi < minMidi) minMidi = spec.midi;
+          if (spec.midi > maxMidi) maxMidi = spec.midi;
+        }
+      }
+      if (!Number.isFinite(minMidi) || !Number.isFinite(maxMidi)) return;
+
+      // V klaviatuře začíná oktáva na C (midi = (oct + 1) * 12) a končí horním C ((topOct + 1) * 12)
+      const lowOct = Math.max(1, Math.min(6, Math.floor(minMidi / 12) - 1));
+      // Pokud je nejvyšší nota přesně horní C (např. C6 = 84), potřebujeme rozsah končící alespoň na C6 (topOct >= 6)
+      const neededTopOct = maxMidi % 12 === 0
+        ? Math.max(2, Math.min(7, Math.floor(maxMidi / 12) - 1))
+        : Math.max(2, Math.min(7, Math.floor(maxMidi / 12)));
+
+      let spanOctaves = Math.max(1, Math.min(4, neededTopOct - lowOct));
+      let startOct = lowOct;
+
+      // Pokud je rozpětí větší než 4 oktávy, posuneme start tak, aby obsáhl co nejvíce rozsahu
+      if (neededTopOct - lowOct > 4) {
+        spanOctaves = 4;
+        startOct = Math.max(1, Math.min(7 - spanOctaves, neededTopOct - 4));
+      } else if (startOct + spanOctaves > 7) {
+        startOct = Math.max(1, 7 - spanOctaves);
+      }
+
+      state.visibleOctaves = spanOctaves;
+      state.startOctave = startOct;
+      saveState();
+      updateOctaveButtons();
+      renderPiano();
+    }
+
     function startNewAttempt() {
       completedInLevel = 0;
       wrongCount = 0;
@@ -1241,10 +1282,19 @@
       playPianoTone(midi);
       highlightKey(midi, 'active');
 
-      const noteOctave = Math.floor(midi / 12) - 1;
+      // Klaviatura zobrazuje oktávy od state.startOctave do topOct = state.startOctave + state.visibleOctaves,
+      // přičemž nejvyšší klávesa na displeji je C(topOct) s MIDI hodnotou (topOct + 1) * 12.
+      const minVisibleMidi = (state.startOctave + 1) * 12;
+      const maxVisibleMidi = (state.startOctave + state.visibleOctaves + 1) * 12;
       const maxStartOct = Math.max(1, 7 - state.visibleOctaves);
-      if (noteOctave < state.startOctave || noteOctave >= state.startOctave + state.visibleOctaves) {
-        state.startOctave = Math.max(1, Math.min(maxStartOct, noteOctave));
+
+      if (midi < minVisibleMidi || midi > maxVisibleMidi) {
+        const noteOctave = Math.floor(midi / 12) - 1;
+        if (midi > maxVisibleMidi) {
+          state.startOctave = Math.max(1, Math.min(maxStartOct, noteOctave - state.visibleOctaves + 1));
+        } else {
+          state.startOctave = Math.max(1, Math.min(maxStartOct, noteOctave));
+        }
         renderPiano();
       }
 
@@ -1789,13 +1839,7 @@
       state.songId = e.target.value;
       if (state.songId !== 'none') {
         const song = getActiveSong();
-        const needsHighNotes = song && song.events.some(ev => (getNoteSpec(ev.note)?.midi || 60) > 72);
-        if (needsHighNotes && state.startOctave + state.visibleOctaves < 6) {
-          state.startOctave = 4;
-          state.visibleOctaves = Math.max(state.visibleOctaves, 2);
-          updateOctaveButtons();
-          renderPiano();
-        }
+        fitKeyboardToSong(song);
       }
       saveState();
       renderSongSelect();
@@ -1825,22 +1869,22 @@
     }
 
     function renderLevels() {
-      const bar = document.getElementById('levels-bar');
-      bar.innerHTML = '';
+      const selectEl = document.getElementById('header-level-select');
+      if (!selectEl) return;
+      selectEl.innerHTML = '';
       LEVELS.forEach(lvl => {
-        const isCurrent = state.songId === 'none' && state.levelId === lvl.id;
         const stars = state.stars[lvl.id] || 0;
-        const btn = document.createElement('button');
-        btn.className = `shrink-0 px-2.5 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition ${
-          isCurrent
-            ? 'bg-indigo-600 border-indigo-400 text-white shadow'
-            : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'
-        }`;
-        btn.innerHTML = `<span>${lvl.label}</span>${stars > 0 ? `<span class="text-[10px]">${'⭐'.repeat(stars)}</span>` : ''}`;
-        btn.addEventListener('click', () => selectLevel(lvl.id));
-        bar.appendChild(btn);
+        const opt = document.createElement('option');
+        opt.value = lvl.id;
+        opt.textContent = `🎯 ${lvl.label}${stars > 0 ? ' ' + '⭐'.repeat(stars) : ''}`;
+        selectEl.appendChild(opt);
       });
+      selectEl.value = state.songId === 'none' ? state.levelId : 'custom';
     }
+
+    document.getElementById('header-level-select').addEventListener('change', (e) => {
+      selectLevel(e.target.value);
+    });
 
     function updateChallengeButtons() {
       document.querySelectorAll('.challenge-btn').forEach(btn => {
@@ -1914,7 +1958,7 @@
     });
     document.getElementById('btn-choose-level').addEventListener('click', () => {
       document.getElementById('level-complete-modal').classList.add('hidden');
-      document.getElementById('levels-bar').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('header-level-select').focus();
     });
     document.getElementById('btn-next-level').addEventListener('click', () => {
       const song = getActiveSong();
@@ -1922,6 +1966,7 @@
         const sIdx = FOLK_SONGS.findIndex(s => s.id === song.id);
         if (sIdx >= 0 && sIdx < FOLK_SONGS.length - 1) {
           state.songId = FOLK_SONGS[sIdx + 1].id;
+          fitKeyboardToSong(getActiveSong());
           saveState();
           renderSongSelect();
           startNewAttempt();
@@ -2166,6 +2211,9 @@
     syncRangeSlidersUI();
     renderSongSelect();
     renderLevels();
+    if (state.songId !== 'none') {
+      fitKeyboardToSong(getActiveSong());
+    }
     updateChallengeButtons();
     applyThemeUI();
     updateOctaveButtons();
