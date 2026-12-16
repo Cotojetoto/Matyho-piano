@@ -1073,10 +1073,10 @@
       const beatPx = getBeatPixelWidth();
       const initialCount = Math.min(10, goal);
 
-      const isMovingFlow = state.mode === 'flow';
-      let cursorX = isMovingFlow
-        ? Math.max(w * 0.72, HIT_LINE_X + beatPx * 4)
-        : (state.mode === 'wait' ? HIT_LINE_X : Math.max(w * 0.65, HIT_LINE_X + beatPx * 3));
+      // V režimu "Čekat" noty plynule přijíždějí zprava na svá místa od hrací čáry dál
+      let cursorX = state.mode === 'wait'
+        ? Math.max(w * 0.78, HIT_LINE_X + beatPx * 3)
+        : Math.max(w * 0.72, HIT_LINE_X + beatPx * 4);
 
       for (let i = 0; i < initialCount; i++) {
         const isBoss = (i === goal - 1);
@@ -1421,13 +1421,15 @@
         for (let i = 0; i < activeNotes.length; i++) {
           const n = activeNotes[i];
           if (state.mode === 'wait') {
+            // V režimu "Čekat" jede každá nota plynule doleva ke své cílové pozici za hrací čárou
+            // bez skokových změn při odehrání předchozí noty
             const targetX = HIT_LINE_X + i * beatPx;
-            const diff = n.x - targetX;
-            if (Math.abs(diff) > 0.2) {
-              const ease = Math.min(1, dt * 16);
-              n.x -= diff * ease;
-            } else {
-              n.x = targetX;
+            if (n.x > targetX) {
+              const stepPx = moveSpeed * dt;
+              n.x = Math.max(targetX, n.x - stepPx);
+            } else if (n.x < targetX) {
+              const stepPx = Math.min(Math.abs(targetX - n.x), Math.max(moveSpeed * dt, Math.abs(targetX - n.x) * Math.min(1, dt * 12)));
+              n.x = Math.min(targetX, n.x + stepPx);
             }
           } else {
             n.x -= moveSpeed * dt;
@@ -1616,7 +1618,7 @@
     function gameLoop(now) {
       const rawDt = (now - lastFrameTime) / 1000;
       lastFrameTime = now;
-      const dt = rawDt > 0 && rawDt < 0.1 ? rawDt : 0.016;
+      const dt = rawDt > 0 && rawDt < 0.05 ? rawDt : 0.016;
       drawStaff(dt);
       requestAnimationFrame(gameLoop);
     }
