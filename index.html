@@ -556,111 +556,96 @@
 
     const NOTE_BY_NAME = Object.fromEntries(DIATONIC_NOTES.map(n => [n.name, n]));
 
-    // Helper pro tvorbu not ze zápisu [nota, délkaVDobách]
     function parseSongEvents(pairs) {
       return pairs.map(([note, dur = 1]) => ({ note, dur }));
     }
 
-    // 10 českých lidových písniček s vlastním tempem (BPM) a rytmem not
-    // Svit mi, svit mi, hvězdičko je ponecháno beze změny; ostatní jsou opraveny podle melodie
     const FOLK_SONGS = [
-      {
-        id: 'holka_modrooka',
-        title: 'Holka modrooká',
-        bpm: 96,
-        // G dur: Hol-ka mod-ro-o-ká (G4 A4 H4 C5 D5) ne-sed-á-vej u po-to-ka (H4 G4 A4 H4 G4 E4 D4)
-        events: parseSongEvents([
-          ['G4', 1], ['A4', 1], ['H4', 1], ['C5', 1], ['D5', 2],
-          ['H4', 1], ['G4', 1], ['A4', 1], ['H4', 1], ['G4', 1], ['E4', 1], ['D4', 2]
-        ])
-      },
-      {
-        id: 'komari_se_zenili',
-        title: 'Komáři se ženili',
-        bpm: 100,
-        // Ko-má-ři se že-ni-li (G4 E4 C4 G4 E4 C4), bze-ní-ko-vý háj (A4 F4 D4 G4 E4 C4)
-        events: parseSongEvents([
-          ['G4', 1], ['E4', 1], ['C4', 1], ['G4', 1], ['E4', 1], ['C4', 2],
-          ['A4', 1], ['F4', 1], ['D4', 1], ['G4', 1], ['E4', 1], ['C4', 2]
-        ])
-      },
       {
         id: 'sla_nanynka_do_zeli',
         title: 'Šla Nanynka do zelí',
-        bpm: 92,
-        // Šla Na-nyn-ka do ze-lí (G4 E4 G4 E4 C4 D4), na-tr-ha-la lup-e-ní (E4 F4 G4 E4 D4 C4)
+        bpm: 94,
         events: parseSongEvents([
-          ['G4', 1], ['E4', 1], ['G4', 1], ['E4', 1], ['C4', 1], ['D4', 1],
-          ['E4', 1], ['F4', 1], ['G4', 1], ['E4', 1], ['D4', 1], ['C4', 2]
+          ['H4', 1], ['H4', 1], ['H4', 1], ['H4', 1], ['C5', 1], ['C5', 1], ['C5', 1],
+          ['D5', 1], ['D5', 1], ['C5', 1], ['C5', 1], ['C5', 1], ['H4', 1],
+          ['H4', 1], ['H4', 1], ['H4', 1], ['H4', 1], ['C5', 1], ['C5', 1], ['C5', 1],
+          ['C5', 1], ['C5', 1], ['C5', 1], ['H4', 1],
+          ['D5', 1], ['D5', 1], ['D5', 1], ['D5', 1], ['C5', 1], ['C5', 1], ['C5', 1],
+          ['D5', 1], ['D5', 1], ['C5', 1], ['C5', 1], ['C5', 1], ['H4', 1],
+          ['G5', 1], ['G5', 1], ['G5', 1], ['E5', 1], ['E5', 1], ['E5', 1],
+          ['C5', 1], ['C5', 1], ['C5', 1], ['C5', 1], ['G4', 1], ['G4', 1], ['G4', 2]
         ])
       },
       {
         id: 'kocka_leze_dirou',
         title: 'Kočka leze dírou',
         bpm: 104,
-        // Koč-ka le-ze dí-rou (G4 G4 E4 C4), pes o-knem, pes o-knem (A4 A4 G4 E4 F4 D4 C4)
         events: parseSongEvents([
-          ['G4', 1], ['G4', 1], ['E4', 1], ['C4', 1],
-          ['A4', 1], ['A4', 1], ['G4', 1], ['E4', 1], ['F4', 1], ['D4', 1], ['C4', 2]
+          ['D5', 1], ['E5', 1], ['F5', 1], ['G5', 1],
+          ['A5', 1], ['A5', 1], ['A5', 1], ['A5', 1],
+          ['A5', 1], ['A5', 1], ['A5', 1],
+          ['G5', 1], ['G5', 1], ['G5', 1], ['G5', 1],
+          ['F5', 1], ['F5', 1], ['E5', 1], ['E5', 1],
+          ['A5', 1], ['A5', 1], ['A5', 1], ['A5', 1],
+          ['G5', 1], ['F5', 1], ['F5', 1], ['E5', 1], ['E5', 2]
         ])
       },
       {
-        id: 'svit_mi_hvezdicko',
-        title: 'Svit mi, svit mi, hvězdičko',
+        id: 'male_kote',
+        title: 'Malé kotě',
         bpm: 96,
         events: parseSongEvents([
-          ['C4', 1], ['C4', 1], ['G4', 1], ['G4', 1], ['A4', 1], ['A4', 1], ['G4', 2],
-          ['F4', 1], ['F4', 1], ['E4', 1], ['E4', 1], ['D4', 1], ['D4', 1], ['C4', 2]
+          ['E5', 1], ['C5', 1], ['E5', 1], ['C5', 1],
+          ['E5', 1], ['C5', 1], ['C5', 1], ['C5', 1], ['C5', 1], ['C5', 1],
+          ['C5', 1], ['C5', 1], ['C5', 1], ['C5', 1],
+          ['C5', 1], ['C5', 1], ['C5', 1], ['C5', 1], ['C5', 1], ['C5', 1],
+          ['D5', 1], ['D5', 1], ['D5', 1], ['H4', 1], ['H4', 1],
+          ['D5', 1], ['D5', 1], ['D5', 1], ['D5', 1], ['C5', 1], ['C5', 2],
+          ['H4', 1], ['H4', 1], ['H4', 1], ['C5', 1], ['C5', 1],
+          ['H4', 1], ['H4', 1], ['H4', 1], ['H4', 1], ['H4', 1], ['H4', 2],
+          ['D5', 1], ['D5', 1], ['D5', 1], ['D5', 1], ['H4', 1], ['H4', 1], ['H4', 1],
+          ['H4', 1], ['H4', 1], ['H4', 1], ['C5', 1], ['C5', 1], ['G4', 2]
         ])
       },
       {
-        id: 'stedrej_vecer_nastal',
-        title: 'Štědrej večer nastal',
-        bpm: 84,
-        // Štěd-rej ve-čer nas-tal (C4 E4 G4 E4 C4 G4), ko-le-du při-nes-tal (A4 G4 F4 E4 D4 C4)
-        events: parseSongEvents([
-          ['C4', 1], ['E4', 1], ['G4', 1], ['E4', 1], ['C4', 1], ['G4', 1],
-          ['A4', 1], ['G4', 1], ['F4', 1], ['E4', 1], ['D4', 1], ['C4', 2]
-        ])
-      },
-      {
-        id: 'pasla_ovecky',
-        title: 'Pásla ovečky',
-        bpm: 90,
-        // Pás-la o-več-ky v ze-le-ném há-je-čku (G4 E4 C4 G4 E4 C4 D4 E4 F4 D4 C4)
-        events: parseSongEvents([
-          ['G4', 1], ['E4', 1], ['C4', 1], ['G4', 1], ['E4', 1], ['C4', 1],
-          ['D4', 1], ['E4', 1], ['F4', 1], ['D4', 1], ['C4', 2]
-        ])
-      },
-      {
-        id: 'ja_mam_kone',
-        title: 'Já mám koně',
-        bpm: 94,
-        // G dur: Já mám ko-ně, to jsou vra-ni (G4 A4 H4 C5 D5 D5 D5), všich-ni se-mou jíz-du chvá-lí (E5 D5 C5 H4 A4 G4)
-        events: parseSongEvents([
-          ['G4', 1], ['A4', 1], ['H4', 1], ['C5', 1], ['D5', 1], ['D5', 1], ['D5', 1],
-          ['E5', 1], ['D5', 1], ['C5', 1], ['H4', 1], ['A4', 1], ['G4', 2]
-        ])
-      },
-      {
-        id: 'sel_tudy_mel_dudy',
-        title: 'Šel tudy, měl dudy',
+        id: 'pec_nam_spadla',
+        title: 'Pec nám spadla',
         bpm: 98,
-        // Šel tu-dy, měl du-dy, u-měl na ně hrát (C4 E4 G4 E4 C4 G4 E4 C4 D4 F4 A4 G4 F4 E4 D4 C4)
         events: parseSongEvents([
-          ['C4', 1], ['E4', 1], ['G4', 1], ['E4', 1], ['C4', 1], ['G4', 1], ['E4', 1], ['C4', 1],
-          ['D4', 1], ['F4', 1], ['A4', 1], ['G4', 1], ['F4', 1], ['E4', 1], ['D4', 1], ['C4', 2]
+          ['E5', 1], ['C5', 1], ['C5', 1], ['C5', 1], ['E5', 1], ['C5', 1], ['C5', 1], ['C5', 1],
+          ['E5', 1], ['E5', 1], ['F5', 1], ['E5', 1], ['E5', 1], ['E5', 1], ['E5', 1], ['E5', 1],
+          ['D5', 1], ['D5', 1], ['D5', 1], ['D5', 1], ['D5', 1], ['D5', 1], ['D5', 1], ['D5', 1],
+          ['E5', 1], ['E5', 1], ['D5', 1], ['D5', 1], ['C5', 1], ['C5', 1], ['C5', 2]
         ])
       },
       {
-        id: 'cizecku_cizecku',
-        title: 'Čížečku, čížečku',
-        bpm: 102,
-        // Čí-žeč-ku, čí-žeč-ku, ptač-ku ma-lič-ký (G4 E4 E4 F4 D4 D4 C4 D4 E4 F4 G4 G4 G4)
+        id: 'komari_se_zenili',
+        title: 'Komáři se ženili',
+        bpm: 100,
         events: parseSongEvents([
-          ['G4', 1], ['E4', 1], ['E4', 1], ['F4', 1], ['D4', 1], ['D4', 1],
-          ['C4', 1], ['D4', 1], ['E4', 1], ['F4', 1], ['G4', 1], ['G4', 1], ['G4', 2]
+          ['D5', 1], ['D5', 1], ['C5', 1], ['C5', 1], ['H4', 1], ['H4', 1],
+          ['D5', 1], ['C5', 1], ['H4', 1], ['H4', 1],
+          ['D5', 1], ['D5', 1], ['C5', 1], ['C5', 1], ['H4', 1], ['H4', 1],
+          ['D5', 1], ['C5', 1], ['H4', 1], ['G4', 1],
+          ['G5', 1], ['E5', 1], ['G5', 1], ['E5', 1], ['G5', 1], ['E5', 1],
+          ['E5', 1], ['D5', 1], ['D5', 1], ['C5', 1], ['C5', 1], ['H4', 1], ['C5', 1], ['D5', 1],
+          ['G5', 1], ['E5', 1], ['G5', 1], ['E5', 1], ['G5', 1], ['E5', 1],
+          ['E5', 1], ['D5', 1], ['D5', 1], ['C5', 1], ['C5', 1], ['H4', 1], ['C5', 1], ['G4', 1]
+        ])
+      },
+      {
+        id: 'holka_modrooka',
+        title: 'Holka modrooká',
+        bpm: 96,
+        events: parseSongEvents([
+          ['D5', 1], ['E5', 1], ['D5', 1], ['D5', 1], ['D5', 1], ['C5', 1], ['C5', 1],
+          ['D5', 1], ['D5', 1], ['D5', 1], ['C5', 1], ['C5', 1], ['H4', 2],
+          ['D5', 1], ['D5', 1], ['D5', 1], ['D5', 1], ['C5', 1], ['C5', 1], ['H4', 1],
+          ['D5', 1], ['D5', 1], ['D5', 1], ['C5', 1], ['C5', 1], ['H4', 2],
+          ['C5', 1], ['C5', 1], ['C5', 1], ['D5', 1], ['D5', 1], ['H4', 1],
+          ['C5', 1], ['C5', 1], ['C5', 1], ['D5', 1], ['D5', 1], ['D5', 1], ['C5', 1],
+          ['D5', 1], ['D5', 1], ['D5', 1], ['D5', 1], ['C5', 1], ['C5', 1], ['H4', 1],
+          ['D5', 1], ['D5', 1], ['D5', 1], ['C5', 1], ['C5', 1], ['H4', 2]
         ])
       }
     ];
@@ -707,9 +692,9 @@
       goalNotes: 20,
       bpm: 75,
       optAutoAccel: false,
-      challenge: 'normal', // 'normal' | 'sprint' | 'flawless'
+      challenge: 'normal',
       theme: 'classic',
-      mode: 'wait', // 'wait' | 'flow' | 'timed'
+      mode: 'wait',
       visibleOctaves: 1,
       startOctave: 4,
       optColors: true,
@@ -765,13 +750,11 @@
     let lastFrameTime = performance.now();
 
     function getBeatPixelWidth() {
-      // Počet pixelů na jednu čtvrťovou dobu v karaoke režimu
       const song = getActiveSong();
       return song ? 92 : 115;
     }
 
     function getKaraokeSpeedPxPerSec() {
-      // Rychlost v px/s odpovídající tempu BPM (1 doba = 60 / bpm sekund)
       const beatsPerSec = currentSpeed / 60;
       return beatsPerSec * getBeatPixelWidth();
     }
@@ -1052,7 +1035,6 @@
       const beatPx = getBeatPixelWidth();
       const initialCount = Math.min(8, goal);
 
-      // V karaoke/plynulém režimu u písničky necháme první notu vpravo, aby přiletěla v tempu písničky
       const isKaraokeFlow = !!song && state.mode === 'flow';
       let cursorX = isKaraokeFlow
         ? Math.max(w * 0.72, HIT_LINE_X + beatPx * 4)
@@ -1495,7 +1477,6 @@
           ctx.fillText('♯', n.x - 24, y + 6);
         }
 
-        // V karaoke/plynulém režimu u delších not (dur > 1) ukážeme protaženou stopu délky
         if (state.mode !== 'wait' && (n.dur || 1) > 1) {
           const tailLen = ((n.dur || 1) - 1) * getBeatPixelWidth() * 0.75;
           ctx.save();
@@ -1769,11 +1750,9 @@
       state.songId = e.target.value;
       if (state.songId !== 'none') {
         const song = getActiveSong();
-        // U písniček v karaoke režimu je nejvhodnější plynulý běh not
         if (song && state.mode === 'wait') {
           setMode('flow', false);
         }
-        // Pokud písnička používá vyšší noty (např. D5/E5), zajistíme viditelnost alespoň 2 oktáv od C4
         const needsHighNotes = song && song.events.some(ev => (NOTE_BY_NAME[ev.note]?.midi || 60) > 72);
         if (needsHighNotes && state.startOctave + state.visibleOctaves < 6) {
           state.startOctave = 4;
@@ -2157,3 +2136,4 @@
   </script>
 </body>
 </html>
+```[cite: 1, 2, 3, 4]
