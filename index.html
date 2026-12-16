@@ -53,7 +53,8 @@
         inset 0 2px 3px rgba(255, 255, 255, 0.95),
         inset 0 -6px 8px rgba(148, 163, 184, 0.35);
       transform: translateY(0);
-      transition: transform 0.06s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.06s ease, filter 0.1s ease;
+      transition: transform 0.05s linear, filter 0.08s linear;
+      will-change: transform;
     }
     .piano-white::before {
       content: "";
@@ -87,27 +88,17 @@
 
     .piano-white:active, .piano-white.active-key {
       transform: translateY(5px);
-      box-shadow:
-        0 2px 0 #94a3b8,
-        0 3px 6px rgba(0, 0, 0, 0.5),
-        inset 0 3px 6px rgba(99, 102, 241, 0.25);
-      filter: brightness(0.97);
+      filter: brightness(0.96);
     }
     .piano-white.hit-correct {
       transform: translateY(5px);
       background: linear-gradient(180deg, #dcfce7 0%, #4ade80 65%, #22c55e 100%) !important;
-      box-shadow:
-        0 2px 0 #15803d,
-        0 0 18px rgba(74, 222, 128, 0.75),
-        inset 0 2px 4px rgba(255, 255, 255, 0.7) !important;
+      box-shadow: 0 2px 0 #15803d !important;
     }
     .piano-white.hit-wrong {
       transform: translateY(5px);
       background: linear-gradient(180deg, #fee2e2 0%, #f87171 65%, #ef4444 100%) !important;
-      box-shadow:
-        0 2px 0 #991b1b,
-        0 0 18px rgba(248, 113, 113, 0.75),
-        inset 0 2px 4px rgba(255, 255, 255, 0.6) !important;
+      box-shadow: 0 2px 0 #991b1b !important;
     }
 
     .piano-black {
@@ -127,7 +118,8 @@
         inset 0 -4px 5px rgba(255, 255, 255, 0.08);
       z-index: 20;
       transform: translateY(0);
-      transition: transform 0.06s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.06s ease;
+      transition: transform 0.05s linear;
+      will-change: transform;
     }
     .piano-black::before {
       content: "";
@@ -142,20 +134,16 @@
     }
     .piano-black:active, .piano-black.active-key {
       transform: translateY(4px);
-      box-shadow:
-        0 2px 0 #020617,
-        0 4px 6px rgba(0, 0, 0, 0.8),
-        inset 0 2px 4px rgba(129, 140, 248, 0.45);
     }
     .piano-black.hit-correct {
       transform: translateY(4px);
       background: linear-gradient(180deg, #4ade80 0%, #16a34a 75%, #14532d 100%) !important;
-      box-shadow: 0 2px 0 #14532d, 0 0 16px rgba(34, 197, 94, 0.8) !important;
+      box-shadow: 0 2px 0 #14532d !important;
     }
     .piano-black.hit-wrong {
       transform: translateY(4px);
       background: linear-gradient(180deg, #f87171 0%, #dc2626 75%, #7f1d1d 100%) !important;
-      box-shadow: 0 2px 0 #7f1d1d, 0 0 16px rgba(239, 68, 68, 0.8) !important;
+      box-shadow: 0 2px 0 #7f1d1d !important;
     }
 
     @keyframes pulseGlow {
@@ -883,7 +871,7 @@
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
       if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+        audioCtx.resume().catch(() => {});
       }
       return audioCtx;
     }
@@ -1026,19 +1014,19 @@
       };
     }
 
-    function spawnSparks(x, y, count = 10, color = '#f59e0b') {
+    function spawnSparks(x, y, count = 8, color = '#f59e0b') {
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const speed = 45 + Math.random() * 95;
+        const speed = 45 + Math.random() * 90;
         particles.push({
           x,
           y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 25,
-          life: 0.45 + Math.random() * 0.25,
-          maxLife: 0.7,
+          life: 0.4 + Math.random() * 0.2,
+          maxLife: 0.6,
           color,
-          size: 3 + Math.random() * 3
+          size: 3 + Math.random() * 2.5
         });
       }
     }
@@ -1073,7 +1061,6 @@
       const beatPx = getBeatPixelWidth();
       const initialCount = Math.min(10, goal);
 
-      // V režimu "Čekat" noty plynule přijíždějí zprava na svá místa od hrací čáry dál
       let cursorX = state.mode === 'wait'
         ? Math.max(w * 0.78, HIT_LINE_X + beatPx * 3)
         : Math.max(w * 0.72, HIT_LINE_X + beatPx * 4);
@@ -1130,7 +1117,7 @@
     function setFeedback(text, type = 'neutral') {
       const el = document.getElementById('feedback-badge');
       el.textContent = text;
-      el.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold shadow transition truncate ';
+      el.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold shadow truncate ';
       if (type === 'ok') el.className += 'bg-emerald-600 text-white';
       else if (type === 'err') el.className += 'bg-rose-600 text-white';
       else if (type === 'accel') el.className += 'bg-amber-500 text-slate-950';
@@ -1273,7 +1260,7 @@
         updateComboUI();
 
         const sparkColor = comboStreak >= 10 ? '#facc15' : (comboStreak >= 5 ? '#fb923c' : '#22c55e');
-        spawnSparks(target.x, 110, comboStreak >= 5 ? 14 : 7, sparkColor);
+        spawnSparks(target.x, 110, comboStreak >= 5 ? 10 : 5, sparkColor);
 
         flyingNotes.push({
           ...target,
@@ -1421,15 +1408,11 @@
         for (let i = 0; i < activeNotes.length; i++) {
           const n = activeNotes[i];
           if (state.mode === 'wait') {
-            // V režimu "Čekat" jede každá nota plynule doleva ke své cílové pozici za hrací čárou
-            // bez skokových změn při odehrání předchozí noty
             const targetX = HIT_LINE_X + i * beatPx;
             if (n.x > targetX) {
-              const stepPx = moveSpeed * dt;
-              n.x = Math.max(targetX, n.x - stepPx);
+              n.x = Math.max(targetX, n.x - moveSpeed * dt);
             } else if (n.x < targetX) {
-              const stepPx = Math.min(Math.abs(targetX - n.x), Math.max(moveSpeed * dt, Math.abs(targetX - n.x) * Math.min(1, dt * 12)));
-              n.x = Math.min(targetX, n.x + stepPx);
+              n.x = Math.min(targetX, n.x + moveSpeed * dt);
             }
           } else {
             n.x -= moveSpeed * dt;
@@ -1596,7 +1579,7 @@
       for (let i = flyingNotes.length - 1; i >= 0; i--) {
         const fn = flyingNotes[i];
         fn.yOffset -= 55 * dt;
-        fn.alpha -= 1.8 * dt;
+        fn.alpha -= 2.2 * dt;
         if (fn.alpha <= 0) {
           flyingNotes.splice(i, 1);
           continue;
@@ -1618,7 +1601,7 @@
     function gameLoop(now) {
       const rawDt = (now - lastFrameTime) / 1000;
       lastFrameTime = now;
-      const dt = rawDt > 0 && rawDt < 0.05 ? rawDt : 0.016;
+      const dt = rawDt > 0 ? Math.min(rawDt, 0.1) : 0.016;
       drawStaff(dt);
       requestAnimationFrame(gameLoop);
     }
@@ -1628,6 +1611,7 @@
     // ==========================================
     const pianoContainer = document.getElementById('piano-container');
     const keyElements = new Map();
+    const keyTimers = new Map();
 
     function renderPiano() {
       pianoContainer.innerHTML = '';
@@ -1729,8 +1713,15 @@
       const el = keyElements.get(midi);
       if (!el) return;
       const cls = status === 'correct' ? 'hit-correct' : (status === 'wrong' ? 'hit-wrong' : 'active-key');
+      el.classList.remove('hit-correct', 'hit-wrong', 'active-key');
       el.classList.add(cls);
-      setTimeout(() => el.classList.remove(cls), 220);
+      const prevTimer = keyTimers.get(midi);
+      if (prevTimer) clearTimeout(prevTimer);
+      const timer = setTimeout(() => {
+        el.classList.remove(cls);
+        keyTimers.delete(midi);
+      }, 180);
+      keyTimers.set(midi, timer);
     }
 
     // ==========================================
