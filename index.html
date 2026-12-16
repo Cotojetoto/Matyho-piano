@@ -251,10 +251,6 @@
           <div class="text-[10px] uppercase tracking-wider text-slate-400">Chyby</div>
           <div id="stat-wrong" class="text-base sm:text-lg font-bold text-rose-400">0</div>
         </div>
-        <div>
-          <div class="text-[10px] uppercase tracking-wider text-slate-400">Tempo (BPM)</div>
-          <div id="stat-bpm" class="text-base sm:text-lg font-bold text-cyan-300">75</div>
-        </div>
         <div id="timer-box" class="hidden">
           <div class="text-[10px] uppercase tracking-wider text-amber-400">Čas</div>
           <div id="stat-timer" class="text-base sm:text-lg font-bold text-amber-300">60 s</div>
@@ -268,7 +264,6 @@
       <!-- Přepínač herního režimu -->
       <div class="flex bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
         <button data-mode="wait" class="mode-btn px-2.5 py-1 rounded-md font-medium bg-indigo-600 text-white transition">Čekat</button>
-        <button data-mode="flow" class="mode-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">Karaoke / Plynule</button>
         <button data-mode="timed" class="mode-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">Výzva 60s</button>
       </div>
     </div>
@@ -411,26 +406,6 @@
             </div>
           </div>
 
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span class="font-semibold text-slate-200">🐢🐇 Tempo (BPM – u písniček udává karaoke rychlost)</span>
-                <strong id="label-bpm" class="text-indigo-300 font-mono">75</strong>
-              </div>
-              <input id="slider-bpm" type="range" min="20" max="160" step="1" value="75" class="w-full cursor-pointer" />
-              <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
-                <span>20 BPM (pomalu)</span>
-                <span>80 BPM (středně)</span>
-                <span>160 BPM (rychle)</span>
-              </div>
-            </div>
-
-            <label class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2 cursor-pointer text-xs">
-              <span>⚡ Zrychlovat o +5 BPM po každých 10 odehraných notách</span>
-              <input id="opt-auto-accel" type="checkbox" class="w-4 h-4 accent-indigo-600" />
-            </label>
-          </div>
-
           <div class="bg-slate-950/70 border border-rose-950/70 rounded-xl p-3 flex items-center justify-between gap-3">
             <div>
               <div class="text-xs font-semibold text-rose-300">🗑️ Resetovat postup</div>
@@ -527,7 +502,7 @@
 
   <script>
     // ==========================================
-    // 1. HUDEBNÍ DATA, PÍSNIČKY (KARAOKE BPM + DÉLKY) A KONSTANTY
+    // 1. HUDEBNÍ DATA, PÍSNIČKY A KONSTANTY
     // ==========================================
     const DIATONIC_NOTES = [
       { name: 'C3', midi: 48, step: -14, finger: null, letter: 'C' },
@@ -554,195 +529,155 @@
       { name: 'C6', midi: 84, step: 7,   finger: null, letter: 'C' }
     ];
 
-    const NOTE_BY_NAME = Object.fromEntries(DIATONIC_NOTES.map(n => [n.name, n]));
-
-    function parseSongEvents(pairs) {
-      return pairs.map(([note, dur = 1]) => ({ note, dur }));
+    // Převod zápisu c¹ -> C4, d¹ -> D4, ..., h¹ -> H4, c² -> C5, d² -> D5
+    function parsePrimeNote(token) {
+      const m = token.trim().match(/^([cdefgah])([12])$/i);
+      if (!m) return 'C4';
+      const letter = m[1].toUpperCase();
+      const oct = parseInt(m[2], 10) + 3;
+      return `${letter}${oct}`;
     }
 
-    // Přepsáno přímo podle přiložených notových listů (houslový klíč: C4=pomocná linka pod osnovou, D4=pod 1. linkou, E4=1. linka, F4=1. mezera, G4=2. linka, A4=2. mezera, H4=3. linka, C5=3. mezera, D5=4. linka, E5=4. mezera, F5=5. linka)
+    function notesFromLines(lines) {
+      const list = [];
+      lines.forEach(line => {
+        line.split(/[–-]/).forEach(raw => {
+          const clean = raw.trim();
+          if (clean) list.push(parsePrimeNote(clean));
+        });
+      });
+      return list;
+    }
+
     const FOLK_SONGS = [
       {
         id: 'pec_nam_spadla',
         title: 'Pec nám spadla',
-        bpm: 104,
-        events: parseSongEvents([
-          ['C4', 1], ['E4', 1], ['G4', 1], ['E4', 1],
-          ['C4', 1], ['E4', 1], ['G4', 1], ['E4', 1],
-          ['A4', 1], ['A4', 1], ['C5', 1], ['A4', 1],
-          ['G4', 1], ['E4', 1], ['D4', 2],
-          ['D4', 1], ['F4', 1], ['A4', 1], ['F4', 1],
-          ['D4', 1], ['F4', 1], ['A4', 1], ['F4', 1],
-          ['H4', 1], ['H4', 1], ['D5', 1], ['H4', 1],
-          ['G4', 1], ['E4', 1], ['C4', 2]
-        ])
-      },
-      {
-        id: 'uz_ty_pilky_dorezaly',
-        title: 'Už ty pilky dořezaly',
-        bpm: 108,
-        events: parseSongEvents([
-          ['C4', 1], ['E4', 1], ['G4', 0.5], ['E4', 0.5],
-          ['C4', 1], ['E4', 1], ['G4', 1], ['C4', 1],
-          ['C4', 1], ['E4', 1], ['G4', 0.5], ['E4', 0.5],
-          ['C4', 1], ['E4', 1], ['G4', 2],
-          ['C4', 1], ['E4', 1], ['G4', 0.5], ['E4', 0.5],
-          ['C4', 1], ['E4', 1], ['G4', 1], ['C4', 1],
-          ['C4', 1], ['E4', 1], ['G4', 0.5], ['E4', 0.5],
-          ['C4', 1], ['E4', 1], ['C4', 2]
+        notes: notesFromLines([
+          'g¹ – e¹ – e¹ – e¹',
+          'g¹ – e¹ – e¹ – e¹',
+          'g¹ – g¹ – a¹ – g¹',
+          'g¹ – f¹ – f¹',
+          'f¹ – d¹ – d¹ – d¹',
+          'f¹ – d¹ – d¹ – d¹',
+          'f¹ – f¹ – g¹ – f¹',
+          'f¹ – e¹ – e¹'
         ])
       },
       {
         id: 'na_tom_prazskem_moste',
         title: 'Na tom pražském mostě',
-        bpm: 104,
-        events: parseSongEvents([
-          ['C4', 0.5], ['D4', 0.5], ['E4', 0.5], ['F4', 0.5],
-          ['G4', 1], ['E4', 1],
-          ['C4', 0.5], ['D4', 0.5], ['E4', 0.5], ['F4', 0.5],
-          ['G4', 1], ['C4', 1],
-          ['A4', 0.5], ['C5', 0.5], ['A4', 0.5], ['F4', 0.5],
-          ['G4', 0.5], ['A4', 0.5], ['G4', 0.5], ['E4', 0.5],
-          ['D4', 0.5], ['F4', 0.5], ['E4', 0.5], ['D4', 0.5],
-          ['G4', 1], ['C4', 1],
-          ['A4', 0.5], ['C5', 0.5], ['A4', 0.5], ['F4', 0.5],
-          ['G4', 0.5], ['A4', 0.5], ['G4', 0.5], ['E4', 0.5],
-          ['D4', 0.5], ['F4', 0.5], ['E4', 0.5], ['C4', 0.5],
-          ['G4', 1], ['C4', 1]
+        notes: notesFromLines([
+          'g¹ – g¹ – g¹ – g¹',
+          'c² – g¹',
+          'e¹ – e¹ – e¹ – e¹',
+          'g¹ – e¹',
+          'f¹ – a¹ – a¹ – f¹',
+          'e¹ – g¹ – g¹ – e¹',
+          'd¹ – e¹ – f¹ – g¹',
+          'a¹ – g¹',
+          'f¹ – a¹ – a¹ – f¹',
+          'e¹ – g¹ – g¹ – e¹',
+          'd¹ – e¹ – f¹ – d¹',
+          'd¹ – c¹'
         ])
       },
       {
         id: 'vyletela_holubicka',
         title: 'Vyletěla holubička',
-        bpm: 104,
-        events: parseSongEvents([
-          ['C4', 0.5], ['E4', 0.5], ['G4', 0.5], ['C5', 0.5],
-          ['H4', 0.5], ['A4', 0.5], ['G4', 0.5], ['F4', 0.5],
-          ['E4', 1], ['E4', 1],
-          ['D4', 2],
-          ['F4', 1], ['F4', 1],
-          ['E4', 2],
-          ['D4', 0.5], ['F4', 0.5], ['A4', 0.5], ['F4', 0.5],
-          ['E4', 0.5], ['G4', 0.5], ['E4', 0.5], ['C4', 0.5],
-          ['D4', 1], ['G4', 1],
-          ['C4', 2]
+        notes: notesFromLines([
+          'c¹ – d¹ – e¹',
+          'g¹ – a¹ – h¹ – g¹',
+          'c² – c²',
+          'h¹',
+          'a¹ – a¹',
+          'g¹',
+          'f¹ – a¹ – f¹ – d¹',
+          'e¹ – g¹ – e¹ – c¹',
+          'd¹ – d¹',
+          'g¹'
         ])
       },
       {
-        id: 'pasla_ovecky_s_dynamikou',
-        title: 'Pásla ovečky s dynamikou',
-        bpm: 108,
-        events: parseSongEvents([
-          ['G4', 2], ['E4', 1],
-          ['C4', 1], ['E4', 1], ['G4', 1],
-          ['A4', 1], ['C5', 1], ['A4', 1],
-          ['G4', 1], ['E4', 1], ['E4', 1],
-          ['G4', 2], ['E4', 1],
-          ['C4', 1], ['E4', 1], ['G4', 1],
-          ['A4', 1], ['C5', 1], ['A4', 1],
-          ['G4', 1], ['E4', 1],
-          ['C5', 1], ['G4', 1], ['G4', 1],
-          ['A4', 0.5], ['C5', 0.5], ['A4', 0.5], ['F4', 0.5], ['G4', 0.5], ['E4', 0.5],
-          ['C5', 1], ['G4', 1], ['G4', 1],
-          ['A4', 0.5], ['C5', 0.5], ['A4', 0.5], ['F4', 0.5], ['G4', 0.5], ['E4', 0.5],
-          ['G4', 2], ['E4', 1],
-          ['C4', 1], ['E4', 1], ['G4', 1],
-          ['A4', 1], ['C5', 1], ['A4', 1],
-          ['G4', 1], ['E4', 1], ['E4', 1],
-          ['G4', 2], ['E4', 1],
-          ['C4', 1], ['E4', 1], ['G4', 1],
-          ['A4', 1], ['C5', 1], ['A4', 1],
-          ['G4', 1], ['E4', 1]
-        ])
-      },
-      {
-        id: 'komari_se_zenili',
-        title: 'Komáři se ženili',
-        bpm: 104,
-        events: parseSongEvents([
-          ['E4', 1], ['G4', 1], ['E4', 1], ['D4', 1],
-          ['C4', 1], ['D4', 1], ['E4', 2],
-          ['D4', 2], ['F4', 2],
-          ['E4', 1], ['D4', 1], ['E4', 2],
-          ['G4', 1], ['A4', 1], ['G4', 1], ['F4', 1],
-          ['E4', 1], ['D4', 1], ['E4', 2],
-          ['D4', 2], ['F4', 2],
-          ['E4', 1], ['D4', 1], ['C4', 2],
-          ['C4', 2], ['E4', 2],
-          ['F4', 3], ['D4', 1],
-          ['F4', 1], ['E4', 1], ['F4', 2],
-          ['F4', 1], ['E4', 1], ['F4', 2],
-          ['E4', 1], ['G4', 1], ['E4', 1], ['D4', 1],
-          ['C4', 2], ['E4', 2],
-          ['G4', 4],
-          ['C4', 2], ['E4', 2],
-          ['F4', 3], ['D4', 1],
-          ['F4', 1], ['E4', 1], ['F4', 2],
-          ['F4', 1], ['E4', 1], ['F4', 2],
-          ['E4', 1], ['G4', 1], ['E4', 1], ['D4', 1],
-          ['C4', 2], ['D4', 2],
-          ['C4', 4]
+        id: 'pasla_ovecky',
+        title: 'Pásla ovečky',
+        notes: notesFromLines([
+          'g¹ - f¹ - e¹ - g¹ - c² - h¹ - a¹',
+          'h¹ - c² - g¹ - g¹',
+          'g¹ – f¹ – e¹ – g¹ – c²',
+          'h¹ – a¹ – h¹ – c²'
         ])
       },
       {
         id: 'travicka_zelena',
         title: 'Travička zelená',
-        bpm: 96,
-        events: parseSongEvents([
-          ['E4', 1], ['G4', 1], ['E4', 2],
-          ['G4', 1], ['A4', 1], ['G4', 2],
-          ['G4', 1], ['A4', 1], ['F4', 1], ['D4', 1],
-          ['G4', 1], ['A4', 1], ['G4', 1], ['E4', 1],
-          ['E4', 1], ['G4', 1], ['E4', 2],
-          ['G4', 1], ['A4', 1], ['G4', 1], ['F4', 1],
-          ['D4', 1], ['F4', 1], ['D4', 2],
-          ['G4', 1], ['A4', 1], ['F4', 1], ['D4', 1],
-          ['G4', 1], ['A4', 1], ['G4', 1], ['E4', 1],
-          ['G4', 1], ['A4', 1], ['F4', 1], ['D4', 1],
-          ['G4', 1], ['A4', 1], ['G4', 1], ['E4', 1],
-          ['E4', 1], ['G4', 1], ['E4', 2],
-          ['G4', 1], ['A4', 1], ['G4', 1], ['F4', 1],
-          ['D4', 1], ['F4', 1], ['D4', 2]
+        notes: notesFromLines([
+          'e¹ – e¹ – f¹',
+          'g¹ – g¹ – e¹',
+          'f¹ – f¹ – d¹ – d¹',
+          'g¹ – g¹ – e¹ – e¹',
+          'e¹ – e¹ – f¹',
+          'g¹ – g¹ – e¹',
+          'f¹ – f¹ – d¹ – d¹',
+          'c¹ – e¹ – c¹',
+          'f¹ – f¹ – d¹ – d¹',
+          'g¹ – g¹ – e¹ – e¹',
+          'f¹ – f¹ – d¹ – d¹',
+          'g¹ – g¹ – e¹ – e¹',
+          'e¹ – e¹ – f¹',
+          'g¹ – g¹ – e¹',
+          'f¹ – f¹ – d¹ – d¹',
+          'c¹ – e¹ – c¹'
         ])
       },
       {
         id: 'skakal_pes',
         title: 'Skákal pes',
-        bpm: 106,
-        events: parseSongEvents([
-          ['C4', 1], ['E4', 1], ['G4', 2],
-          ['E4', 1], ['G4', 1], ['C5', 2],
-          ['A4', 1], ['G4', 1], ['A4', 1], ['F4', 1],
-          ['E4', 2], ['D4', 2],
-          ['D4', 1], ['F4', 1], ['A4', 2],
-          ['F4', 1], ['A4', 1], ['D5', 2],
-          ['H4', 1], ['A4', 1], ['H4', 1], ['G4', 1],
-          ['F4', 2], ['E4', 2]
+        notes: notesFromLines([
+          'g¹ – g¹ – e¹',
+          'g¹ – g¹ – e¹',
+          'g¹ – g¹ – a¹ – g¹',
+          'g¹ – f¹',
+          'f¹ – f¹ – d¹',
+          'f¹ – f¹ – d¹',
+          'f¹ – f¹ – g¹ – f¹',
+          'f¹ – e¹'
         ])
       },
       {
         id: 'sla_nanynka_do_zeli',
         title: 'Šla Nanynka do zelí',
-        bpm: 108,
-        events: parseSongEvents([
-          ['C4', 0.5], ['E4', 0.5], ['G4', 0.5], ['E4', 0.5],
-          ['C4', 0.5], ['E4', 0.5], ['G4', 0.5], ['E4', 0.5],
-          ['C4', 0.5], ['E4', 0.5], ['G4', 0.5], ['E4', 0.5],
-          ['D4', 0.5], ['F4', 0.5], ['A4', 0.5], ['F4', 0.5],
-          ['D4', 0.5], ['F4', 0.5], ['A4', 0.5], ['F4', 0.5],
-          ['G4', 0.5], ['F4', 0.5], ['E4', 0.5], ['D4', 0.5],
-          ['C4', 1],
-          ['G4', 0.5], ['G4', 0.5], ['G4', 0.5], ['G4', 0.5],
-          ['G4', 0.5], ['G4', 0.5], ['G4', 0.5], ['G4', 0.5],
-          ['G4', 0.5], ['F4', 0.5], ['E4', 0.5], ['D4', 0.5],
-          ['C4', 1],
-          ['E4', 0.5], ['E4', 0.5], ['E4', 0.5], ['E4', 0.5],
-          ['F4', 0.5], ['F4', 0.5], ['F4', 0.5], ['F4', 0.5],
-          ['E4', 0.5], ['E4', 0.5], ['G4', 0.5], ['F4', 0.5],
-          ['E4', 0.5], ['D4', 0.5], ['C4', 1]
+        notes: notesFromLines([
+          'g¹ – g¹',
+          'a¹ – a¹',
+          'h¹ – a¹',
+          'g¹',
+          'h¹ – a¹',
+          'g¹',
+          'g¹ – g¹',
+          'a¹ – a¹',
+          'h¹',
+          'c²',
+          'd² – c²',
+          'a¹',
+          'g¹ – g¹',
+          'a¹ – g¹',
+          'd¹ – d¹',
+          'd¹',
+          'g¹ – g¹',
+          'a¹ – g¹',
+          'e¹ – e¹',
+          'e¹',
+          'c² – c² – c²',
+          'a¹ – a¹ – a¹',
+          'g¹ – e¹',
+          'f¹ – d¹',
+          'c¹ – c¹ – c¹'
         ])
       }
     ];
+
+    const NOTE_BY_NAME = Object.fromEntries(DIATONIC_NOTES.map(n => [n.name, n]));
 
     const NOTE_COLORS = {
       'C': '#ef4444',
@@ -771,21 +706,19 @@
       dungeon: { reqStars: 6, reqLabel: 'Potřeba 6 ★', staffBg: '#fef3c7', lineColor: '#92400e', clefColor: '#451a03', hitLine: 'rgba(234, 88, 12, 0.45)' }
     };
 
-    const MAX_SPEED = 180;
     const HIT_LINE_X = 115;
+    const NOTE_GAP_PX = 96;
 
     // ==========================================
     // 2. STAV APLIKACE A LOCALSTORAGE
     // ==========================================
-    const STORAGE_KEY = 'matyho_trenazer_v12';
+    const STORAGE_KEY = 'matyho_trenazer_v14';
     let state = {
       levelId: 'lvl1',
       songId: 'none',
       minIdx: 7,
       maxIdx: 9,
       goalNotes: 20,
-      bpm: 75,
-      optAutoAccel: false,
       challenge: 'normal',
       theme: 'classic',
       mode: 'wait',
@@ -803,7 +736,12 @@
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (saved) state = { ...state, ...saved };
+      if (saved) {
+        state = { ...state, ...saved };
+        if (state.mode !== 'wait' && state.mode !== 'timed') {
+          state.mode = 'wait';
+        }
+      }
     } catch (e) {}
 
     function saveState() {
@@ -823,9 +761,10 @@
 
     function getCurrentGoalCount() {
       const song = getActiveSong();
-      return song ? song.events.length : state.goalNotes;
+      return song ? song.notes.length : state.goalNotes;
     }
 
+    // Herní runtime proměnné
     let activeNotes = [];
     let flyingNotes = [];
     let particles = [];
@@ -834,31 +773,13 @@
     let comboStreak = 0;
     let maxComboInRun = 0;
     let levelLocked = false;
-    let currentSpeed = state.bpm;
+    let scrollOffset = 0;
     let sprintSeconds = 0;
     let sprintInterval = null;
     let timeLeft = 60;
     let timerInterval = null;
     let lastGeneratedMidi = null;
     let lastFrameTime = performance.now();
-
-    function getBeatPixelWidth() {
-      const song = getActiveSong();
-      return song ? 92 : 115;
-    }
-
-    function getKaraokeSpeedPxPerSec() {
-      const beatsPerSec = currentSpeed / 60;
-      return beatsPerSec * getBeatPixelWidth();
-    }
-
-    function syncSpeedUI() {
-      document.getElementById('stat-bpm').textContent = currentSpeed;
-      document.getElementById('label-bpm').textContent = currentSpeed;
-      const sliderBpm = document.getElementById('slider-bpm');
-      sliderBpm.max = Math.max(160, currentSpeed);
-      sliderBpm.value = currentSpeed;
-    }
 
     function updateComboUI() {
       const badge = document.getElementById('combo-badge');
@@ -995,25 +916,6 @@
       });
     }
 
-    function playAccelSfx() {
-      if (!state.optSfx) return;
-      try {
-        const ctx = getAudioCtx();
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
-        gain.gain.setValueAtTime(0.16, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.18);
-      } catch (e) {}
-    }
-
     // ==========================================
     // 4. GENERÁTOR NOT, PÍSNIČKY, VÝZVY A KOMBA
     // ==========================================
@@ -1039,17 +941,15 @@
       return pool;
     }
 
-    function createNoteForIndex(noteIndexInSequence, startX, isBoss = false) {
+    function createNoteForIndex(noteIndexInSequence, isBoss = false) {
       const song = getActiveSong();
       if (song) {
-        const ev = song.events[noteIndexInSequence];
-        const base = NOTE_BY_NAME[ev.note] || DIATONIC_NOTES[7];
+        const noteName = song.notes[noteIndexInSequence] || 'C4';
+        const base = NOTE_BY_NAME[noteName] || DIATONIC_NOTES[7];
         return {
           ...base,
-          dur: ev.dur || 1,
           sharp: false,
           id: Math.random().toString(36).slice(2),
-          x: startX,
           status: 'pending',
           isBoss
         };
@@ -1065,10 +965,8 @@
 
       return {
         ...chosen,
-        dur: 1,
         sharp: false,
         id: Math.random().toString(36).slice(2),
-        x: startX,
         status: 'pending',
         isBoss
       };
@@ -1097,19 +995,10 @@
       comboStreak = 0;
       maxComboInRun = 0;
       levelLocked = false;
+      scrollOffset = 0;
       sprintSeconds = 0;
       clearInterval(sprintInterval);
 
-      const song = getActiveSong();
-      if (song) {
-        currentSpeed = song.bpm;
-        state.bpm = song.bpm;
-        saveState();
-      } else {
-        currentSpeed = state.bpm;
-      }
-
-      syncSpeedUI();
       updateComboUI();
       document.getElementById('level-complete-modal').classList.add('hidden');
       activeNotes = [];
@@ -1122,30 +1011,20 @@
         }, 1000);
       }
 
+      const song = getActiveSong();
       const goal = getCurrentGoalCount();
-      const canvas = document.getElementById('staff-canvas');
-      const w = canvas.clientWidth || 600;
-      const beatPx = getBeatPixelWidth();
-      const initialCount = Math.min(8, goal);
-
-      const isKaraokeFlow = !!song && state.mode === 'flow';
-      let cursorX = isKaraokeFlow
-        ? Math.max(w * 0.72, HIT_LINE_X + beatPx * 4)
-        : (state.mode === 'wait' ? HIT_LINE_X : Math.max(w * 0.65, HIT_LINE_X + beatPx * 3));
+      const initialCount = Math.min(10, goal);
 
       for (let i = 0; i < initialCount; i++) {
         const isBoss = (i === goal - 1);
-        const noteObj = createNoteForIndex(i, cursorX, isBoss);
-        activeNotes.push(noteObj);
-        const stepGap = state.mode === 'wait' ? beatPx : (noteObj.dur || 1) * beatPx;
-        cursorX += stepGap;
+        activeNotes.push(createNoteForIndex(i, isBoss));
       }
 
       updateClefBadge();
       updateStatsUI();
 
       if (song) {
-        setFeedback(`🎶 ${song.title} (${song.bpm} BPM) – hraj do rytmu`, 'neutral');
+        setFeedback(`🎶 ${song.title} – zahraj notu na hrací čáře`, 'neutral');
       } else {
         setFeedback(state.challenge === 'flawless' ? '💎 Výzva bez jediné chyby – pozor na každý tón!' : 'Zahraj notu na hrací čáře', 'neutral');
       }
@@ -1154,27 +1033,18 @@
     function appendNextNoteIfNeeded() {
       const goal = getCurrentGoalCount();
       const remainingQueueNeeded = goal - completedInLevel;
-      if (activeNotes.length >= remainingQueueNeeded) return;
-
-      const nextIndexInLevel = completedInLevel + activeNotes.length;
-      const isBossNote = (nextIndexInLevel === goal - 1);
-      const canvas = document.getElementById('staff-canvas');
-      const w = canvas.clientWidth || 600;
-      const beatPx = getBeatPixelWidth();
-      const prevNote = activeNotes[activeNotes.length - 1];
-      const prevGap = state.mode === 'wait' ? beatPx : ((prevNote?.dur || 1) * beatPx);
-      const nextX = prevNote
-        ? Math.max(w + 50, prevNote.x + prevGap)
-        : Math.max(w + 50, HIT_LINE_X + beatPx * 3);
-
-      activeNotes.push(createNoteForIndex(nextIndexInLevel, nextX, isBossNote));
+      while (activeNotes.length < Math.min(10, remainingQueueNeeded)) {
+        const nextIndexInLevel = completedInLevel + activeNotes.length;
+        const isBossNote = (nextIndexInLevel === goal - 1);
+        activeNotes.push(createNoteForIndex(nextIndexInLevel, isBossNote));
+      }
     }
 
     function updateClefBadge() {
       const song = getActiveSong();
       const badge = document.getElementById('clef-badge');
       if (song) {
-        badge.textContent = `🎶 ${song.title} · ${currentSpeed} BPM`;
+        badge.textContent = `🎶 ${song.title}`;
         return;
       }
       const minNote = DIATONIC_NOTES[Math.min(state.minIdx, state.maxIdx)];
@@ -1187,7 +1057,6 @@
       el.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold shadow transition truncate ';
       if (type === 'ok') el.className += 'bg-emerald-600 text-white';
       else if (type === 'err') el.className += 'bg-rose-600 text-white';
-      else if (type === 'accel') el.className += 'bg-amber-500 text-slate-950';
       else el.className += 'bg-slate-800/85 text-white';
     }
 
@@ -1311,8 +1180,11 @@
       const noteOctave = Math.floor(midi / 12) - 1;
       const maxStartOct = Math.max(1, 7 - state.visibleOctaves);
       if (noteOctave < state.startOctave || noteOctave >= state.startOctave + state.visibleOctaves) {
-        state.startOctave = Math.max(1, Math.min(maxStartOct, noteOctave));
-        renderPiano();
+        const nextStartOct = Math.max(1, Math.min(maxStartOct, noteOctave));
+        if (nextStartOct !== state.startOctave) {
+          state.startOctave = nextStartOct;
+          renderPiano();
+        }
       }
 
       if (levelLocked || activeNotes.length === 0) return;
@@ -1326,29 +1198,20 @@
         if (comboStreak > maxComboInRun) maxComboInRun = comboStreak;
         updateComboUI();
 
+        const currentHitX = HIT_LINE_X + scrollOffset;
         const sparkColor = comboStreak >= 10 ? '#facc15' : (comboStreak >= 5 ? '#fb923c' : '#22c55e');
-        spawnSparks(target.x, 110, comboStreak >= 5 ? 14 : 7, sparkColor);
+        spawnSparks(currentHitX, 110, comboStreak >= 5 ? 14 : 7, sparkColor);
 
         flyingNotes.push({
           ...target,
+          x: currentHitX,
           yOffset: 0,
           alpha: 1,
           label: target.isBoss ? '👑 KONEC!' : (comboStreak >= 5 ? `🔥 ${comboStreak}×` : '+1 ✓')
         });
 
         activeNotes.shift();
-
-        let acceleratedNow = false;
-        if (state.optAutoAccel && completedInLevel > 0 && completedInLevel % 10 === 0 && completedInLevel < goal) {
-          const nextSpeed = Math.min(MAX_SPEED, currentSpeed + 5);
-          if (nextSpeed > currentSpeed) {
-            currentSpeed = nextSpeed;
-            acceleratedNow = true;
-            syncSpeedUI();
-            updateClefBadge();
-            playAccelSfx();
-          }
-        }
+        scrollOffset += NOTE_GAP_PX;
 
         updateStatsUI();
 
@@ -1359,9 +1222,7 @@
 
         appendNextNoteIfNeeded();
 
-        if (acceleratedNow) {
-          setFeedback(`⚡ 10 not! Tempo +5 → ${currentSpeed} BPM (${completedInLevel}/${goal})`, 'accel');
-        } else if (target.isBoss) {
+        if (target.isBoss) {
           setFeedback(`👑 Poslední nota trefena!`, 'ok');
         } else {
           setFeedback(`Správně: ${target.name} (${completedInLevel}/${goal})`, 'ok');
@@ -1388,7 +1249,6 @@
       document.getElementById('stat-progress').textContent = completedInLevel;
       document.getElementById('stat-goal').textContent = goal;
       document.getElementById('stat-wrong').textContent = wrongCount;
-      document.getElementById('stat-bpm').textContent = currentSpeed;
       const best = state.bestScores[getProgressKey()] || 0;
       document.getElementById('stat-best').textContent = best;
       const pct = Math.min(100, (completedInLevel / Math.max(1, goal)) * 100);
@@ -1396,7 +1256,7 @@
     }
 
     // ==========================================
-    // 5. VYKRESLOVÁNÍ NOTOVÉ OSNOVY (CANVAS)
+    // 5. VYKRESLOVÁNÍ NOTOVÉ OSNOVY (PLYNULÝ POSUN)
     // ==========================================
     const canvas = document.getElementById('staff-canvas');
     const ctx = canvas.getContext('2d');
@@ -1427,6 +1287,7 @@
       const trebleBottomY = useGrandStaff ? h * 0.42 : h * 0.62;
       const bassTopY = trebleBottomY + lineSpacing * 2.6;
 
+      // Hrací čára
       ctx.strokeStyle = themeCfg.hitLine;
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -1434,6 +1295,7 @@
       ctx.lineTo(HIT_LINE_X, h - 18);
       ctx.stroke();
 
+      // Linky houslové osnovy
       ctx.strokeStyle = themeCfg.lineColor;
       ctx.lineWidth = 1.4;
       for (let i = 0; i < 5; i++) {
@@ -1468,41 +1330,16 @@
         }
       }
 
-      if (!levelLocked) {
-        const karaokeSpeed = getKaraokeSpeedPxPerSec();
-        const beatPx = getBeatPixelWidth();
-
-        for (let i = 0; i < activeNotes.length; i++) {
-          const n = activeNotes[i];
-          if (state.mode === 'wait') {
-            const targetX = HIT_LINE_X + i * beatPx;
-            if (n.x > targetX) {
-              n.x = Math.max(targetX, n.x - Math.max(karaokeSpeed * 1.4, 70) * dt);
-            }
-          } else {
-            n.x -= karaokeSpeed * dt;
-          }
-        }
-
-        if (state.mode !== 'wait' && activeNotes.length > 0 && activeNotes[0].x < 55) {
-          const missed = activeNotes.shift();
-          wrongCount++;
-          comboStreak = 0;
-          updateComboUI();
-          playErrorSfx();
-          updateStatsUI();
-
-          if (state.challenge === 'flawless') {
-            failChallenge(`Utekla ti nota ${missed.name}.`);
-            return;
-          }
-
-          setFeedback(`Utekla nota ${missed.name}!`, 'err');
-          appendNextNoteIfNeeded();
-        }
+      // Plynulé, exponenciálně vyhlazené přisouvání celé fronty not k hrací čáře
+      if (scrollOffset > 0.05) {
+        scrollOffset *= Math.exp(-16 * dt);
+        if (scrollOffset < 0.05) scrollOffset = 0;
       }
 
       activeNotes.forEach((n, idx) => {
+        const noteX = HIT_LINE_X + idx * NOTE_GAP_PX + scrollOffset;
+        if (noteX > w + 40) return;
+
         const y = getNoteY(n.step);
         const isFirst = idx === 0;
 
@@ -1512,22 +1349,22 @@
           for (let s = -7; s >= n.step; s -= 2) {
             const ly = getNoteY(s);
             ctx.beginPath();
-            ctx.moveTo(n.x - 16, ly);
-            ctx.lineTo(n.x + 16, ly);
+            ctx.moveTo(noteX - 16, ly);
+            ctx.lineTo(noteX + 16, ly);
             ctx.stroke();
           }
         } else if (useGrandStaff && n.step === -7) {
           ctx.beginPath();
-          ctx.moveTo(n.x - 16, y);
-          ctx.lineTo(n.x + 16, y);
+          ctx.moveTo(noteX - 16, y);
+          ctx.lineTo(noteX + 16, y);
           ctx.stroke();
         }
         if (n.step >= 5) {
           for (let s = 5; s <= n.step; s += 2) {
             const ly = getNoteY(s);
             ctx.beginPath();
-            ctx.moveTo(n.x - 16, ly);
-            ctx.lineTo(n.x + 16, ly);
+            ctx.moveTo(noteX - 16, ly);
+            ctx.lineTo(noteX + 16, ly);
             ctx.stroke();
           }
         }
@@ -1540,7 +1377,7 @@
           ctx.strokeStyle = comboStreak >= 10 ? 'rgba(250, 204, 21, 0.8)' : 'rgba(249, 115, 22, 0.75)';
           ctx.lineWidth = 3.5;
           ctx.beginPath();
-          ctx.arc(n.x, y, halfStep * 2.55, 0, Math.PI * 2);
+          ctx.arc(noteX, y, halfStep * 2.55, 0, Math.PI * 2);
           ctx.stroke();
         }
 
@@ -1548,18 +1385,18 @@
           ctx.strokeStyle = '#eab308';
           ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.arc(n.x, y, halfStep * 2.35, 0, Math.PI * 2);
+          ctx.arc(noteX, y, halfStep * 2.35, 0, Math.PI * 2);
           ctx.stroke();
 
           ctx.fillStyle = '#b45309';
           ctx.font = 'bold 10px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('👑 KONEC', n.x, y - halfStep * 2.7);
+          ctx.fillText('👑 KONEC', noteX, y - halfStep * 2.7);
         } else if (isFirst) {
           ctx.strokeStyle = 'rgba(99, 102, 241, 0.45)';
           ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.arc(n.x, y, halfStep * 2.1, 0, Math.PI * 2);
+          ctx.arc(noteX, y, halfStep * 2.1, 0, Math.PI * 2);
           ctx.stroke();
         }
 
@@ -1567,25 +1404,11 @@
           ctx.fillStyle = fill;
           ctx.font = 'bold 18px sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText('♯', n.x - 24, y + 6);
-        }
-
-        if (state.mode !== 'wait' && (n.dur || 1) > 1) {
-          const tailLen = ((n.dur || 1) - 1) * getBeatPixelWidth() * 0.75;
-          ctx.save();
-          ctx.strokeStyle = fill;
-          ctx.globalAlpha = 0.28;
-          ctx.lineWidth = halfStep * 1.4;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(n.x, y);
-          ctx.lineTo(n.x + tailLen, y);
-          ctx.stroke();
-          ctx.restore();
+          ctx.fillText('♯', noteX - 24, y + 6);
         }
 
         ctx.save();
-        ctx.translate(n.x, y);
+        ctx.translate(noteX, y);
         ctx.rotate(-0.22);
         ctx.fillStyle = fill;
         ctx.beginPath();
@@ -1597,11 +1420,11 @@
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         if (n.step < -1) {
-          ctx.moveTo(n.x + halfStep * 1.15, y);
-          ctx.lineTo(n.x + halfStep * 1.15, y - lineSpacing * 3.1);
+          ctx.moveTo(noteX + halfStep * 1.15, y);
+          ctx.lineTo(noteX + halfStep * 1.15, y - lineSpacing * 3.1);
         } else {
-          ctx.moveTo(n.x - halfStep * 1.15, y);
-          ctx.lineTo(n.x - halfStep * 1.15, y + lineSpacing * 3.1);
+          ctx.moveTo(noteX - halfStep * 1.15, y);
+          ctx.lineTo(noteX - halfStep * 1.15, y + lineSpacing * 3.1);
         }
         ctx.stroke();
 
@@ -1609,14 +1432,14 @@
           ctx.fillStyle = '#ffffff';
           ctx.font = 'bold 11px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(String(n.finger), n.x, y + 4);
+          ctx.fillText(String(n.finger), noteX, y + 4);
         }
 
         if (state.optNames) {
           ctx.fillStyle = themeCfg.clefColor;
           ctx.font = 'bold 11px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(n.name, n.x, y + halfStep * 2.6);
+          ctx.fillText(n.name, noteX, y + halfStep * 2.6);
         }
       });
 
@@ -1662,7 +1485,7 @@
     }
 
     function gameLoop(now) {
-      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
       lastFrameTime = now;
       drawStaff(dt);
       requestAnimationFrame(gameLoop);
@@ -1836,7 +1659,7 @@
         const st = state.stars[`song_${song.id}`] || 0;
         const opt = document.createElement('option');
         opt.value = song.id;
-        opt.textContent = `${song.title} (${song.bpm} BPM)${st > 0 ? ' ' + '⭐'.repeat(st) : ''}`;
+        opt.textContent = `${song.title}${st > 0 ? ' ' + '⭐'.repeat(st) : ''}`;
         sel.appendChild(opt);
       });
       sel.value = currentVal;
@@ -1846,10 +1669,7 @@
       state.songId = e.target.value;
       if (state.songId !== 'none') {
         const song = getActiveSong();
-        if (song && state.mode === 'wait') {
-          setMode('flow', false);
-        }
-        const needsHighNotes = song && song.events.some(ev => (NOTE_BY_NAME[ev.note]?.midi || 60) > 72);
+        const needsHighNotes = song && song.notes.some(n => (NOTE_BY_NAME[n]?.midi || 60) > 72);
         if (needsHighNotes && state.startOctave + state.visibleOctaves < 6) {
           state.startOctave = 4;
           state.visibleOctaves = Math.max(state.visibleOctaves, 2);
@@ -2062,31 +1882,6 @@
       });
     });
 
-    const sliderBpm = document.getElementById('slider-bpm');
-    sliderBpm.value = state.bpm;
-    document.getElementById('label-bpm').textContent = state.bpm;
-    sliderBpm.addEventListener('input', (e) => {
-      const val = parseInt(e.target.value, 10);
-      state.bpm = val;
-      currentSpeed = val;
-      syncSpeedUI();
-      updateClefBadge();
-      saveState();
-    });
-
-    const optAutoAccel = document.getElementById('opt-auto-accel');
-    optAutoAccel.checked = state.optAutoAccel;
-    optAutoAccel.addEventListener('change', (e) => {
-      state.optAutoAccel = e.target.checked;
-      if (!state.optAutoAccel) {
-        const song = getActiveSong();
-        currentSpeed = song ? song.bpm : state.bpm;
-        syncSpeedUI();
-        updateClefBadge();
-      }
-      saveState();
-    });
-
     const optionBindings = [
       ['opt-colors', 'optColors', true],
       ['opt-fingers', 'optFingers', false],
@@ -2135,10 +1930,10 @@
     });
 
     function setMode(newMode, resetAttempt = true) {
-      state.mode = newMode;
+      state.mode = newMode === 'timed' ? 'timed' : 'wait';
       saveState();
       document.querySelectorAll('.mode-btn').forEach(b => {
-        const active = b.dataset.mode === newMode;
+        const active = b.dataset.mode === state.mode;
         b.className = `mode-btn px-2.5 py-1 rounded-md font-medium transition ${
           active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
         }`;
@@ -2146,7 +1941,7 @@
 
       clearInterval(timerInterval);
       const timerBox = document.getElementById('timer-box');
-      if (newMode === 'timed') {
+      if (state.mode === 'timed') {
         timerBox.classList.remove('hidden');
         timeLeft = 60;
         document.getElementById('stat-timer').textContent = `${timeLeft} s`;
