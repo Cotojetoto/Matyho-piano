@@ -145,12 +145,26 @@
       scrollbar-width: none;
     }
 
-    /* Skryté klávesy: osnova přes celou šířku a větší výška */
+    /* Skryté klávesy: osnova přes celou šířku, vycentrovaná a bez zbytečného scrollování */
+    body.hide-piano {
+      padding-bottom: 6px;
+    }
     body.hide-piano #piano-container {
       display: none !important;
     }
+    body.hide-piano main {
+      min-height: calc(100dvh - 52px);
+      justify-content: center;
+    }
+    body.hide-piano #staff-wrapper {
+      width: 100%;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
     body.hide-piano #staff-canvas {
-      height: 290px !important;
+      height: clamp(220px, calc(100dvh - 155px), 520px) !important;
     }
 
     @media (orientation: landscape) {
@@ -160,16 +174,8 @@
         padding-right: 6px !important;
         justify-content: center;
       }
-      body.hide-piano #staff-wrapper {
-        width: 100%;
-        flex: 1 1 auto;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-      }
       body.hide-piano #staff-canvas {
-        height: calc(100vh - 118px) !important;
-        min-height: 185px;
+        height: clamp(200px, calc(100dvh - 126px), 540px) !important;
       }
     }
 
@@ -194,10 +200,10 @@
         gap: 4px !important;
       }
       #staff-canvas {
-        height: 118px !important;
+        height: 124px !important;
       }
       body.hide-piano #staff-canvas {
-        height: calc(100vh - 96px) !important;
+        height: calc(100dvh - 102px) !important;
       }
       #piano-container {
         height: 108px !important;
@@ -209,7 +215,7 @@
     }
   </style>
 </head>
-<body class="theme-classic min-h-screen flex flex-col justify-between pb-16">
+<body class="theme-classic min-h-dvh flex flex-col justify-between pb-16">
 
   <!-- Horní lišta -->
   <header class="bg-slate-900/95 border-b border-slate-800 px-2 py-1.5 flex items-center justify-between gap-1 sticky top-0 z-30 backdrop-blur">
@@ -326,7 +332,7 @@
           Houslový klíč
         </span>
       </div>
-      <canvas id="staff-canvas" class="w-full h-[200px] sm:h-[235px] block"></canvas>
+      <canvas id="staff-canvas" class="w-full h-[210px] sm:h-[245px] block"></canvas>
     </div>
 
     <div id="piano-container" class="piano-chassis relative w-full h-36 sm:h-48 p-2 rounded-2xl border border-slate-700/80 select-none"></div>
@@ -717,7 +723,7 @@
       return Number.isNaN(num) ? 80 : Math.max(MIN_SPEED, Math.min(MAX_SPEED, num));
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v19';
+    const STORAGE_KEY = 'maty_trenazer_v20';
     let state = {
       levelId: 'lvl1', songId: 'none', minIdx: 7, maxIdx: 9, goalNotes: 20, bpm: 80,
       optAutoAccel: false, challenge: 'normal', theme: 'classic', mode: 'wait',
@@ -1226,600 +1232,4 @@
       } else {
         const currentIdx = LEVELS.findIndex(l => l.id === state.levelId);
         nextBtn.textContent = 'Další level ▶';
-        nextBtn.classList.toggle('hidden', !(currentIdx >= 0 && currentIdx < LEVELS.length - 2));
-      }
-      document.getElementById('level-complete-modal').classList.remove('hidden');
-      setFeedback(`🏆 Dohráno! Skóre: ${score}`, 'ok');
-    }
-
-    function handleNoteInput(midi) {
-      playPianoTone(midi);
-      highlightKey(midi, 'active');
-      const minVisibleMidi = (state.startOctave + 1) * 12;
-      const maxVisibleMidi = (state.startOctave + state.visibleOctaves + 1) * 12;
-      const maxStartOct = Math.max(1, 7 - state.visibleOctaves);
-      if (midi < minVisibleMidi || midi > maxVisibleMidi) {
-        const noteOctave = Math.floor(midi / 12) - 1;
-        state.startOctave = midi > maxVisibleMidi
-          ? Math.max(1, Math.min(maxStartOct, noteOctave - state.visibleOctaves + 1))
-          : Math.max(1, Math.min(maxStartOct, noteOctave));
-        renderPiano();
-      }
-      if (levelLocked || !activeNotes.length) return;
-      const target = activeNotes[0], goal = getCurrentGoalCount();
-      if (midi === target.midi) {
-        highlightKey(midi, 'correct');
-        completedInLevel++; comboStreak++;
-        if (comboStreak > maxComboInRun) maxComboInRun = comboStreak;
-        updateComboUI();
-        spawnSparks(target.x, 100, comboStreak >= 5 ? 10 : 5, comboStreak >= 10 ? '#facc15' : (comboStreak >= 5 ? '#fb923c' : '#22c55e'));
-        flyingNotes.push({ ...target, yOffset: 0, alpha: 1, label: target.isBoss ? '👑 KONEC!' : (comboStreak >= 5 ? `🔥 ${comboStreak}×` : '+1 ✓') });
-        activeNotes.shift();
-
-        let acceleratedNow = false;
-        if (state.optAutoAccel && completedInLevel > 0 && completedInLevel % 10 === 0 && completedInLevel < goal) {
-          const nextSpeed = Math.min(MAX_SPEED, currentSpeed + 5);
-          if (nextSpeed > currentSpeed) {
-            currentSpeed = nextSpeed; acceleratedNow = true;
-            syncSpeedUI(); updateClefBadge(); playAccelSfx();
-          }
-        }
-        updateStatsUI();
-        if (completedInLevel >= goal) { finishLevel(); return; }
-        appendNextNoteIfNeeded();
-        if (acceleratedNow) setFeedback(`⚡ 10 not! Rychlost +5 → ${currentSpeed} (${completedInLevel}/${goal})`, 'accel');
-        else if (target.isBoss) setFeedback('👑 Poslední nota trefena!', 'ok');
-        else setFeedback(`Správně: ${target.name} (${completedInLevel}/${goal})`, 'ok');
-      } else {
-        highlightKey(midi, 'wrong');
-        wrongCount++; comboStreak = 0; updateComboUI();
-        target.status = 'wrong'; playErrorSfx(); updateStatsUI();
-        if (state.challenge === 'flawless') failChallenge(`Udělal jsi chybu u noty ${target.name}.`);
-        else setFeedback(`Chyba! Hraješ jiný tón než ${target.name}`, 'err');
-      }
-    }
-
-    function updateStatsUI() {
-      const goal = getCurrentGoalCount();
-      document.getElementById('stat-progress').textContent = completedInLevel;
-      document.getElementById('stat-goal').textContent = goal;
-      document.getElementById('stat-wrong').textContent = wrongCount;
-      document.getElementById('stat-bpm').textContent = `${currentSpeed}`;
-      const catTop = (state.leaderboards[state.challenge]?.[0]?.score) || 0;
-      const itemBest = state.bestScores[getProgressKey()] || 0;
-      document.getElementById('stat-best').textContent = Math.max(catTop, itemBest);
-      document.getElementById('progress-bar-fill').style.width = `${Math.min(100, (completedInLevel / Math.max(1, goal)) * 100)}%`;
-    }
-
-    function drawStaff(dt) {
-      const w = canvas.clientWidth || 600;
-      const h = canvas.clientHeight || 200;
-      ctx.clearRect(0, 0, w, h);
-      const themeCfg = THEMES[state.theme] || THEMES.classic;
-      const song = getActiveSong();
-      const minNote = song ? DIATONIC_NOTES[7] : DIATONIC_NOTES[Math.min(state.minIdx, state.maxIdx)];
-      const useGrandStaff = !song && minNote.midi < 60;
-      const baseSpacing = Math.max(7, Math.min(15, h / 16));
-      const lineSpacing = useGrandStaff ? Math.min(11, baseSpacing * 0.78) : baseSpacing;
-      const halfStep = lineSpacing / 2;
-      const trebleBottomY = useGrandStaff ? h * 0.42 : h * 0.64;
-      const bassTopY = trebleBottomY + lineSpacing * 2.5;
-
-      ctx.strokeStyle = themeCfg.hitLine; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(HIT_LINE_X, 20); ctx.lineTo(HIT_LINE_X, h - 12); ctx.stroke();
-
-      ctx.strokeStyle = themeCfg.lineColor; ctx.lineWidth = 1.4;
-      for (let i = 0; i < 5; i++) {
-        const y = trebleBottomY - i * lineSpacing;
-        ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(w - 16, y); ctx.stroke();
-      }
-      ctx.fillStyle = themeCfg.clefColor;
-      ctx.font = `${lineSpacing * 5.0}px serif`;
-      ctx.fillText('𝄞', 22, trebleBottomY + lineSpacing * 0.9);
-
-      if (useGrandStaff) {
-        for (let i = 0; i < 5; i++) {
-          const y = bassTopY + i * lineSpacing;
-          ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(w - 16, y); ctx.stroke();
-        }
-        ctx.font = `${lineSpacing * 3.6}px serif`;
-        ctx.fillText('𝄢', 24, bassTopY + lineSpacing * 3.0);
-      }
-
-      const getNoteY = (step) => (!useGrandStaff || step >= -7) ? trebleBottomY - (step - (-5)) * halfStep : bassTopY - (step - (-9)) * halfStep;
-
-      if (!levelLocked) {
-        const moveSpeed = getNoteMoveSpeedPxPerSec();
-        const beatPx = getBeatPixelWidth();
-        for (let i = 0; i < activeNotes.length; i++) {
-          const n = activeNotes[i];
-          if (state.mode === 'wait') {
-            const targetX = HIT_LINE_X + i * beatPx;
-            if (n.x > targetX) n.x = Math.max(targetX, n.x - moveSpeed * dt);
-            else if (n.x < targetX) n.x = Math.min(targetX, n.x + moveSpeed * dt);
-          } else {
-            n.x -= moveSpeed * dt;
-          }
-        }
-        if (state.mode !== 'wait' && activeNotes.length > 0 && activeNotes[0].x < 55) {
-          const missed = activeNotes.shift();
-          wrongCount++; comboStreak = 0; updateComboUI(); playErrorSfx(); updateStatsUI();
-          if (state.challenge === 'flawless') { failChallenge(`Utekla ti nota ${missed.name}.`); return; }
-          setFeedback(`Utekla nota ${missed.name}!`, 'err');
-          appendNextNoteIfNeeded();
-        }
-      }
-
-      activeNotes.forEach((n, idx) => {
-        if (n.x > w + 120) return;
-        const y = getNoteY(n.step), isFirst = idx === 0;
-        ctx.strokeStyle = themeCfg.lineColor; ctx.lineWidth = 1.6;
-        if (!useGrandStaff && n.step <= -7) {
-          for (let s = -7; s >= n.step; s -= 2) { const ly = getNoteY(s); ctx.beginPath(); ctx.moveTo(n.x - 16, ly); ctx.lineTo(n.x + 16, ly); ctx.stroke(); }
-        } else if (useGrandStaff && n.step === -7) {
-          ctx.beginPath(); ctx.moveTo(n.x - 16, y); ctx.lineTo(n.x + 16, y); ctx.stroke();
-        }
-        if (n.step >= 5) {
-          for (let s = 5; s <= n.step; s += 2) { const ly = getNoteY(s); ctx.beginPath(); ctx.moveTo(n.x - 16, ly); ctx.lineTo(n.x + 16, ly); ctx.stroke(); }
-        }
-
-        let fill = (n.status === 'wrong' && isFirst) ? '#dc2626' : (state.optColors ? (NOTE_COLORS[n.letter] || themeCfg.clefColor) : themeCfg.clefColor);
-        if (comboStreak >= 5 && isFirst) {
-          ctx.strokeStyle = comboStreak >= 10 ? 'rgba(250, 204, 21, 0.8)' : 'rgba(249, 115, 22, 0.75)';
-          ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(n.x, y, halfStep * 2.55, 0, Math.PI * 2); ctx.stroke();
-        }
-        if (n.isBoss) {
-          ctx.strokeStyle = '#eab308'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(n.x, y, halfStep * 2.35, 0, Math.PI * 2); ctx.stroke();
-          ctx.fillStyle = '#b45309'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👑 KONEC', n.x, y - halfStep * 2.7);
-        } else if (isFirst) {
-          ctx.strokeStyle = 'rgba(99, 102, 241, 0.45)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(n.x, y, halfStep * 2.1, 0, Math.PI * 2); ctx.stroke();
-        }
-        if (n.sharp) { ctx.fillStyle = fill; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('♯', n.x - 22, y + 5); }
-        if (state.mode !== 'wait' && (n.dur || 1) > 1) {
-          const tailLen = ((n.dur || 1) - 1) * getBeatPixelWidth() * 0.75;
-          ctx.save(); ctx.strokeStyle = fill; ctx.globalAlpha = 0.28; ctx.lineWidth = halfStep * 1.4; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(n.x, y); ctx.lineTo(n.x + tailLen, y); ctx.stroke(); ctx.restore();
-        }
-        ctx.save(); ctx.translate(n.x, y); ctx.rotate(-0.22); ctx.fillStyle = fill;
-        ctx.beginPath(); ctx.ellipse(0, 0, halfStep * 1.32, halfStep * 0.96, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-
-        ctx.strokeStyle = fill; ctx.lineWidth = 2.2; ctx.beginPath();
-        if (n.step < -1) { ctx.moveTo(n.x + halfStep * 1.15, y); ctx.lineTo(n.x + halfStep * 1.15, y - lineSpacing * 3.0); }
-        else { ctx.moveTo(n.x - halfStep * 1.15, y); ctx.lineTo(n.x - halfStep * 1.15, y + lineSpacing * 3.0); }
-        ctx.stroke();
-
-        if (state.optFingers && n.finger) { ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(n.finger), n.x, y + 3.5); }
-        if (state.optNames) { ctx.fillStyle = themeCfg.clefColor; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(n.name, n.x, y + halfStep * 2.5); }
-      });
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 180 * dt; p.life -= dt;
-        if (p.life <= 0) { particles.splice(i, 1); continue; }
-        ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife); ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      }
-
-      for (let i = flyingNotes.length - 1; i >= 0; i--) {
-        const fn = flyingNotes[i]; fn.yOffset -= 55 * dt; fn.alpha -= 2.2 * dt;
-        if (fn.alpha <= 0) { flyingNotes.splice(i, 1); continue; }
-        const y = getNoteY(fn.step) + fn.yOffset;
-        ctx.save(); ctx.globalAlpha = Math.max(0, fn.alpha); ctx.fillStyle = fn.isBoss ? '#eab308' : '#16a34a';
-        ctx.beginPath(); ctx.arc(fn.x, y, halfStep * 1.25, 0, Math.PI * 2); ctx.fill();
-        ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(fn.label, fn.x, y - 12); ctx.restore();
-      }
-    }
-
-    function gameLoop(now) {
-      const rawDt = (now - lastFrameTime) / 1000;
-      lastFrameTime = now;
-      drawStaff(rawDt > 0 ? Math.min(rawDt, 0.1) : 0.016);
-      requestAnimationFrame(gameLoop);
-    }
-
-    const pianoContainer = document.getElementById('piano-container');
-    const keyElements = new Map();
-    const keyTimers = new Map();
-
-    function renderPiano() {
-      pianoContainer.innerHTML = '';
-      keyElements.clear();
-      const maxStartOct = Math.max(1, 7 - state.visibleOctaves);
-      state.startOctave = Math.max(1, Math.min(maxStartOct, state.startOctave));
-      const whitePattern = [
-        { letter: 'C', offset: 0, blackOffset: 1 }, { letter: 'D', offset: 2, blackOffset: 3 },
-        { letter: 'E', offset: 4, blackOffset: null }, { letter: 'F', offset: 5, blackOffset: 6 },
-        { letter: 'G', offset: 7, blackOffset: 8 }, { letter: 'A', offset: 9, blackOffset: 10 },
-        { letter: 'H', offset: 11, blackOffset: null }
-      ];
-      const whiteKeys = [];
-      for (let oct = 0; oct < state.visibleOctaves; oct++) {
-        const currentOct = state.startOctave + oct;
-        whitePattern.forEach(item => whiteKeys.push({
-          midi: (currentOct + 1) * 12 + item.offset, label: item.letter + currentOct,
-          letter: item.letter, blackMidi: item.blackOffset !== null ? (currentOct + 1) * 12 + item.blackOffset : null
-        }));
-      }
-      const topOct = state.startOctave + state.visibleOctaves;
-      whiteKeys.push({ midi: (topOct + 1) * 12, label: 'C' + topOct, letter: 'C', blackMidi: null });
-      document.getElementById('keyboard-range-label').textContent = `C${state.startOctave} – C${topOct}`;
-
-      const whiteWrapper = document.createElement('div');
-      whiteWrapper.className = 'relative w-full h-full flex gap-[2px]';
-      pianoContainer.appendChild(whiteWrapper);
-
-      const totalWhite = whiteKeys.length, whiteWidthPct = 100 / totalWhite, showCompactLabels = state.visibleOctaves >= 4;
-      whiteKeys.forEach((wk, index) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'piano-white relative flex-1 h-full flex flex-col justify-end items-center pb-2 focus:outline-none';
-        if (state.optColors) {
-          const dot = document.createElement('span');
-          dot.className = `${showCompactLabels ? 'w-2 h-2' : 'w-2.5 h-2.5'} rounded-full mb-1 ring-1 ring-black/25`;
-          dot.style.backgroundColor = NOTE_COLORS[wk.letter];
-          dot.style.boxShadow = `0 0 6px ${NOTE_COLORS[wk.letter]}88`;
-          btn.appendChild(dot);
-        }
-        const lbl = document.createElement('span');
-        lbl.className = `${showCompactLabels ? 'text-[9px] sm:text-[10px]' : 'text-[11px] sm:text-xs'} font-bold text-slate-700 leading-none`;
-        lbl.textContent = wk.label;
-        btn.appendChild(lbl);
-        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); handleNoteInput(wk.midi); });
-        whiteWrapper.appendChild(btn);
-        keyElements.set(wk.midi, btn);
-
-        if (wk.blackMidi !== null && index < totalWhite - 1) {
-          const blackBtn = document.createElement('button');
-          blackBtn.type = 'button';
-          blackBtn.className = 'piano-black top-0 h-[58%] focus:outline-none';
-          const blackWidth = whiteWidthPct * 0.62;
-          blackBtn.style.width = `${blackWidth}%`;
-          blackBtn.style.left = `${(index + 1) * whiteWidthPct - blackWidth / 2}%`;
-          blackBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); handleNoteInput(wk.blackMidi); });
-          whiteWrapper.appendChild(blackBtn);
-          keyElements.set(wk.blackMidi, blackBtn);
-        }
-      });
-    }
-
-    function highlightKey(midi, status) {
-      const el = keyElements.get(midi);
-      if (!el) return;
-      const cls = status === 'correct' ? 'hit-correct' : (status === 'wrong' ? 'hit-wrong' : 'active-key');
-      el.classList.remove('hit-correct', 'hit-wrong', 'active-key');
-      el.classList.add(cls);
-      if (keyTimers.get(midi)) clearTimeout(keyTimers.get(midi));
-      keyTimers.set(midi, setTimeout(() => { el.classList.remove(cls); keyTimers.delete(midi); }, 180));
-    }
-
-    document.getElementById('btn-connect-midi').addEventListener('click', async () => {
-      if (!navigator.requestMIDIAccess) { document.getElementById('midi-modal').classList.remove('hidden'); return; }
-      try {
-        const midiAccess = await navigator.requestMIDIAccess();
-        const statusEl = document.getElementById('midi-status-text');
-        const labelEl = document.getElementById('btn-midi-label');
-        const bindInputs = () => {
-          const inputs = Array.from(midiAccess.inputs.values());
-          inputs.forEach(input => {
-            input.onmidimessage = (msg) => {
-              const [cmd, note, vel] = msg.data;
-              if ((cmd & 0xf0) === 0x90 && vel > 0) handleNoteInput(note);
-            };
-          });
-          if (inputs.length > 0) {
-            statusEl.textContent = `Midi: ${inputs[0].name}`;
-            statusEl.className = 'hidden xl:inline text-[11px] text-emerald-400 font-medium ml-1 whitespace-nowrap';
-            labelEl.textContent = 'Midi ✓';
-          } else {
-            statusEl.textContent = 'Midi povoleno';
-            statusEl.className = 'hidden xl:inline text-[11px] text-amber-300 ml-1 whitespace-nowrap';
-            labelEl.textContent = 'Midi';
-          }
-        };
-        bindInputs();
-        midiAccess.onstatechange = bindInputs;
-      } catch (e) {
-        document.getElementById('midi-modal').classList.remove('hidden');
-      }
-    });
-    document.getElementById('btn-close-midi-modal').addEventListener('click', () => document.getElementById('midi-modal').classList.add('hidden'));
-
-    function renderSongSelect() {
-      const sel = document.getElementById('song-select');
-      const cur = state.songId || 'none';
-      sel.innerHTML = '<option value="none">Žádná</option>';
-      FOLK_SONGS.forEach(song => {
-        const st = state.stars[`song_${song.id}`] || 0;
-        const opt = document.createElement('option');
-        opt.value = song.id;
-        opt.textContent = `${song.title}${st > 0 ? ' ' + '⭐'.repeat(st) : ''}`;
-        sel.appendChild(opt);
-      });
-      sel.value = cur;
-    }
-
-    document.getElementById('song-select').addEventListener('change', (e) => {
-      state.songId = e.target.value;
-      if (state.songId !== 'none') fitKeyboardToSong(getActiveSong());
-      saveState(); renderSongSelect(); renderLevels(); startNewAttempt();
-    });
-
-    function clearSongSelection() {
-      if (state.songId !== 'none') { state.songId = 'none'; renderSongSelect(); }
-    }
-
-    function selectLevel(lvlId) {
-      clearSongSelection();
-      state.levelId = lvlId;
-      const lvl = LEVELS.find(l => l.id === lvlId);
-      if (lvl && lvl.min && lvl.max) {
-        state.minIdx = DIATONIC_NOTES.findIndex(n => n.name === lvl.min);
-        state.maxIdx = DIATONIC_NOTES.findIndex(n => n.name === lvl.max);
-        syncRangeSlidersUI();
-      }
-      saveState(); renderLevels(); startNewAttempt();
-    }
-
-    function renderLevels() {
-      const container = document.getElementById('settings-level-buttons');
-      const badgeEl = document.getElementById('current-level-badge');
-      const activeId = state.songId === 'none' ? state.levelId : 'custom';
-      const activeLvl = LEVELS.find(l => l.id === activeId);
-      if (badgeEl && activeLvl) badgeEl.textContent = activeLvl.label;
-
-      if (!container) return;
-      container.innerHTML = '';
-      LEVELS.forEach(lvl => {
-        const stars = state.stars[lvl.id] || 0;
-        const isActive = activeId === lvl.id;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `px-2 py-1.5 rounded-lg border text-left font-medium transition truncate ${
-          isActive
-            ? 'bg-indigo-600 border-indigo-400 text-white font-semibold shadow'
-            : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-white'
-        }`;
-        btn.textContent = `${lvl.label}${stars > 0 ? ' ' + '⭐'.repeat(stars) : ''}`;
-        btn.addEventListener('click', () => selectLevel(lvl.id));
-        container.appendChild(btn);
-      });
-    }
-
-    function openCustomRangeInSettings() {
-      clearSongSelection();
-      state.levelId = 'custom';
-      saveState();
-      renderLevels();
-      settingsModal.classList.remove('hidden');
-      document.querySelectorAll('.stab-btn').forEach(b => {
-        const active = b.dataset.stab === 'training';
-        b.className = `stab-btn px-3.5 py-2 rounded-t-lg border-b-2 transition ${active ? 'border-indigo-500 text-white bg-slate-900' : 'border-transparent text-slate-400 hover:text-white'}`;
-      });
-      document.querySelectorAll('.stab-content').forEach(sec => sec.classList.toggle('hidden', sec.id !== 'stab-training'));
-      document.getElementById('range-settings-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-    document.getElementById('btn-custom-range-icon').addEventListener('click', openCustomRangeInSettings);
-
-    function updateChallengeButtons() {
-      document.querySelectorAll('.challenge-btn').forEach(btn => {
-        const active = btn.dataset.challenge === state.challenge;
-        btn.className = `challenge-btn px-1.5 sm:px-2 py-0.5 rounded-lg text-[11px] sm:text-xs transition whitespace-nowrap ${active ? 'bg-emerald-600 text-white font-semibold shadow' : 'text-slate-300 hover:text-white font-medium'}`;
-      });
-    }
-    document.querySelectorAll('.challenge-btn').forEach(btn => {
-      btn.addEventListener('click', () => { state.challenge = btn.dataset.challenge; saveState(); updateChallengeButtons(); startNewAttempt(); });
-    });
-
-    document.querySelectorAll('.theme-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const tKey = btn.dataset.theme;
-        if (getTotalStars() < THEMES[tKey].reqStars) {
-          setFeedback(`🔒 Motiv vyžaduje ${THEMES[tKey].reqStars} ★ (zatím máš ${getTotalStars()} ★)`, 'err');
-          return;
-        }
-        state.theme = tKey; saveState(); applyThemeUI();
-      });
-    });
-
-    let resetConfirmTimer = null;
-    const btnResetProgress = document.getElementById('btn-reset-progress');
-    btnResetProgress.addEventListener('click', () => {
-      if (btnResetProgress.dataset.confirm !== 'true') {
-        btnResetProgress.dataset.confirm = 'true';
-        btnResetProgress.textContent = 'Opravdu smazat? Klikni znovu';
-        btnResetProgress.className = 'shrink-0 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 border border-rose-400 text-xs font-bold text-white transition';
-        clearTimeout(resetConfirmTimer);
-        resetConfirmTimer = setTimeout(() => {
-          btnResetProgress.dataset.confirm = 'false';
-          btnResetProgress.textContent = 'Resetovat postup';
-          btnResetProgress.className = 'shrink-0 px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-700/70 text-xs font-semibold text-rose-200 transition';
-        }, 3500);
-        return;
-      }
-      clearTimeout(resetConfirmTimer);
-      btnResetProgress.dataset.confirm = 'false';
-      btnResetProgress.textContent = 'Resetovat postup';
-      btnResetProgress.className = 'shrink-0 px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-700/70 text-xs font-semibold text-rose-200 transition';
-      state.stars = {}; state.bestScores = {}; state.leaderboards = { normal: [], sprint: [], flawless: [] }; state.theme = 'classic';
-      saveState(); applyThemeUI(); renderLevels(); renderSongSelect(); updateStatsUI();
-      setFeedback('🗑️ Postup, hvězdičky i žebříčky top 10 byly vynulovány.', 'neutral');
-    });
-
-    document.getElementById('btn-replay-level').addEventListener('click', startNewAttempt);
-    document.getElementById('btn-choose-level').addEventListener('click', () => {
-      document.getElementById('level-complete-modal').classList.add('hidden');
-      settingsModal.classList.remove('hidden');
-    });
-    document.getElementById('btn-next-level').addEventListener('click', () => {
-      const song = getActiveSong();
-      if (song) {
-        const sIdx = FOLK_SONGS.findIndex(s => s.id === song.id);
-        if (sIdx >= 0 && sIdx < FOLK_SONGS.length - 1) {
-          state.songId = FOLK_SONGS[sIdx + 1].id; fitKeyboardToSong(getActiveSong()); saveState(); renderSongSelect(); startNewAttempt();
-        }
-        return;
-      }
-      const idx = LEVELS.findIndex(l => l.id === state.levelId);
-      if (idx >= 0 && idx < LEVELS.length - 2) selectLevel(LEVELS[idx + 1].id);
-    });
-
-    const sliderGoal = document.getElementById('slider-goal');
-    sliderGoal.value = state.goalNotes;
-    document.getElementById('label-goal').textContent = `${state.goalNotes} not`;
-    sliderGoal.addEventListener('input', (e) => {
-      clearSongSelection(); state.goalNotes = parseInt(e.target.value, 10);
-      document.getElementById('label-goal').textContent = `${state.goalNotes} not`;
-      saveState(); startNewAttempt();
-    });
-
-    function syncRangeSlidersUI() {
-      const sMin = document.getElementById('slider-min-note'), sMax = document.getElementById('slider-max-note');
-      sMin.max = sMax.max = DIATONIC_NOTES.length - 1;
-      sMin.value = state.minIdx; sMax.value = state.maxIdx;
-      const low = Math.min(state.minIdx, state.maxIdx), high = Math.max(state.minIdx, state.maxIdx);
-      const minNote = DIATONIC_NOTES[low], maxNote = DIATONIC_NOTES[high];
-      document.getElementById('label-min-note').textContent = minNote.name;
-      document.getElementById('label-max-note').textContent = maxNote.name;
-      const names = DIATONIC_NOTES.slice(low, high + 1).map(n => n.name);
-      document.getElementById('range-preview-badge').textContent = `${minNote.name} – ${maxNote.name} (${names.length} ${names.length === 1 ? 'nota' : (names.length < 5 ? 'noty' : 'not')})`;
-      document.getElementById('active-notes-list').textContent = `Vybrané noty: ${names.join(', ')}`;
-    }
-
-    document.getElementById('slider-min-note').addEventListener('input', (e) => {
-      clearSongSelection(); state.minIdx = parseInt(e.target.value, 10); state.levelId = 'custom';
-      syncRangeSlidersUI(); saveState(); renderLevels(); startNewAttempt();
-    });
-    document.getElementById('slider-max-note').addEventListener('input', (e) => {
-      clearSongSelection(); state.maxIdx = parseInt(e.target.value, 10); state.levelId = 'custom';
-      syncRangeSlidersUI(); saveState(); renderLevels(); startNewAttempt();
-    });
-    document.querySelectorAll('.preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        clearSongSelection();
-        const [minName, maxName] = btn.dataset.preset.split(':');
-        state.minIdx = DIATONIC_NOTES.findIndex(n => n.name === minName);
-        state.maxIdx = DIATONIC_NOTES.findIndex(n => n.name === maxName);
-        state.levelId = 'custom';
-        syncRangeSlidersUI(); saveState(); renderLevels(); startNewAttempt();
-      });
-    });
-
-    function handleSpeedChange(val) {
-      const clamped = clampNoteSpeed(val);
-      state.bpm = currentSpeed = clamped;
-      syncSpeedUI(); updateClefBadge(); saveState();
-    }
-    document.getElementById('slider-bpm').addEventListener('input', (e) => handleSpeedChange(e.target.value));
-    document.getElementById('quick-slider-bpm').addEventListener('input', (e) => handleSpeedChange(e.target.value));
-
-    const optAutoAccel = document.getElementById('opt-auto-accel');
-    optAutoAccel.checked = state.optAutoAccel;
-    optAutoAccel.addEventListener('change', (e) => {
-      state.optAutoAccel = e.target.checked;
-      if (!state.optAutoAccel) { currentSpeed = state.bpm; syncSpeedUI(); updateClefBadge(); }
-      saveState();
-    });
-
-    [
-      ['opt-colors', 'optColors', true], ['opt-fingers', 'optFingers', false],
-      ['opt-names', 'optNames', false], ['opt-no-repeat', 'optNoRepeat', false],
-      ['opt-sfx', 'optSfx', false], ['opt-accidentals', 'optAccidentals', false]
-    ].forEach(([elId, key, reRenderPiano]) => {
-      const el = document.getElementById(elId);
-      el.checked = state[key];
-      el.addEventListener('change', (e) => {
-        state[key] = e.target.checked; saveState();
-        if (reRenderPiano) renderPiano();
-        if (key === 'optAccidentals') startNewAttempt();
-      });
-    });
-
-    const settingsModal = document.getElementById('settings-modal');
-    document.getElementById('btn-toggle-settings').addEventListener('click', () => settingsModal.classList.remove('hidden'));
-    document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
-    settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
-
-    const helpModal = document.getElementById('help-modal');
-    document.getElementById('btn-toggle-help').addEventListener('click', () => helpModal.classList.remove('hidden'));
-    document.getElementById('btn-close-help').addEventListener('click', () => helpModal.classList.add('hidden'));
-    helpModal.addEventListener('click', (e) => { if (e.target === helpModal) helpModal.classList.add('hidden'); });
-
-    document.querySelectorAll('.stab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const targetTab = btn.dataset.stab;
-        document.querySelectorAll('.stab-btn').forEach(b => {
-          const active = b.dataset.stab === targetTab;
-          b.className = `stab-btn px-3.5 py-2 rounded-t-lg border-b-2 transition ${active ? 'border-indigo-500 text-white bg-slate-900' : 'border-transparent text-slate-400 hover:text-white'}`;
-        });
-        document.querySelectorAll('.stab-content').forEach(sec => sec.classList.toggle('hidden', sec.id !== `stab-${targetTab}`));
-      });
-    });
-
-    function setMode(newMode, resetAttempt = true) {
-      state.mode = newMode; saveState();
-      document.querySelectorAll('.mode-btn').forEach(b => {
-        const active = b.dataset.mode === newMode;
-        b.className = `mode-btn px-1.5 sm:px-2 py-0.5 rounded-md font-medium transition whitespace-nowrap ${active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`;
-      });
-      clearInterval(timerInterval);
-      const timerBox = document.getElementById('timer-box');
-      if (newMode === 'timed') {
-        timerBox.classList.remove('hidden'); timeLeft = 60;
-        document.getElementById('stat-timer').textContent = `${timeLeft} s`;
-        timerInterval = setInterval(() => {
-          timeLeft--; document.getElementById('stat-timer').textContent = `${timeLeft} s`;
-          if (timeLeft <= 0) {
-            clearInterval(timerInterval); playFanfareSfx();
-            setFeedback(`⏱️ Čas vypršel! Odehráno ${completedInLevel} not`, 'ok');
-            setMode('wait', false);
-          }
-        }, 1000);
-      } else {
-        timerBox.classList.add('hidden');
-      }
-      if (resetAttempt) startNewAttempt();
-    }
-    document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.mode, true)));
-
-    function updateOctaveButtons() {
-      document.querySelectorAll('.oct-count-btn').forEach(btn => {
-        const cnt = parseInt(btn.dataset.octaves, 10);
-        btn.className = `oct-count-btn px-2 py-0.5 rounded transition ${cnt === state.visibleOctaves ? 'bg-indigo-600 text-white font-semibold' : 'text-slate-400 hover:text-white'}`;
-      });
-    }
-    document.querySelectorAll('.oct-count-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.visibleOctaves = parseInt(btn.dataset.octaves, 10);
-        state.startOctave = Math.max(1, Math.min(Math.max(1, 7 - state.visibleOctaves), state.startOctave));
-        saveState(); updateOctaveButtons(); renderPiano();
-      });
-    });
-    document.getElementById('btn-oct-down').addEventListener('click', () => { state.startOctave = Math.max(1, state.startOctave - 1); saveState(); renderPiano(); });
-    document.getElementById('btn-oct-up').addEventListener('click', () => { state.startOctave = Math.min(Math.max(1, 7 - state.visibleOctaves), state.startOctave + 1); saveState(); renderPiano(); });
-
-    const PC_KEY_MAP = { a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12 };
-    window.addEventListener('keydown', (e) => {
-      if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-      if (e.repeat) return;
-      const offset = PC_KEY_MAP[e.key.toLowerCase()];
-      if (offset !== undefined) handleNoteInput((state.startOctave + 1) * 12 + offset);
-    });
-
-    try {
-      applyPianoVisibilityUI();
-      resizeCanvas();
-      syncRangeSlidersUI();
-      renderSongSelect();
-      renderLevels();
-      if (state.songId !== 'none') fitKeyboardToSong(getActiveSong());
-      updateChallengeButtons();
-      applyThemeUI();
-      updateOctaveButtons();
-      renderPiano();
-      setMode(state.mode, true);
-      requestAnimationFrame(gameLoop);
-    } catch (err) {
-      setFeedback(`Chyba při startu: ${err.message}`, 'err');
-    }
-  </script>
-</body>
-</html>
+        nextBtn.classList.toggle('hidden', !(currentIdx >= 0 && currentIdx < LEVELS.length
