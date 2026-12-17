@@ -145,6 +145,27 @@
       scrollbar-width: none;
     }
 
+    body.reading-clean #app-header,
+    body.reading-clean #controls-row,
+    body.reading-clean #stats-row,
+    body.reading-clean #progress-track {
+      display: none !important;
+    }
+    body.reading-clean {
+      padding-top: 6px;
+      padding-bottom: 8px;
+    }
+    body.reading-clean main {
+      min-height: calc(100dvh - 14px);
+      justify-content: center;
+    }
+    #exit-reading-btn {
+      display: none;
+    }
+    body.reading-clean #exit-reading-btn {
+      display: inline-flex;
+    }
+
     body.hide-piano {
       padding-bottom: 6px;
     }
@@ -154,6 +175,9 @@
     body.hide-piano main {
       min-height: calc(100dvh - 52px);
       justify-content: center;
+    }
+    body.reading-clean.hide-piano main {
+      min-height: calc(100dvh - 14px);
     }
     body.hide-piano #staff-wrapper {
       width: 100%;
@@ -165,6 +189,9 @@
     body.hide-piano #staff-canvas {
       height: clamp(220px, calc(100dvh - 155px), 520px) !important;
     }
+    body.reading-clean.hide-piano #staff-canvas {
+      height: clamp(250px, calc(100dvh - 44px), 640px) !important;
+    }
 
     @media (orientation: landscape) {
       body.hide-piano main {
@@ -175,6 +202,9 @@
       }
       body.hide-piano #staff-canvas {
         height: clamp(200px, calc(100dvh - 126px), 540px) !important;
+      }
+      body.reading-clean.hide-piano #staff-canvas {
+        height: clamp(230px, calc(100dvh - 36px), 640px) !important;
       }
     }
 
@@ -204,6 +234,9 @@
       body.hide-piano #staff-canvas {
         height: calc(100dvh - 102px) !important;
       }
+      body.reading-clean.hide-piano #staff-canvas {
+        height: calc(100dvh - 28px) !important;
+      }
       #piano-container {
         height: 108px !important;
         padding: 4px !important;
@@ -217,7 +250,7 @@
 <body class="theme-classic min-h-dvh flex flex-col justify-between pb-16">
 
   <!-- Horní lišta -->
-  <header class="bg-slate-900/95 border-b border-slate-800 px-2 py-1.5 flex items-center justify-between gap-1 sticky top-0 z-30 backdrop-blur">
+  <header id="app-header" class="bg-slate-900/95 border-b border-slate-800 px-2 py-1.5 flex items-center justify-between gap-1 sticky top-0 z-30 backdrop-blur">
     <div class="flex items-center gap-1.5 min-w-0 shrink">
       <div class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-sm font-bold text-white shadow shadow-indigo-500/30 shrink-0">
         🎹
@@ -233,6 +266,14 @@
       <button type="button" id="btn-connect-midi" title="Připojit Midi klávesy" aria-label="Připojit Midi klávesy" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-xs font-semibold text-white flex items-center gap-1 shadow transition whitespace-nowrap">
         <span>🔌</span>
         <span id="btn-midi-label">Midi</span>
+      </button>
+
+      <button type="button" id="btn-toggle-key-labels" title="Zapnout / vypnout označení kláves" aria-label="Zapnout nebo vypnout označení kláves" aria-pressed="true" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 flex items-center justify-center transition shrink-0">
+        🏷️
+      </button>
+
+      <button type="button" id="btn-toggle-reading-clean" title="Čistší obrazovka pro čtení" aria-label="Čistší obrazovka pro čtení" aria-pressed="false" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 flex items-center justify-center transition shrink-0">
+        📖
       </button>
 
       <button type="button" id="btn-toggle-piano" title="Skrýt / zobrazit klávesy" aria-label="Skrýt nebo zobrazit klávesy" aria-pressed="false" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300 flex items-center justify-center transition shrink-0">
@@ -256,7 +297,7 @@
   <!-- Hlavní obsah -->
   <main class="flex-1 max-w-4xl w-full mx-auto px-2 pt-1.5 flex flex-col gap-1.5">
 
-    <div class="flex flex-wrap items-center justify-between gap-1">
+    <div id="controls-row" class="flex flex-wrap items-center justify-between gap-1">
       <div class="flex items-center gap-1 flex-wrap">
         <div class="flex items-center gap-1 bg-slate-900/95 border border-slate-700/80 rounded-xl px-1.5 py-0.5 text-xs">
           <span title="Písnička" class="text-amber-300 font-semibold">🎶</span>
@@ -278,7 +319,7 @@
       </div>
     </div>
 
-    <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-2 py-1 flex flex-wrap items-center justify-between gap-1.5">
+    <div id="stats-row" class="bg-slate-900/80 border border-slate-800 rounded-xl px-2 py-1 flex flex-wrap items-center justify-between gap-1.5">
       <div class="flex items-center gap-2.5 sm:gap-4 flex-wrap">
         <div>
           <div class="text-[10px] uppercase tracking-wider text-slate-400">Postup</div>
@@ -314,19 +355,32 @@
       </div>
     </div>
 
-    <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+    <div id="progress-track" class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
       <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-150" style="width: 0%;"></div>
     </div>
 
     <div id="staff-wrapper" class="relative rounded-2xl border-2 border-slate-700 shadow-2xl overflow-hidden transition-colors duration-300 bg-slate-100">
-      <div class="absolute top-1.5 left-3 right-3 flex justify-between items-center pointer-events-none z-10 gap-2">
-        <span id="feedback-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800/85 text-white shadow truncate">
+      <div class="absolute top-1.5 left-3 right-3 flex justify-between items-center z-10 gap-2">
+        <span id="feedback-badge" class="pointer-events-none px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800/85 text-white shadow truncate">
           Zahraj notu na hrací čáře
         </span>
-        <span id="clef-badge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-200/90 text-slate-700 border border-slate-300 shrink-0">
-          Houslový klíč
-        </span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="exit-reading-btn" title="Ukončit čistou obrazovku pro čtení" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800/90 hover:bg-slate-700 text-cyan-200 border border-slate-600 shadow transition">
+            📖 Zpět
+          </button>
+          <span id="clef-badge" class="pointer-events-none px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-200/90 text-slate-700 border border-slate-300">
+            Houslový klíč
+          </span>
+        </div>
       </div>
+
+      <!-- Odpočet 3-2-1 před startem -->
+      <div id="countdown-overlay" class="hidden absolute inset-0 z-20 pointer-events-none flex items-center justify-center bg-slate-950/20 backdrop-blur-[1px]">
+        <div id="countdown-number" class="px-6 py-3 rounded-2xl bg-slate-900/90 border-2 border-indigo-400 text-4xl sm:text-5xl font-black text-white shadow-2xl tracking-wider">
+          3
+        </div>
+      </div>
+
       <canvas id="staff-canvas" class="w-full h-[210px] sm:h-[245px] block"></canvas>
     </div>
 
@@ -370,7 +424,7 @@
           <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
             <div class="flex items-center justify-between text-xs">
               <span class="font-semibold text-indigo-300">🎹 Klaviatura a posun oktáv</span>
-              <span id="keyboard-range-label" class="text-xs font-mono text-slate-300 bg-slate-900 border border-slate-700 px-2 py-0.5 rounded">C4 – C5</span>
+              <span id="keyboard-range-label" class="text-xs font-mono text-slate-300 bg-slate-900 border border-slate-700 px-2 py-0.5 rounded">C – C5</span>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="flex items-center gap-1.5">
@@ -475,6 +529,14 @@
 
         <div id="stab-aids" class="stab-content hidden flex flex-col gap-2.5 text-xs">
           <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+            <span>🏷️ Označení kláves na klaviatuře</span>
+            <input id="opt-key-labels" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
+          </label>
+          <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+            <span>⏳ Odpočet 3–2–1 před startem plynulého režimu</span>
+            <input id="opt-countdown" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
+          </label>
+          <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
             <span>🎨 Barevné noty (Boomwhackers)</span>
             <input id="opt-colors" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
           </label>
@@ -516,16 +578,16 @@
         <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
           <div class="font-bold text-indigo-300">🎹 Jak hrát noty, skrýt klávesy a připojit Midi</div>
           <p>Notu zahraješ na obrazovce klepnutím na klávesu, na klávesnici počítače (řady <strong class="text-white">A–K</strong> pro bílé klávesy a <strong class="text-white">W, E, T, Y, U</strong> pro černé) nebo připojením fyzických <strong class="text-white">Midi</strong> kláves přes tlačítko <strong class="text-white">🔌 Midi</strong> v horní liště.</p>
-          <p>Tlačítkem <strong class="text-white">🎹</strong> v horní liště můžeš klávesy skrýt – při hraní přes Midi a natočení telefonu naležato se tak notová osnova roztáhne a vycentruje přes celou obrazovku.</p>
+          <p>Tlačítkem <strong class="text-white">🏷️</strong> zapneš nebo vypneš názvy na klávesách, tlačítkem <strong class="text-white">📖</strong> přepneš čistou obrazovku pro čtení bez lišt a tlačítkem <strong class="text-white">🎹</strong> skryješ nebo zobrazíš klaviaturu.</p>
         </div>
 
         <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
-          <div class="font-bold text-cyan-300">🎼 Režimy hraní a rychlost not</div>
+          <div class="font-bold text-cyan-300">🎼 Režimy hraní, odpočet 3–2–1 a rychlost not</div>
           <ul class="list-disc pl-5 space-y-1">
             <li><strong class="text-white">Čekat:</strong> Noty se posouvají k hrací čáře a čekají na správný tón – ideální na přesné čtení not bez stresu.</li>
             <li><strong class="text-white">Plynulý:</strong> Noty plynule postupují přes hrací čáru; když tón nestihneš včas zahrát, nota uteče a započítá se chyba.</li>
             <li><strong class="text-white">60s:</strong> Časový limit 60 sekund, během kterého se snažíš odehrát co nejvíce not.</li>
-            <li><strong class="text-white">Posuvník 🐢/🐇:</strong> Plynule mění rychlost pohybu not. V nastavení lze navíc zapnout automatické zrychlování o <strong class="text-white">+5</strong> každých 10 not.</li>
+            <li><strong class="text-white">Odpočet 3–2–1:</strong> Před startem plynulého režimu nebo 60s dá krátké zpoždění na srovnání rukou (lze vypnout v nastavení).</li>
           </ul>
         </div>
 
@@ -544,7 +606,7 @@
           <ul class="list-disc pl-5 space-y-1">
             <li>V nabídce <strong class="text-white">🎶</strong> si můžeš vybrat lidovou písničku (klaviatura se automaticky přizpůsobí jejímu rozsahu).</li>
             <li>Tlačítko <strong class="text-white">🎛️</strong> v horní liště otevře přímo nastavení vlastního rozsahu not (Od – Do).</li>
-            <li>V <strong class="text-white">⚙️</strong> najdeš výběr levelů, počet a posun oktáv, zamykání/odemykání motivů vzhledu za hvězdičky (<strong class="text-white">Klasik</strong>, <strong class="text-white">Vesmír</strong> od 3 ★, <strong class="text-white">Podzemí</strong> od 6 ★) i pomůcky (barvy not, označení not, půltóny a zvuk).</li>
+            <li>V <strong class="text-white">⚙️</strong> najdeš výběr levelů, počet a posun oktáv, zamykání/odemykání motivů vzhledu za hvězdičky (<strong class="text-white">Klasik</strong>, <strong class="text-white">Vesmír</strong> od 3 ★, <strong class="text-white">Podzemí</strong> od 6 ★) i pomůcky.</li>
           </ul>
         </div>
 
@@ -657,13 +719,17 @@
     ];
     const NOTE_BY_NAME = Object.fromEntries(DIATONIC_NOTES.map(n => [n.name, n]));
 
+    function formatKeyLabel(letter, octave) {
+      return Number(octave) === 4 ? letter : `${letter}${octave}`;
+    }
+
     function formatNoteLabel(noteObj) {
       if (!noteObj) return '';
       const raw = noteObj.name || '';
       const match = raw.match(/^([A-H](?:♯|#)?)(\d+)$/);
       if (match) {
         const [, pitch, oct] = match;
-        return oct === '4' ? pitch : `${pitch}${oct}`;
+        return Number(oct) === 4 ? pitch : `${pitch}${oct}`;
       }
       if (noteObj.midi != null) {
         const oct = Math.floor(noteObj.midi / 12) - 1;
@@ -731,11 +797,12 @@
       return Number.isNaN(num) ? 80 : Math.max(MIN_SPEED, Math.min(MAX_SPEED, num));
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v23';
+    const STORAGE_KEY = 'maty_trenazer_v25';
     let state = {
       levelId: 'lvl1', songId: 'none', minIdx: 7, maxIdx: 9, goalNotes: 20, bpm: 80,
       optAutoAccel: false, challenge: 'normal', theme: 'classic', mode: 'wait',
-      visibleOctaves: 1, startOctave: 4, hidePiano: false, optColors: true,
+      visibleOctaves: 1, startOctave: 4, hidePiano: false, readingClean: false,
+      optKeyLabels: true, optCountdown: true, optColors: true,
       optNames: true, optNoRepeat: true, optSfx: true, optAccidentals: false,
       stars: {}, bestScores: {},
       lastSignature: 'Maty',
@@ -773,6 +840,49 @@
     }
     window.addEventListener('resize', resizeCanvas);
     window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+
+    function applyReadingCleanUI() {
+      const btn = document.getElementById('btn-toggle-reading-clean');
+      document.body.classList.toggle('reading-clean', !!state.readingClean);
+      if (btn) {
+        btn.setAttribute('aria-pressed', state.readingClean ? 'true' : 'false');
+        btn.className = state.readingClean
+          ? 'w-7 h-7 rounded-lg bg-cyan-600 hover:bg-cyan-500 border border-cyan-300 text-xs font-bold text-white flex items-center justify-center shadow transition shrink-0'
+          : 'w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 flex items-center justify-center transition shrink-0';
+      }
+      requestAnimationFrame(resizeCanvas);
+    }
+
+    document.getElementById('btn-toggle-reading-clean').addEventListener('click', () => {
+      state.readingClean = !state.readingClean;
+      saveState();
+      applyReadingCleanUI();
+    });
+    document.getElementById('exit-reading-btn').addEventListener('click', () => {
+      state.readingClean = false;
+      saveState();
+      applyReadingCleanUI();
+    });
+
+    function applyKeyLabelsToggleUI() {
+      const btn = document.getElementById('btn-toggle-key-labels');
+      const chk = document.getElementById('opt-key-labels');
+      if (chk) chk.checked = !!state.optKeyLabels;
+      if (btn) {
+        btn.setAttribute('aria-pressed', state.optKeyLabels ? 'true' : 'false');
+        btn.title = state.optKeyLabels ? 'Skrýt označení kláves' : 'Zobrazit označení kláves';
+        btn.className = state.optKeyLabels
+          ? 'w-7 h-7 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/60 text-xs font-bold text-amber-200 flex items-center justify-center transition shrink-0'
+          : 'w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-400 flex items-center justify-center transition shrink-0';
+      }
+    }
+
+    document.getElementById('btn-toggle-key-labels').addEventListener('click', () => {
+      state.optKeyLabels = !state.optKeyLabels;
+      saveState();
+      applyKeyLabelsToggleUI();
+      renderPiano();
+    });
 
     function applyPianoVisibilityUI() {
       const btn = document.getElementById('btn-toggle-piano');
@@ -933,6 +1043,36 @@
     let completedInLevel = 0, wrongCount = 0, comboStreak = 0, maxComboInRun = 0;
     let levelLocked = false, currentSpeed = state.bpm, sprintSeconds = 0, sprintInterval = null;
     let timeLeft = 60, timerInterval = null, lastGeneratedMidi = null, lastFrameTime = performance.now();
+    let countdownTimer = null, countdownActive = false;
+
+    function clearCountdown() {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+      countdownActive = false;
+      document.getElementById('countdown-overlay').classList.add('hidden');
+    }
+
+    function beginCountdown(onDone) {
+      clearCountdown();
+      countdownActive = true;
+      let count = 3;
+      const overlay = document.getElementById('countdown-overlay');
+      const numEl = document.getElementById('countdown-number');
+      numEl.textContent = String(count);
+      overlay.classList.remove('hidden');
+      setFeedback(`⏳ Připrav se... ${count}`, 'neutral');
+
+      countdownTimer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          numEl.textContent = String(count);
+          setFeedback(`⏳ Připrav se... ${count}`, 'neutral');
+        } else {
+          clearCountdown();
+          if (typeof onDone === 'function') onDone();
+        }
+      }, 650);
+    }
 
     function getBeatPixelWidth() { return getActiveSong() ? 92 : 115; }
     function getNoteMoveSpeedPxPerSec() { return (currentSpeed / 60) * getBeatPixelWidth(); }
@@ -1115,6 +1255,7 @@
     }
 
     function startNewAttempt() {
+      clearCountdown();
       completedInLevel = 0; wrongCount = 0; comboStreak = 0; maxComboInRun = 0;
       levelLocked = false; sprintSeconds = 0; clearInterval(sprintInterval);
       pendingEntryId = null;
@@ -1123,7 +1264,7 @@
       document.getElementById('level-complete-modal').classList.add('hidden');
       activeNotes = []; flyingNotes = []; particles = [];
       if (state.challenge === 'sprint') {
-        sprintInterval = setInterval(() => { if (!levelLocked) sprintSeconds++; }, 1000);
+        sprintInterval = setInterval(() => { if (!levelLocked && !countdownActive) sprintSeconds++; }, 1000);
       }
       const goal = getCurrentGoalCount();
       const w = canvas.clientWidth || 600;
@@ -1138,7 +1279,15 @@
       updateClefBadge();
       updateStatsUI();
       const song = getActiveSong();
-      setFeedback(song ? `🎶 ${song.title} – zahraj notu na hrací čáře` : (state.challenge === 'flawless' ? '💎 Výzva bez jediné chyby – pozor na každý tón!' : 'Zahraj notu na hrací čáře'), 'neutral');
+      const announceReady = () => {
+        setFeedback(song ? `🎶 ${song.title} – zahraj notu na hrací čáře` : (state.challenge === 'flawless' ? '💎 Výzva bez jediné chyby – pozor na každý tón!' : 'Zahraj notu na hrací čáře'), 'neutral');
+      };
+
+      if (state.optCountdown && state.mode !== 'wait') {
+        beginCountdown(announceReady);
+      } else {
+        announceReady();
+      }
     }
 
     function appendNextNoteIfNeeded() {
@@ -1163,7 +1312,7 @@
     function setFeedback(text, type = 'neutral') {
       const el = document.getElementById('feedback-badge');
       el.textContent = text;
-      el.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold shadow truncate ' +
+      el.className = 'pointer-events-none px-2.5 py-0.5 rounded-full text-xs font-bold shadow truncate ' +
         (type === 'ok' ? 'bg-emerald-600 text-white' : (type === 'err' ? 'bg-rose-600 text-white' : (type === 'accel' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800/85 text-white')));
     }
 
@@ -1173,6 +1322,7 @@
     }
 
     function failChallenge(reasonText) {
+      clearCountdown();
       const activeChallengeKey = state.challenge;
       const partialScore = Math.max(0, completedInLevel * 10 - wrongCount * 3 + maxComboInRun * 2);
       const lbResult = submitRunToLeaderboard(activeChallengeKey, partialScore, sprintSeconds);
@@ -1197,6 +1347,7 @@
     }
 
     function finishLevel() {
+      clearCountdown();
       const activeChallengeKey = state.challenge;
       levelLocked = true; activeNotes = []; clearInterval(timerInterval); clearInterval(sprintInterval);
       playFanfareSfx();
@@ -1259,7 +1410,7 @@
           : Math.max(1, Math.min(maxStartOct, noteOctave));
         renderPiano();
       }
-      if (levelLocked || !activeNotes.length) return;
+      if (levelLocked || countdownActive || !activeNotes.length) return;
       const target = activeNotes[0], goal = getCurrentGoalCount();
       const targetLabel = formatNoteLabel(target);
       if (midi === target.midi) {
@@ -1333,14 +1484,12 @@
       ctx.strokeStyle = themeCfg.hitLine; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(HIT_LINE_X, topBadgeReserve - 4); ctx.lineTo(HIT_LINE_X, h - 8); ctx.stroke();
 
-      // 5 linek houslové osnovy (od spodní 1. linky trebleBottomY po horní 5. linku trebleBottomY - 4 * lineSpacing)
       ctx.strokeStyle = themeCfg.lineColor; ctx.lineWidth = 1.5;
       for (let i = 0; i < 5; i++) {
         const y = trebleBottomY - i * lineSpacing;
         ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(w - 16, y); ctx.stroke();
       }
 
-      // Houslový klíč podle notových norem: výška odpovídá 4 rozestupům linek s mírným přesahem, smyčka na 2. lince (G)
       ctx.save();
       ctx.fillStyle = themeCfg.clefColor;
       ctx.textAlign = 'left';
@@ -1368,7 +1517,7 @@
       const getNoteY = (step) => (!useGrandStaff || step >= -7) ? trebleBottomY - (step - (-5)) * halfStep : bassTopY - (step - (-9)) * halfStep;
       const ledgerHalfSpan = Math.max(22, Math.round(lineSpacing * 1.45));
 
-      if (!levelLocked) {
+      if (!levelLocked && !countdownActive) {
         const moveSpeed = getNoteMoveSpeedPxPerSec();
         const beatPx = getBeatPixelWidth();
         for (let i = 0; i < activeNotes.length; i++) {
@@ -1395,10 +1544,10 @@
         if (n.x > w + 120) return;
         const y = getNoteY(n.step), isFirst = idx === 0;
         const noStem = isStemlessBaseC(n);
+        const isBaseC = n.midi === 60;
 
-        // Pomocné čárky (včetně delší čárky u noty C)
         ctx.strokeStyle = themeCfg.lineColor;
-        ctx.lineWidth = n.midi === 60 ? 2.4 : 1.9;
+        ctx.lineWidth = isBaseC ? 2.4 : 1.9;
         if (!useGrandStaff && n.step <= -7) {
           for (let s = -7; s >= n.step; s -= 2) {
             const ly = getNoteY(s);
@@ -1434,11 +1583,9 @@
           ctx.beginPath(); ctx.moveTo(n.x, y); ctx.lineTo(n.x + tailLen, y); ctx.stroke(); ctx.restore();
         }
 
-        // Hlavička noty
         ctx.save(); ctx.translate(n.x, y); ctx.rotate(-0.22); ctx.fillStyle = fill;
         ctx.beginPath(); ctx.ellipse(0, 0, halfStep * 1.32, halfStep * 0.96, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 
-        // Nožička noty (u základní noty C4 se nekreslí)
         if (!noStem) {
           ctx.strokeStyle = fill; ctx.lineWidth = 2.2; ctx.beginPath();
           if (n.step < -1) { ctx.moveTo(n.x + halfStep * 1.15, y); ctx.lineTo(n.x + halfStep * 1.15, y - lineSpacing * 3.0); }
@@ -1446,7 +1593,6 @@
           ctx.stroke();
         }
 
-        // Označení názvu noty o 50 % větší: nad nebo pod notou tak, aby se vždy celé vešlo na obrazovku
         if (state.optNames) {
           const displayLabel = formatNoteLabel(n);
           const baseLabelSize = Math.max(14, Math.min(22, Math.round(lineSpacing * 1.15)));
@@ -1454,10 +1600,14 @@
           const maxFitSize = Math.max(14, Math.floor((h - topBadgeReserve - 8) * 0.42));
           const labelFontSize = Math.min(desiredFontSize, maxFitSize);
 
-          const offset = halfStep * 1.45 + labelFontSize * 0.68;
+          const offset = isBaseC
+            ? (halfStep * 1.55 + labelFontSize * 0.65)
+            : (halfStep * 1.45 + labelFontSize * 0.68);
           const spaceBelow = h - y - 6;
           const spaceAbove = y - topBadgeReserve;
-          const putAbove = spaceBelow < offset + labelFontSize * 0.55 && spaceAbove > spaceBelow;
+          const putAbove = isBaseC
+            ? (spaceBelow < offset + labelFontSize * 0.5 && spaceAbove > spaceBelow + 14)
+            : (spaceBelow < offset + labelFontSize * 0.55 && spaceAbove > spaceBelow);
           let labelY = putAbove ? (y - offset) : (y + offset);
           const minY = topBadgeReserve + labelFontSize * 0.65;
           const maxY = h - 5 - labelFontSize * 0.55;
@@ -1520,13 +1670,15 @@
       for (let oct = 0; oct < state.visibleOctaves; oct++) {
         const currentOct = state.startOctave + oct;
         whitePattern.forEach(item => whiteKeys.push({
-          midi: (currentOct + 1) * 12 + item.offset, label: item.letter + currentOct,
-          letter: item.letter, blackMidi: item.blackOffset !== null ? (currentOct + 1) * 12 + item.blackOffset : null
+          midi: (currentOct + 1) * 12 + item.offset,
+          label: formatKeyLabel(item.letter, currentOct),
+          letter: item.letter,
+          blackMidi: item.blackOffset !== null ? (currentOct + 1) * 12 + item.blackOffset : null
         }));
       }
       const topOct = state.startOctave + state.visibleOctaves;
-      whiteKeys.push({ midi: (topOct + 1) * 12, label: 'C' + topOct, letter: 'C', blackMidi: null });
-      document.getElementById('keyboard-range-label').textContent = `C${state.startOctave} – C${topOct}`;
+      whiteKeys.push({ midi: (topOct + 1) * 12, label: formatKeyLabel('C', topOct), letter: 'C', blackMidi: null });
+      document.getElementById('keyboard-range-label').textContent = `${formatKeyLabel('C', state.startOctave)} – ${formatKeyLabel('C', topOct)}`;
 
       const whiteWrapper = document.createElement('div');
       whiteWrapper.className = 'relative w-full h-full flex gap-[2px]';
@@ -1544,10 +1696,12 @@
           dot.style.boxShadow = `0 0 6px ${NOTE_COLORS[wk.letter]}88`;
           btn.appendChild(dot);
         }
-        const lbl = document.createElement('span');
-        lbl.className = `${showCompactLabels ? 'text-[9px] sm:text-[10px]' : 'text-[11px] sm:text-xs'} font-bold text-slate-700 leading-none`;
-        lbl.textContent = wk.label;
-        btn.appendChild(lbl);
+        if (state.optKeyLabels) {
+          const lbl = document.createElement('span');
+          lbl.className = `${showCompactLabels ? 'text-[9px] sm:text-[10px]' : 'text-[11px] sm:text-xs'} font-bold text-slate-700 leading-none`;
+          lbl.textContent = wk.label;
+          btn.appendChild(lbl);
+        }
         btn.addEventListener('pointerdown', (e) => { e.preventDefault(); handleNoteInput(wk.midi); });
         whiteWrapper.appendChild(btn);
         keyElements.set(wk.midi, btn);
@@ -1805,6 +1959,22 @@
       saveState();
     });
 
+    const optKeyLabelsEl = document.getElementById('opt-key-labels');
+    optKeyLabelsEl.checked = !!state.optKeyLabels;
+    optKeyLabelsEl.addEventListener('change', (e) => {
+      state.optKeyLabels = e.target.checked;
+      saveState();
+      applyKeyLabelsToggleUI();
+      renderPiano();
+    });
+
+    const optCountdownEl = document.getElementById('opt-countdown');
+    optCountdownEl.checked = !!state.optCountdown;
+    optCountdownEl.addEventListener('change', (e) => {
+      state.optCountdown = e.target.checked;
+      saveState();
+    });
+
     [
       ['opt-colors', 'optColors', true],
       ['opt-names', 'optNames', false], ['opt-no-repeat', 'optNoRepeat', false],
@@ -1852,6 +2022,7 @@
         timerBox.classList.remove('hidden'); timeLeft = 60;
         document.getElementById('stat-timer').textContent = `${timeLeft} s`;
         timerInterval = setInterval(() => {
+          if (countdownActive || levelLocked) return;
           timeLeft--; document.getElementById('stat-timer').textContent = `${timeLeft} s`;
           if (timeLeft <= 0) {
             clearInterval(timerInterval); playFanfareSfx();
@@ -1891,6 +2062,8 @@
     });
 
     try {
+      applyKeyLabelsToggleUI();
+      applyReadingCleanUI();
       applyPianoVisibilityUI();
       resizeCanvas();
       syncRangeSlidersUI();
