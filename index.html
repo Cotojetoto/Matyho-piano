@@ -251,7 +251,7 @@
 </head>
 <body class="theme-classic min-h-dvh flex flex-col justify-between pb-16">
 
-  <!-- Horní lišta: vlevo tlačítko kláves s roletkou a přepínač účtu (Maty / Iggy / Host), vpravo Připojit Midi a Nastavení -->
+  <!-- Horní lišta -->
   <header id="app-header" class="bg-slate-900 border-b border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2 sticky top-0 z-30">
     <div class="relative flex items-center gap-1.5 sm:gap-2 min-w-0">
       <button
@@ -266,12 +266,12 @@
         <span id="drawer-caret" class="text-[10px] opacity-90">▾</span>
       </button>
 
-      <!-- Přepínač účtu: Maty / Iggy / Host -->
+      <!-- Přepínač účtu: Maty / Iggy / Peťák / Host -->
       <div class="relative shrink-0">
         <button
           type="button"
           id="btn-account-switch"
-          title="Přepnout účet (Maty, Iggy, Host)"
+          title="Přepnout účet (Maty, Iggy, Peťák, Host)"
           aria-label="Přepnout účet"
           aria-expanded="false"
           class="h-8 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 transition whitespace-nowrap"
@@ -286,6 +286,7 @@
         >
           <button type="button" data-account="Maty" class="account-opt w-full px-3 py-2 rounded-lg text-left font-semibold flex items-center justify-between transition"></button>
           <button type="button" data-account="Iggy" class="account-opt w-full px-3 py-2 rounded-lg text-left font-semibold flex items-center justify-between transition"></button>
+          <button type="button" data-account="Peťák" class="account-opt w-full px-3 py-2 rounded-lg text-left font-semibold flex items-center justify-between transition"></button>
           <button type="button" data-account="Host" class="account-opt w-full px-3 py-2 rounded-lg text-left font-semibold flex items-center justify-between transition"></button>
         </div>
       </div>
@@ -461,9 +462,12 @@
         <div id="stab-training" class="stab-content flex flex-col gap-3.5">
 
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
-            <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center justify-between text-xs gap-2 flex-wrap">
               <span class="font-semibold text-amber-300">🎨 Grafický motiv vzhledu (odemyká se hvězdičkami)</span>
               <span id="theme-stars-info" class="text-slate-400 font-mono">Máš 0 ★</span>
+            </div>
+            <div id="theme-next-level-info" class="text-xs font-semibold text-cyan-300 bg-cyan-950/40 border border-cyan-800/50 rounded-lg px-2.5 py-1.5">
+              Do dalšího motivu zbývá 6 ★
             </div>
             <div id="theme-buttons" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
               <button type="button" data-theme="classic" class="theme-btn px-2 py-2 rounded-lg border font-semibold transition">
@@ -479,7 +483,7 @@
                 🌊 Moře<br><span id="theme-req-ocean" class="text-[10px] opacity-80">Potřeba 18 ★</span>
               </button>
               <button type="button" data-theme="minecraft" class="theme-btn px-2 py-2 rounded-lg border font-semibold transition">
-                ⛏️ Minecraft<br><span id="theme-req-minecraft" class="text-[10px] opacity-80">Potřeba 25 ★</span>
+                ⛏️ Minecraft<br><span id="theme-req-minecraft" class="text-[10px] opacity-80">Potřeba 24 ★</span>
               </button>
             </div>
           </div>
@@ -597,8 +601,8 @@
       </div>
       <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3 text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-900">
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
-          <div class="font-bold text-emerald-300">👤 Účty Maty, Iggy a Host</div>
-          <p>V horní liště vlevo vedle tlačítka kláves klikni na jméno aktuálního účtu (<strong class="text-white">Maty</strong>, <strong class="text-white">Iggy</strong> nebo <strong class="text-white">Host</strong>) a vyber profil. Hvězdičky, nejlepší skóre i zvolený motiv se ukládají vždy jen pro právě přihlášený účet.</p>
+          <div class="font-bold text-emerald-300">👤 Účty Maty, Iggy, Peťák a Host</div>
+          <p>V horní liště vlevo vedle tlačítka kláves klikni na jméno aktuálního účtu (<strong class="text-white">Maty</strong>, <strong class="text-white">Iggy</strong>, <strong class="text-white">Peťák</strong> nebo <strong class="text-white">Host</strong>) a vyber profil. Hvězdičky, nejlepší skóre i zvolený motiv se ukládají vždy jen pro právě přihlášený účet.</p>
         </div>
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
           <div class="font-bold text-indigo-300">🎹 Roletka pod tlačítkem kláves vlevo nahoře</div>
@@ -610,7 +614,7 @@
         </div>
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
           <div class="font-bold text-amber-300">🔌 Připojení Midi a motivy za hvězdičky</div>
-          <p>Kliknutím na <strong class="text-white">Připojit Midi</strong> vpravo nahoře propojíš klávesy přes Web Midi (hrát jde i kliknutím na klaviaturu nebo na klávesnici počítače <strong class="text-white">A–K</strong>). Sbíráním hvězdiček odemykáš motivy v <strong class="text-white">⚙️ Nastavení</strong>: <strong class="text-white">Klasik</strong> (0 ★), <strong class="text-white">Vesmír</strong> (6 ★), <strong class="text-white">Podzemí</strong> (12 ★), <strong class="text-white">Moře</strong> (18 ★) a <strong class="text-white">Minecraft</strong> (25 ★).</p>
+          <p>Kliknutím na <strong class="text-white">Připojit Midi</strong> vpravo nahoře propojíš klávesy přes Web Midi (hrát jde i kliknutím na klaviaturu nebo na klávesnici počítače <strong class="text-white">A–K</strong>). Sbíráním hvězdiček odemykáš motivy v <strong class="text-white">⚙️ Nastavení</strong>: <strong class="text-white">Klasik</strong> (0 ★), <strong class="text-white">Vesmír</strong> (6 ★), <strong class="text-white">Podzemí</strong> (12 ★), <strong class="text-white">Moře</strong> (18 ★) a <strong class="text-white">Minecraft</strong> (24 ★).</p>
         </div>
       </div>
     </section>
@@ -622,6 +626,9 @@
       <div id="complete-stars" class="text-3xl tracking-wider">⭐⭐⭐</div>
       <h3 id="complete-title" class="text-xl font-bold text-white">Splněno!</h3>
       <p id="complete-subtitle" class="text-xs text-slate-400">Odehráno všech 20 not.</p>
+      <p id="complete-next-level-hint" class="text-xs font-semibold text-cyan-300 bg-cyan-950/40 border border-cyan-800/50 rounded-lg px-3 py-1.5">
+        Do dalšího motivu zbývá 6 ★
+      </p>
       <p id="complete-unlock-msg" class="hidden text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-lg px-3 py-1.5"></p>
 
       <div class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 grid grid-cols-3 gap-2 text-center">
@@ -640,10 +647,10 @@
       </div>
 
       <div class="w-full flex flex-col gap-2 mt-0.5">
-        <button type="button" id="btn-next-level" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-white transition">Další ▶</button>
+        <button type="button" id="btn-next-level" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-white transition">Další písnička ▶</button>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="btn-replay-level" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition">Hrát znovu ↻</button>
-          <button type="button" id="btn-choose-level" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold text-slate-200 transition">Rozsah not</button>
+          <button type="button" id="btn-replay-level" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition">Hrát znovu ↻</button>
+          <button type="button" id="btn-back-home" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold text-slate-200 transition">Zpět</button>
         </div>
       </div>
     </div>
@@ -661,7 +668,7 @@
   </div>
 
   <script>
-    const ACCOUNTS = ['Maty', 'Iggy', 'Host'];
+    const ACCOUNTS = ['Maty', 'Iggy', 'Peťák', 'Host'];
 
     const DIATONIC_NOTES = [
       { name: 'C3', midi: 48, step: -14, letter: 'C' },
@@ -739,12 +746,14 @@
     const NOTE_COLORS = { C: '#ef4444', D: '#f97316', E: '#eab308', F: '#22c55e', G: '#0d9488', A: '#8b5cf6', H: '#ec4899' };
 
     const THEMES = {
-      classic:   { reqStars: 0,  staffBg: '#f1f5f9', lineColor: '#64748b', clefColor: '#1e293b', hitLine: 'rgba(99, 102, 241, 0.35)' },
-      space:     { reqStars: 6,  staffBg: '#121836', lineColor: '#818cf8', clefColor: '#e0e7ff', hitLine: 'rgba(192, 132, 252, 0.55)' },
-      dungeon:   { reqStars: 12, staffBg: '#271710', lineColor: '#d97706', clefColor: '#fef3c7', hitLine: 'rgba(251, 146, 60, 0.55)' },
-      ocean:     { reqStars: 18, staffBg: '#0c3552', lineColor: '#38bdf8', clefColor: '#e0f2fe', hitLine: 'rgba(45, 212, 191, 0.55)' },
-      minecraft: { reqStars: 25, staffBg: '#1f331c', lineColor: '#84cc16', clefColor: '#ecfccb', hitLine: 'rgba(74, 222, 128, 0.6)' }
+      classic:   { label: 'Klasik',    reqStars: 0,  staffBg: '#f1f5f9', lineColor: '#64748b', clefColor: '#1e293b', hitLine: 'rgba(99, 102, 241, 0.35)' },
+      space:     { label: 'Vesmír',    reqStars: 6,  staffBg: '#121836', lineColor: '#818cf8', clefColor: '#e0e7ff', hitLine: 'rgba(192, 132, 252, 0.55)' },
+      dungeon:   { label: 'Podzemí',   reqStars: 12, staffBg: '#271710', lineColor: '#d97706', clefColor: '#fef3c7', hitLine: 'rgba(251, 146, 60, 0.55)' },
+      ocean:     { label: 'Moře',      reqStars: 18, staffBg: '#0c3552', lineColor: '#38bdf8', clefColor: '#e0f2fe', hitLine: 'rgba(45, 212, 191, 0.55)' },
+      minecraft: { label: 'Minecraft', reqStars: 24, staffBg: '#1f331c', lineColor: '#84cc16', clefColor: '#ecfccb', hitLine: 'rgba(74, 222, 128, 0.6)' }
     };
+
+    const THEME_ORDER = ['classic', 'space', 'dungeon', 'ocean', 'minecraft'];
 
     const MIN_SPEED = 5;
     const MAX_SPEED = 180;
@@ -763,12 +772,13 @@
       };
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v28';
+    const STORAGE_KEY = 'maty_trenazer_v29';
     let state = {
       activeAccount: 'Maty',
       accounts: {
         Maty: createDefaultProfile(),
         Iggy: createDefaultProfile(),
+        'Peťák': createDefaultProfile(),
         Host: createDefaultProfile()
       },
       songId: 'none',
@@ -800,6 +810,7 @@
           accounts: {
             Maty: { ...createDefaultProfile(), ...(saved.accounts?.Maty || {}) },
             Iggy: { ...createDefaultProfile(), ...(saved.accounts?.Iggy || {}) },
+            'Peťák': { ...createDefaultProfile(), ...(saved.accounts?.['Peťák'] || {}) },
             Host: { ...createDefaultProfile(), ...(saved.accounts?.Host || {}) }
           }
         };
@@ -985,6 +996,38 @@
       return Object.values(prof.stars || {}).reduce((acc, v) => acc + (v || 0), 0);
     }
 
+    function getNextThemeInfo(currentStars = getTotalStars()) {
+      for (const key of THEME_ORDER) {
+        const cfg = THEMES[key];
+        if (currentStars < cfg.reqStars) {
+          return {
+            nextKey: key,
+            nextLabel: cfg.label,
+            reqStars: cfg.reqStars,
+            missing: cfg.reqStars - currentStars,
+            allUnlocked: false
+          };
+        }
+      }
+      return {
+        nextKey: null,
+        nextLabel: null,
+        reqStars: 24,
+        missing: 0,
+        allUnlocked: true
+      };
+    }
+
+    function formatNextThemeText(currentStars = getTotalStars()) {
+      const info = getNextThemeInfo(currentStars);
+      if (info.allUnlocked) {
+        return `🏆 Všechny motivy odemčeny! (${currentStars} / 24 ★)`;
+      }
+      const n = info.missing;
+      const word = n === 1 ? 'hvězdička' : (n >= 2 && n <= 4 ? 'hvězdičky' : 'hvězdiček');
+      return `⭐ Do dalšího motivu (${info.nextLabel}) chybí ${n} ${word} (${currentStars} / ${info.reqStars} ★)`;
+    }
+
     function getActiveSong() {
       return (!state.songId || state.songId === 'none') ? null : (FOLK_SONGS.find(s => s.id === state.songId) || null);
     }
@@ -1071,6 +1114,8 @@
       const total = getTotalStars();
       document.getElementById('total-stars-badge').textContent = `⭐ ${total}`;
       document.getElementById('theme-stars-info').textContent = `${state.activeAccount}: ${total} ★`;
+      document.getElementById('theme-next-level-info').textContent = formatNextThemeText(total);
+
       if ((THEMES[prof.theme]?.reqStars || 0) > total) {
         prof.theme = 'classic';
         saveState();
@@ -1079,7 +1124,7 @@
       document.body.classList.add(`theme-${prof.theme}`);
       document.getElementById('staff-wrapper').style.backgroundColor = (THEMES[prof.theme] || THEMES.classic).staffBg;
 
-      const reqMap = { space: 6, dungeon: 12, ocean: 18, minecraft: 25 };
+      const reqMap = { space: 6, dungeon: 12, ocean: 18, minecraft: 24 };
       Object.entries(reqMap).forEach(([key, req]) => {
         const el = document.getElementById(`theme-req-${key}`);
         if (el) el.textContent = total >= req ? `Odemčeno (${req} ★)` : `Potřeba ${req} ★`;
@@ -1309,7 +1354,7 @@
         [6, '🚀 Odemčen nový motiv: VESMÍR (v Nastavení)!'],
         [12, '🗡️ Odemčen nový motiv: PODZEMÍ (v Nastavení)!'],
         [18, '🌊 Odemčen nový motiv: MOŘE (v Nastavení)!'],
-        [25, '⛏️ Odemčen nový motiv: MINECRAFT (v Nastavení)!']
+        [24, '⛏️ Odemčen nový motiv: MINECRAFT (v Nastavení)!']
       ];
       for (const [req, msg] of milestones) {
         if (prevTotalStars < req && newTotalStars >= req) unlockMsg = msg;
@@ -1321,6 +1366,8 @@
       document.getElementById('complete-stars').textContent = '⭐'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
       document.getElementById('complete-title').textContent = song ? `🎶 ${song.title} dohráno!` : `${state.activeAccount}: Splněno!`;
       document.getElementById('complete-subtitle').textContent = `Odehráno všech ${goal} not.`;
+      document.getElementById('complete-next-level-hint').textContent = formatNextThemeText(newTotalStars);
+
       const unlockEl = document.getElementById('complete-unlock-msg');
       if (unlockMsg) { unlockEl.textContent = unlockMsg; unlockEl.classList.remove('hidden'); } else unlockEl.classList.add('hidden');
       document.getElementById('complete-correct').textContent = completedInLevel;
@@ -1845,9 +1892,15 @@
     });
 
     document.getElementById('btn-replay-level').addEventListener('click', startNewAttempt);
-    document.getElementById('btn-choose-level').addEventListener('click', () => {
+    document.getElementById('btn-back-home').addEventListener('click', () => {
       document.getElementById('level-complete-modal').classList.add('hidden');
-      openCustomRangeInSettings();
+      if (getActiveSong()) {
+        levelLocked = false;
+        updateStatsUI();
+        setFeedback(`🎶 ${getActiveSong().title} – připraveno`, 'neutral');
+      } else {
+        startNewAttempt();
+      }
     });
     document.getElementById('btn-next-level').addEventListener('click', () => {
       const song = getActiveSong();
