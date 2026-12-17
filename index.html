@@ -54,6 +54,13 @@
       background-position: 0 0, 0 12px, 12px -12px, -12px 0;
     }
 
+    /* Plně neprůhledný podklad rozbalovací roletky */
+    #piano-drawer-menu {
+      background-color: #0f172a;
+      opacity: 1;
+      backdrop-filter: none;
+    }
+
     .piano-chassis {
       background: linear-gradient(180deg, #1e293b 0%, #090d16 100%);
       box-shadow:
@@ -245,14 +252,14 @@
 </head>
 <body class="theme-classic min-h-dvh flex flex-col justify-between pb-16">
 
-  <!-- Horní lišta: vlevo tlačítko kláves s roletkou, vpravo jen Midi a Nastavení -->
-  <header id="app-header" class="bg-slate-900/95 border-b border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2 sticky top-0 z-30 backdrop-blur">
+  <!-- Horní lišta: vlevo tlačítko kláves s neprůhlednou roletkou, vpravo jen Midi a Nastavení -->
+  <header id="app-header" class="bg-slate-900 border-b border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2 sticky top-0 z-30">
     <div class="relative flex items-center gap-2 min-w-0">
       <button
         type="button"
         id="btn-piano-drawer"
-        title="Ovládání kláves, levelů a zobrazení"
-        aria-label="Ovládání kláves, levelů a zobrazení"
+        title="Ovládání kláves a zobrazení"
+        aria-label="Ovládání kláves a zobrazení"
         aria-expanded="false"
         class="h-8 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-sm font-bold text-white shadow shadow-indigo-500/30 flex items-center gap-1.5 transition shrink-0"
       >
@@ -266,45 +273,38 @@
       </span>
       <span id="midi-status-text" class="hidden xl:inline text-[11px] text-slate-400 ml-1 whitespace-nowrap">Midi nepřipojeno</span>
 
-      <!-- Roletka pod tlačítkem kláves vlevo nahoře -->
+      <!-- Neprůhledná roletka pod tlačítkem kláves vlevo nahoře (bez levelů) -->
       <div
         id="piano-drawer-menu"
-        class="hidden absolute left-0 top-10 w-72 sm:w-80 bg-slate-900/98 border border-slate-700 rounded-2xl shadow-2xl p-3 flex flex-col gap-3 z-50 text-xs"
+        class="hidden absolute left-0 top-10 w-72 sm:w-80 bg-slate-900 border-2 border-slate-600 rounded-2xl shadow-2xl p-3 flex flex-col gap-2 z-50 text-xs"
       >
-        <div class="flex flex-col gap-1.5">
-          <div class="flex items-center justify-between text-[11px] font-semibold text-emerald-300">
-            <span>🎯 Výběr levelu</span>
-            <span id="current-level-badge" class="font-mono text-slate-400">Lvl 1: C–E</span>
-          </div>
-          <div id="drawer-level-buttons" class="grid grid-cols-2 gap-1.5"></div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300 px-0.5">
+          🎛️ Zobrazení a funkce
         </div>
 
-        <div class="border-t border-slate-800 pt-2.5 flex flex-col gap-1.5">
-          <div class="text-[11px] font-semibold text-indigo-300">🎛️ Zobrazení a funkce</div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" id="btn-toggle-key-labels" aria-pressed="true" class="px-2.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 font-semibold flex items-center gap-1.5 transition">
-              <span>🏷️</span>
-              <span id="label-toggle-key-labels">Popisky: Zap</span>
-            </button>
-            <button type="button" id="btn-toggle-reading-clean" aria-pressed="false" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-200 font-semibold flex items-center gap-1.5 transition">
-              <span>📖</span>
-              <span id="label-toggle-reading-clean">Čtení: Vyp</span>
-            </button>
-            <button type="button" id="btn-toggle-piano" aria-pressed="false" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-200 font-semibold flex items-center gap-1.5 transition">
-              <span>🎹</span>
-              <span id="label-toggle-piano">Klaviatura: Vid</span>
-            </button>
-            <button type="button" id="btn-custom-range-icon" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-indigo-200 font-semibold flex items-center gap-1.5 transition">
-              <span>🎛️</span>
-              <span>Rozsah not</span>
-            </button>
-          </div>
-
-          <button type="button" id="btn-toggle-help" class="w-full px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 font-semibold flex items-center justify-center gap-1.5 transition">
-            <span>❓</span>
-            <span>Nápověda a ovládání</span>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" id="btn-toggle-key-labels" aria-pressed="true" class="px-2.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-200 font-semibold flex items-center gap-1.5 transition">
+            <span>🏷️</span>
+            <span id="label-toggle-key-labels">Popisky: Zap</span>
+          </button>
+          <button type="button" id="btn-toggle-reading-clean" aria-pressed="false" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-200 font-semibold flex items-center gap-1.5 transition">
+            <span>📖</span>
+            <span id="label-toggle-reading-clean">Čtení: Vyp</span>
+          </button>
+          <button type="button" id="btn-toggle-piano" aria-pressed="false" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-200 font-semibold flex items-center gap-1.5 transition">
+            <span>🎹</span>
+            <span id="label-toggle-piano">Klaviatura: Vid</span>
+          </button>
+          <button type="button" id="btn-custom-range-icon" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-indigo-200 font-semibold flex items-center gap-1.5 transition">
+            <span>🎛️</span>
+            <span>Rozsah not</span>
           </button>
         </div>
+
+        <button type="button" id="btn-toggle-help" class="w-full px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200 font-semibold flex items-center justify-center gap-1.5 transition">
+          <span>❓</span>
+          <span>Nápověda a ovládání</span>
+        </button>
       </div>
     </div>
 
@@ -326,7 +326,7 @@
 
     <div id="controls-row" class="flex flex-wrap items-center justify-between gap-1.5">
       <div class="flex items-center gap-1.5 flex-wrap">
-        <div class="flex items-center gap-1 bg-slate-900/95 border border-slate-700/80 rounded-xl px-2 py-0.5 text-xs">
+        <div class="flex items-center gap-1 bg-slate-900 border border-slate-700/80 rounded-xl px-2 py-0.5 text-xs">
           <span title="Písnička" class="text-amber-300 font-semibold">🎶</span>
           <select id="song-select" aria-label="Výběr písničky" class="bg-slate-950 text-white font-semibold rounded-lg px-1.5 py-0.5 border border-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer max-w-[145px] sm:max-w-none">
             <option value="none">Žádná</option>
@@ -338,13 +338,13 @@
         </span>
       </div>
 
-      <div id="combo-badge" class="px-2 py-0.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] sm:text-xs font-bold text-slate-300 flex items-center gap-1 transition whitespace-nowrap">
+      <div id="combo-badge" class="px-2 py-0.5 rounded-xl bg-slate-900 border border-slate-800 text-[11px] sm:text-xs font-bold text-slate-300 flex items-center gap-1 transition whitespace-nowrap">
         <span id="combo-icon">✨</span>
         <span id="combo-text">Kombo: 0×</span>
       </div>
     </div>
 
-    <div id="stats-row" class="bg-slate-900/80 border border-slate-800 rounded-xl px-2.5 py-1 flex flex-wrap items-center justify-between gap-1.5">
+    <div id="stats-row" class="bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1 flex flex-wrap items-center justify-between gap-1.5">
       <div class="flex items-center gap-2.5 sm:gap-4 flex-wrap">
         <div>
           <div class="text-[10px] uppercase tracking-wider text-slate-400">Postup</div>
@@ -413,10 +413,10 @@
 
   </main>
 
-  <!-- Nastavení (bez klaviatury a posunu oktáv a bez výběru levelu) -->
-  <div id="settings-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+  <!-- Nastavení -->
+  <div id="settings-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <section class="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between gap-2">
+      <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
         <h2 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
           <span>⚙️</span>
           <span>Nastavení</span>
@@ -426,7 +426,7 @@
         </button>
       </div>
 
-      <div class="px-4 pt-2.5 bg-slate-950/40 border-b border-slate-800 flex gap-2 text-xs font-semibold">
+      <div class="px-4 pt-2.5 bg-slate-950 border-b border-slate-800 flex gap-2 text-xs font-semibold">
         <button type="button" data-stab="training" class="stab-btn px-3.5 py-2 rounded-t-lg border-b-2 border-indigo-500 text-white bg-slate-900 transition">
           🎯 Rozsah a motivy
         </button>
@@ -435,10 +435,10 @@
         </button>
       </div>
 
-      <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3.5 text-sm">
+      <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3.5 text-sm bg-slate-900">
         <div id="stab-training" class="stab-content flex flex-col gap-3.5">
 
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
             <div class="flex items-center justify-between text-xs">
               <span class="font-semibold text-amber-300">🎨 Grafický motiv vzhledu (odemyká se hvězdičkami)</span>
               <span id="theme-stars-info" class="text-slate-400 font-mono">Máš 0 ★</span>
@@ -462,7 +462,7 @@
             </div>
           </div>
 
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
             <div class="flex justify-between text-xs mb-1">
               <span class="font-semibold text-emerald-300">🏁 Počet not k dokončení levelu (když není vybraná písnička)</span>
               <strong id="label-goal" class="text-white font-mono">20 not</strong>
@@ -470,7 +470,7 @@
             <input id="slider-goal" type="range" min="5" max="200" step="5" value="20" class="w-full cursor-pointer" />
           </div>
 
-          <div id="range-settings-card" class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
+          <div id="range-settings-card" class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-semibold text-indigo-300">🎛️ Rozsah procvičovaných not (Od – Do)</span>
               <span id="range-preview-badge" class="text-xs bg-indigo-950 text-indigo-200 border border-indigo-700/60 px-2 py-0.5 rounded-md font-mono">
@@ -502,7 +502,7 @@
             <div id="active-notes-list" class="text-[11px] text-slate-400 font-mono">Vybrané noty: C, D, E</div>
           </div>
 
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
             <div>
               <div class="flex justify-between text-xs mb-1">
                 <span class="font-semibold text-slate-200">🐢🐇 Rychlost pohybu not při cvičení</span>
@@ -510,13 +510,13 @@
               </div>
               <input id="slider-bpm" type="range" min="5" max="160" step="1" value="80" class="w-full cursor-pointer" />
             </div>
-            <label class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2 cursor-pointer text-xs">
+            <label class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 cursor-pointer text-xs">
               <span>⚡ Zrychlovat o +5 po každých 10 odehraných notách</span>
               <input id="opt-auto-accel" type="checkbox" class="w-4 h-4 accent-indigo-600" />
             </label>
           </div>
 
-          <div class="bg-slate-950/70 border border-rose-950/70 rounded-xl p-3 flex items-center justify-between gap-3">
+          <div class="bg-slate-950 border border-rose-950/70 rounded-xl p-3 flex items-center justify-between gap-3">
             <div>
               <div class="text-xs font-semibold text-rose-300">🗑️ Resetovat postup</div>
               <div class="text-[11px] text-slate-400">Vymaže získané hvězdičky, odemčené motivy i nejlepší výsledky.</div>
@@ -528,31 +528,31 @@
         </div>
 
         <div id="stab-aids" class="stab-content hidden flex flex-col gap-2.5 text-xs">
-          <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
             <span>🏷️ Označení kláves na klaviatuře</span>
             <input id="opt-key-labels" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
           </label>
-          <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
             <span>⏳ Odpočet 3–2–1 před startem plynulého režimu</span>
             <input id="opt-countdown" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
           </label>
-          <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
             <span>🎨 Barevné noty (Boomwhackers)</span>
             <input id="opt-colors" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
           </label>
-          <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
             <span>🔤 Označení not (názvy nad / pod notou)</span>
             <input id="opt-names" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
           </label>
-          <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
             <span>🔀 Neopakovat stejnou notu hned</span>
             <input id="opt-no-repeat" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
           </label>
-          <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
             <span>🔔 Zvuková odezva a fanfáry</span>
             <input id="opt-sfx" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
           </label>
-          <label class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
             <span>♯ Půltóny (křížky)</span>
             <input id="opt-accidentals" type="checkbox" class="w-4 h-4 accent-indigo-600" />
           </label>
@@ -562,9 +562,9 @@
   </div>
 
   <!-- Nápověda -->
-  <div id="help-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+  <div id="help-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <section class="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between gap-2">
+      <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
         <h2 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
           <span>❓</span>
           <span>Průvodce aplikací Maty</span>
@@ -573,25 +573,25 @@
           Zavřít ✓
         </button>
       </div>
-      <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
-        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
+      <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3 text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-900">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
           <div class="font-bold text-indigo-300">🎹 Roletka pod tlačítkem kláves vlevo nahoře</div>
-          <p>Pod tlačítkem <strong class="text-white">🎹</strong> vlevo nahoře najdeš <strong class="text-white">výběr levelu</strong>, přepínač <strong class="text-white">popisků kláves</strong>, <strong class="text-white">čistou obrazovku pro čtení</strong>, skrytí/zobrazení klaviatury, vlastní rozsah not i nápovědu.</p>
+          <p>Pod tlačítkem <strong class="text-white">🎹</strong> vlevo nahoře najdeš přepínač <strong class="text-white">popisků kláves</strong>, <strong class="text-white">čistou obrazovku pro čtení</strong>, skrytí/zobrazení klaviatury, vlastní rozsah not i nápovědu.</p>
         </div>
-        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
           <div class="font-bold text-cyan-300">🎼 Režimy hraní a odpočet 3–2–1</div>
           <p>V základním režimu <strong class="text-white">Běžný</strong> mají noty větší rozestupy pro přehlednější čtení. Můžeš přepínat mezi <strong class="text-white">Čekat</strong>, <strong class="text-white">Plynulý</strong> a <strong class="text-white">60s</strong>. Před rozjetím plynulého režimu nebo 60s běží krátký odpočet <strong class="text-white">3–2–1</strong>.</p>
         </div>
-        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
           <div class="font-bold text-amber-300">🎨 Grafické motivy za hvězdičky</div>
-          <p>Sbíráním hvězdiček v levelech a písničkách odemykáš motivy v <strong class="text-white">⚙️ Nastavení</strong>: <strong class="text-white">Klasik</strong> (0 ★), <strong class="text-white">Vesmír</strong> (6 ★), <strong class="text-white">Podzemí</strong> (12 ★), <strong class="text-white">Moře</strong> (18 ★) a <strong class="text-white">Minecraft</strong> (25 ★).</p>
+          <p>Sbíráním hvězdiček odemykáš motivy v <strong class="text-white">⚙️ Nastavení</strong>: <strong class="text-white">Klasik</strong> (0 ★), <strong class="text-white">Vesmír</strong> (6 ★), <strong class="text-white">Podzemí</strong> (12 ★), <strong class="text-white">Moře</strong> (18 ★) a <strong class="text-white">Minecraft</strong> (25 ★).</p>
         </div>
       </div>
     </section>
   </div>
 
   <!-- Dokončení mise -->
-  <div id="level-complete-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+  <div id="level-complete-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-2xl flex flex-col items-center text-center gap-3">
       <div id="complete-stars" class="text-3xl tracking-wider">⭐⭐⭐</div>
       <h3 id="complete-title" class="text-xl font-bold text-white">Level splněn!</h3>
@@ -617,14 +617,14 @@
         <button type="button" id="btn-next-level" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-white transition">Další ▶</button>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="btn-replay-level" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition">Hrát znovu ↻</button>
-          <button type="button" id="btn-choose-level" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold text-slate-200 transition">Vybrat level</button>
+          <button type="button" id="btn-choose-level" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold text-slate-200 transition">Rozsah not</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Midi chyba -->
-  <div id="midi-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div id="midi-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl flex flex-col gap-3">
       <h3 class="text-lg font-bold text-white">Přístup k Midi byl odepřen</h3>
       <p class="text-sm text-slate-300 leading-relaxed">
@@ -709,16 +709,6 @@
     ];
 
     const NOTE_COLORS = { C: '#ef4444', D: '#f97316', E: '#eab308', F: '#22c55e', G: '#0d9488', A: '#8b5cf6', H: '#ec4899' };
-    const LEVELS = [
-      { id: 'lvl1', label: 'Lvl 1: C–E', min: 'C4', max: 'E4' },
-      { id: 'lvl2', label: 'Lvl 2: C–G', min: 'C4', max: 'G4' },
-      { id: 'lvl3', label: 'Lvl 3: C–C5', min: 'C4', max: 'C5' },
-      { id: 'lvl4', label: 'Lvl 4: C–G5', min: 'C4', max: 'G5' },
-      { id: 'lvl5', label: 'Lvl 5: Bas F3–C', min: 'F3', max: 'C4' },
-      { id: 'lvl6', label: 'Lvl 6: Bas C3–C', min: 'C3', max: 'C4' },
-      { id: 'lvl7', label: 'Lvl 7: F3–G5', min: 'F3', max: 'G5' },
-      { id: 'custom', label: 'Vlastní', min: null, max: null }
-    ];
 
     const THEMES = {
       classic:   { reqStars: 0,  staffBg: '#f1f5f9', lineColor: '#64748b', clefColor: '#1e293b', hitLine: 'rgba(99, 102, 241, 0.35)' },
@@ -737,9 +727,9 @@
       return Number.isNaN(num) ? 80 : Math.max(MIN_SPEED, Math.min(MAX_SPEED, num));
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v26';
+    const STORAGE_KEY = 'maty_trenazer_v27';
     let state = {
-      levelId: 'lvl1', songId: 'none', minIdx: 7, maxIdx: 9, goalNotes: 20, bpm: 80,
+      songId: 'none', minIdx: 7, maxIdx: 9, goalNotes: 20, bpm: 80,
       optAutoAccel: false, theme: 'classic', mode: 'wait',
       visibleOctaves: 1, startOctave: 4, hidePiano: false, readingClean: false,
       optKeyLabels: true, optCountdown: true, optColors: true,
@@ -800,7 +790,7 @@
         btn.setAttribute('aria-pressed', state.readingClean ? 'true' : 'false');
         btn.className = state.readingClean
           ? 'px-2.5 py-2 rounded-xl bg-cyan-600 border border-cyan-300 text-white font-semibold flex items-center gap-1.5 transition'
-          : 'px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-200 font-semibold flex items-center gap-1.5 transition';
+          : 'px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-200 font-semibold flex items-center gap-1.5 transition';
       }
       if (lbl) lbl.textContent = state.readingClean ? 'Čtení: Zap' : 'Čtení: Vyp';
       requestAnimationFrame(resizeCanvas);
@@ -827,7 +817,7 @@
         btn.setAttribute('aria-pressed', state.optKeyLabels ? 'true' : 'false');
         btn.className = state.optKeyLabels
           ? 'px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-amber-200 font-semibold flex items-center gap-1.5 transition'
-          : 'px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 font-semibold flex items-center gap-1.5 transition';
+          : 'px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-400 font-semibold flex items-center gap-1.5 transition';
       }
       if (lbl) lbl.textContent = state.optKeyLabels ? 'Popisky: Zap' : 'Popisky: Vyp';
     }
@@ -847,7 +837,7 @@
         btn.setAttribute('aria-pressed', state.hidePiano ? 'true' : 'false');
         btn.className = state.hidePiano
           ? 'px-2.5 py-2 rounded-xl bg-emerald-600 border border-emerald-400 text-white font-semibold flex items-center gap-1.5 transition'
-          : 'px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-200 font-semibold flex items-center gap-1.5 transition';
+          : 'px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-200 font-semibold flex items-center gap-1.5 transition';
       }
       if (lbl) lbl.textContent = state.hidePiano ? 'Klaviatura: Skr' : 'Klaviatura: Vid';
       requestAnimationFrame(resizeCanvas);
@@ -1163,7 +1153,7 @@
 
     function getProgressKey() {
       const song = getActiveSong();
-      return song ? `song_${song.id}` : state.levelId;
+      return song ? `song_${song.id}` : 'free_range';
     }
 
     function finishLevel() {
@@ -1192,11 +1182,11 @@
         if (prevTotalStars < req && newTotalStars >= req) unlockMsg = msg;
       }
 
-      renderLevels(); renderSongSelect(); updateStatsUI(); applyThemeUI();
+      renderSongSelect(); updateStatsUI(); applyThemeUI();
 
-      const song = getActiveSong(), currentLvl = LEVELS.find(l => l.id === state.levelId);
+      const song = getActiveSong();
       document.getElementById('complete-stars').textContent = '⭐'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
-      document.getElementById('complete-title').textContent = song ? `🎶 ${song.title} dohráno!` : `${(currentLvl && currentLvl.id !== 'custom') ? currentLvl.label : 'Vlastní'} splněn!`;
+      document.getElementById('complete-title').textContent = song ? `🎶 ${song.title} dohráno!` : 'Cvičení splněno!';
       document.getElementById('complete-subtitle').textContent = `Odehráno všech ${goal} not.`;
       const unlockEl = document.getElementById('complete-unlock-msg');
       if (unlockMsg) { unlockEl.textContent = unlockMsg; unlockEl.classList.remove('hidden'); } else unlockEl.classList.add('hidden');
@@ -1210,9 +1200,7 @@
         nextBtn.textContent = 'Další písnička ▶';
         nextBtn.classList.toggle('hidden', !(sIdx >= 0 && sIdx < FOLK_SONGS.length - 1));
       } else {
-        const currentIdx = LEVELS.findIndex(l => l.id === state.levelId);
-        nextBtn.textContent = 'Další level ▶';
-        nextBtn.classList.toggle('hidden', !(currentIdx >= 0 && currentIdx < LEVELS.length - 2));
+        nextBtn.classList.add('hidden');
       }
       document.getElementById('level-complete-modal').classList.remove('hidden');
       setFeedback(`🏆 Dohráno! Skóre: ${score}`, 'ok');
@@ -1654,56 +1642,17 @@
     document.getElementById('song-select').addEventListener('change', (e) => {
       state.songId = e.target.value;
       if (state.songId !== 'none') fitKeyboardToSong(getActiveSong());
-      saveState(); renderSongSelect(); renderLevels(); startNewAttempt();
+      saveState(); renderSongSelect(); startNewAttempt();
     });
 
     function clearSongSelection() {
       if (state.songId !== 'none') { state.songId = 'none'; renderSongSelect(); }
     }
 
-    function selectLevel(lvlId) {
-      clearSongSelection();
-      state.levelId = lvlId;
-      const lvl = LEVELS.find(l => l.id === lvlId);
-      if (lvl && lvl.min && lvl.max) {
-        state.minIdx = DIATONIC_NOTES.findIndex(n => n.name === lvl.min);
-        state.maxIdx = DIATONIC_NOTES.findIndex(n => n.name === lvl.max);
-        syncRangeSlidersUI();
-      }
-      saveState(); renderLevels(); startNewAttempt(); setDrawerOpen(false);
-    }
-
-    function renderLevels() {
-      const container = document.getElementById('drawer-level-buttons');
-      const badgeEl = document.getElementById('current-level-badge');
-      const activeId = state.songId === 'none' ? state.levelId : 'custom';
-      const activeLvl = LEVELS.find(l => l.id === activeId);
-      if (badgeEl && activeLvl) badgeEl.textContent = activeLvl.label;
-
-      if (!container) return;
-      container.innerHTML = '';
-      LEVELS.forEach(lvl => {
-        const stars = state.stars[lvl.id] || 0;
-        const isActive = activeId === lvl.id;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `px-2 py-1.5 rounded-lg border text-left font-medium transition truncate ${
-          isActive
-            ? 'bg-indigo-600 border-indigo-400 text-white font-semibold shadow'
-            : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-white'
-        }`;
-        btn.textContent = `${lvl.label}${stars > 0 ? ' ' + '⭐'.repeat(stars) : ''}`;
-        btn.addEventListener('click', () => selectLevel(lvl.id));
-        container.appendChild(btn);
-      });
-    }
-
     function openCustomRangeInSettings() {
       setDrawerOpen(false);
       clearSongSelection();
-      state.levelId = 'custom';
       saveState();
-      renderLevels();
       settingsModal.classList.remove('hidden');
       document.querySelectorAll('.stab-btn').forEach(b => {
         const active = b.dataset.stab === 'training';
@@ -1746,14 +1695,14 @@
       btnResetProgress.textContent = 'Resetovat postup';
       btnResetProgress.className = 'shrink-0 px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-700/70 text-xs font-semibold text-rose-200 transition';
       state.stars = {}; state.bestScores = {}; state.theme = 'classic';
-      saveState(); applyThemeUI(); renderLevels(); renderSongSelect(); updateStatsUI();
+      saveState(); applyThemeUI(); renderSongSelect(); updateStatsUI();
       setFeedback('🗑️ Postup, hvězdičky i motivy byly vynulovány.', 'neutral');
     });
 
     document.getElementById('btn-replay-level').addEventListener('click', startNewAttempt);
     document.getElementById('btn-choose-level').addEventListener('click', () => {
       document.getElementById('level-complete-modal').classList.add('hidden');
-      setDrawerOpen(true);
+      openCustomRangeInSettings();
     });
     document.getElementById('btn-next-level').addEventListener('click', () => {
       const song = getActiveSong();
@@ -1762,10 +1711,7 @@
         if (sIdx >= 0 && sIdx < FOLK_SONGS.length - 1) {
           state.songId = FOLK_SONGS[sIdx + 1].id; fitKeyboardToSong(getActiveSong()); saveState(); renderSongSelect(); startNewAttempt();
         }
-        return;
       }
-      const idx = LEVELS.findIndex(l => l.id === state.levelId);
-      if (idx >= 0 && idx < LEVELS.length - 2) selectLevel(LEVELS[idx + 1].id);
     });
 
     const sliderGoal = document.getElementById('slider-goal');
@@ -1792,12 +1738,12 @@
     }
 
     document.getElementById('slider-min-note').addEventListener('input', (e) => {
-      clearSongSelection(); state.minIdx = parseInt(e.target.value, 10); state.levelId = 'custom';
-      syncRangeSlidersUI(); saveState(); renderLevels(); startNewAttempt();
+      clearSongSelection(); state.minIdx = parseInt(e.target.value, 10);
+      syncRangeSlidersUI(); saveState(); startNewAttempt();
     });
     document.getElementById('slider-max-note').addEventListener('input', (e) => {
-      clearSongSelection(); state.maxIdx = parseInt(e.target.value, 10); state.levelId = 'custom';
-      syncRangeSlidersUI(); saveState(); renderLevels(); startNewAttempt();
+      clearSongSelection(); state.maxIdx = parseInt(e.target.value, 10);
+      syncRangeSlidersUI(); saveState(); startNewAttempt();
     });
     document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1805,8 +1751,7 @@
         const [minName, maxName] = btn.dataset.preset.split(':');
         state.minIdx = DIATONIC_NOTES.findIndex(n => n.name === minName);
         state.maxIdx = DIATONIC_NOTES.findIndex(n => n.name === maxName);
-        state.levelId = 'custom';
-        syncRangeSlidersUI(); saveState(); renderLevels(); startNewAttempt();
+        syncRangeSlidersUI(); saveState(); startNewAttempt();
       });
     });
 
@@ -1925,7 +1870,6 @@
       resizeCanvas();
       syncRangeSlidersUI();
       renderSongSelect();
-      renderLevels();
       if (state.songId !== 'none') fitKeyboardToSong(getActiveSong());
       applyThemeUI();
       renderPiano();
