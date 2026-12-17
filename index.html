@@ -145,6 +145,34 @@
       scrollbar-width: none;
     }
 
+    /* Skryté klávesy: osnova přes celou šířku a větší výška */
+    body.hide-piano #piano-container {
+      display: none !important;
+    }
+    body.hide-piano #staff-canvas {
+      height: 290px !important;
+    }
+
+    @media (orientation: landscape) {
+      body.hide-piano main {
+        max-width: 100% !important;
+        padding-left: 6px !important;
+        padding-right: 6px !important;
+        justify-content: center;
+      }
+      body.hide-piano #staff-wrapper {
+        width: 100%;
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      body.hide-piano #staff-canvas {
+        height: calc(100vh - 118px) !important;
+        min-height: 185px;
+      }
+    }
+
     @media (orientation: landscape) and (max-height: 540px) {
       body {
         padding-bottom: 4px;
@@ -167,6 +195,9 @@
       }
       #staff-canvas {
         height: 118px !important;
+      }
+      body.hide-piano #staff-canvas {
+        height: calc(100vh - 96px) !important;
       }
       #piano-container {
         height: 108px !important;
@@ -197,6 +228,11 @@
       <button type="button" id="btn-connect-midi" title="Připojit Midi klávesy" aria-label="Připojit Midi klávesy" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-xs font-semibold text-white flex items-center gap-1 shadow transition whitespace-nowrap">
         <span>🔌</span>
         <span id="btn-midi-label">Midi</span>
+      </button>
+
+      <!-- Skrýt / zobrazit klávesy (pro hraní přes MIDI) -->
+      <button type="button" id="btn-toggle-piano" title="Skrýt / zobrazit klávesy" aria-label="Skrýt nebo zobrazit klávesy" aria-pressed="false" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300 flex items-center justify-center transition shrink-0">
+        🎹
       </button>
 
       <!-- Jen ikonka vlastního rozsahu bez názvu -->
@@ -482,9 +518,9 @@
       <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
 
         <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
-          <div class="font-bold text-indigo-300">🎹 Jak hrát noty a připojit Midi</div>
+          <div class="font-bold text-indigo-300">🎹 Jak hrát noty, skrýt klávesy a připojit Midi</div>
           <p>Notu zahraješ na obrazovce klepnutím na klávesu, na klávesnici počítače (řady <strong class="text-white">A–K</strong> pro bílé klávesy a <strong class="text-white">W, E, T, Y, U</strong> pro černé) nebo připojením fyzických <strong class="text-white">Midi</strong> kláves přes tlačítko <strong class="text-white">🔌 Midi</strong> v horní liště.</p>
-          <p class="text-slate-400 text-xs">Pokud zahraješ tón mimo aktuálně zobrazenou klaviaturu, aplikace klaviaturu automaticky posune tak, abys klávesu viděl.</p>
+          <p>Tlačítkem <strong class="text-white">🎹</strong> v horní liště můžeš klávesy skrýt – při hraní přes Midi a natočení telefonu naležato se tak notová osnova roztáhne a vycentruje přes celou obrazovku.</p>
         </div>
 
         <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
@@ -681,11 +717,11 @@
       return Number.isNaN(num) ? 80 : Math.max(MIN_SPEED, Math.min(MAX_SPEED, num));
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v18';
+    const STORAGE_KEY = 'maty_trenazer_v19';
     let state = {
       levelId: 'lvl1', songId: 'none', minIdx: 7, maxIdx: 9, goalNotes: 20, bpm: 80,
       optAutoAccel: false, challenge: 'normal', theme: 'classic', mode: 'wait',
-      visibleOctaves: 1, startOctave: 4, optColors: true, optFingers: true,
+      visibleOctaves: 1, startOctave: 4, hidePiano: false, optColors: true, optFingers: true,
       optNames: false, optNoRepeat: true, optSfx: true, optAccidentals: false,
       stars: {}, bestScores: {},
       lastSignature: 'Maty',
@@ -711,6 +747,38 @@
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
+
+    const canvas = document.getElementById('staff-canvas');
+    const ctx = canvas.getContext('2d');
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, rect.width) * dpr;
+      canvas.height = Math.max(1, rect.height) * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+
+    function applyPianoVisibilityUI() {
+      const btn = document.getElementById('btn-toggle-piano');
+      document.body.classList.toggle('hide-piano', !!state.hidePiano);
+      if (btn) {
+        btn.setAttribute('aria-pressed', state.hidePiano ? 'true' : 'false');
+        btn.textContent = state.hidePiano ? '👁️' : '🎹';
+        btn.title = state.hidePiano ? 'Zobrazit klávesy' : 'Skrýt klávesy';
+        btn.className = state.hidePiano
+          ? 'w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-500 border border-emerald-400 text-xs font-bold text-white flex items-center justify-center shadow transition shrink-0'
+          : 'w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300 flex items-center justify-center transition shrink-0';
+      }
+      requestAnimationFrame(resizeCanvas);
+    }
+
+    document.getElementById('btn-toggle-piano').addEventListener('click', () => {
+      state.hidePiano = !state.hidePiano;
+      saveState();
+      applyPianoVisibilityUI();
+    });
 
     function getTotalStars() {
       return Object.values(state.stars || {}).reduce((acc, v) => acc + (v || 0), 0);
@@ -1044,7 +1112,6 @@
         sprintInterval = setInterval(() => { if (!levelLocked) sprintSeconds++; }, 1000);
       }
       const goal = getCurrentGoalCount();
-      const canvas = document.getElementById('staff-canvas');
       const w = canvas.clientWidth || 600;
       const beatPx = getBeatPixelWidth();
       const initialCount = Math.min(10, goal);
@@ -1064,7 +1131,6 @@
       const goal = getCurrentGoalCount();
       if (activeNotes.length >= goal - completedInLevel) return;
       const nextIdx = completedInLevel + activeNotes.length;
-      const canvas = document.getElementById('staff-canvas');
       const w = canvas.clientWidth || 600;
       const beatPx = getBeatPixelWidth();
       const prev = activeNotes[activeNotes.length - 1];
@@ -1225,17 +1291,6 @@
       document.getElementById('progress-bar-fill').style.width = `${Math.min(100, (completedInLevel / Math.max(1, goal)) * 100)}%`;
     }
 
-    const canvas = document.getElementById('staff-canvas');
-    const ctx = canvas.getContext('2d');
-    function resizeCanvas() {
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.max(1, rect.width) * dpr;
-      canvas.height = Math.max(1, rect.height) * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resizeCanvas);
-
     function drawStaff(dt) {
       const w = canvas.clientWidth || 600;
       const h = canvas.clientHeight || 200;
@@ -1244,10 +1299,10 @@
       const song = getActiveSong();
       const minNote = song ? DIATONIC_NOTES[7] : DIATONIC_NOTES[Math.min(state.minIdx, state.maxIdx)];
       const useGrandStaff = !song && minNote.midi < 60;
-      const baseSpacing = Math.max(7, Math.min(14, h / 16));
-      const lineSpacing = useGrandStaff ? Math.min(10, baseSpacing * 0.78) : baseSpacing;
+      const baseSpacing = Math.max(7, Math.min(15, h / 16));
+      const lineSpacing = useGrandStaff ? Math.min(11, baseSpacing * 0.78) : baseSpacing;
       const halfStep = lineSpacing / 2;
-      const trebleBottomY = useGrandStaff ? h * 0.42 : h * 0.66;
+      const trebleBottomY = useGrandStaff ? h * 0.42 : h * 0.64;
       const bassTopY = trebleBottomY + lineSpacing * 2.5;
 
       ctx.strokeStyle = themeCfg.hitLine; ctx.lineWidth = 3;
@@ -1750,6 +1805,7 @@
     });
 
     try {
+      applyPianoVisibilityUI();
       resizeCanvas();
       syncRangeSlidersUI();
       renderSongSelect();
