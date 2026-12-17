@@ -350,9 +350,9 @@
     <!-- Jeden řádek na výšku: [Výběr písničky] [Běžný] [Žebříček úplně vpravo] -->
     <div id="controls-row" class="flex items-center justify-between gap-1.5 w-full">
       <div class="flex items-center gap-1.5 min-w-0 flex-1">
-        <div class="flex items-center bg-slate-900 border-2 border-amber-500/50 rounded-xl px-1.5 py-0.5 text-xs shadow-sm min-w-0 max-w-[230px] sm:max-w-[310px]">
+        <div class="flex items-center bg-slate-900 border-2 border-amber-500/50 rounded-xl px-1.5 py-0.5 text-xs shadow-sm min-w-0 max-w-[240px] sm:max-w-[330px]">
           <select id="song-select" aria-label="Výběr písničky" class="w-full bg-slate-950 text-white font-bold rounded-lg px-1.5 py-0.5 border border-amber-400/40 focus:outline-none focus:border-amber-400 cursor-pointer text-xs truncate">
-            <option value="none">Žádná</option>
+            <option value="none">Vyber písničku…</option>
           </select>
         </div>
 
@@ -384,7 +384,7 @@
         <div>
           <div class="text-[10px] uppercase tracking-wider text-slate-400">Postup</div>
           <div class="text-xs sm:text-sm font-bold text-emerald-400 leading-tight">
-            <span id="stat-progress">0</span><span class="text-slate-400 text-[11px] font-normal"> / <span id="stat-goal">20</span></span>
+            <span id="stat-progress">0</span><span class="text-slate-400 text-[11px] font-normal"> / <span id="stat-goal">0</span></span>
           </div>
         </div>
         <div>
@@ -422,7 +422,7 @@
     <div id="staff-wrapper" class="relative rounded-2xl border-2 border-slate-700 shadow-2xl overflow-hidden transition-colors duration-300 bg-slate-100">
       <div class="absolute top-1.5 left-3 right-3 flex justify-between items-center z-10 gap-2">
         <span id="feedback-badge" class="pointer-events-none px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800/85 text-white shadow truncate">
-          Zahraj notu na hrací čáře
+          Vyber písničku v rolovátku
         </span>
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" id="exit-reading-btn" title="Ukončit čistou obrazovku pro čtení" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800/90 hover:bg-slate-700 text-cyan-200 border border-slate-600 shadow transition">
@@ -448,7 +448,7 @@
 
   </main>
 
-  <!-- Žebříček rekordů (TOP 3 u každé disciplíny, bez záložek) -->
+  <!-- Žebříček rekordů -->
   <div id="leaderboard-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <section class="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
@@ -588,7 +588,7 @@
             <input id="opt-key-labels" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
           </label>
           <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
-            <span>⏳ Odpočet 3–2–1 před startem skladby a plynulého režimu</span>
+            <span>⏳ Odpočet 3–2–1 před startem skladby</span>
             <input id="opt-countdown" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
           </label>
           <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
@@ -616,7 +616,7 @@
     </section>
   </div>
 
-  <!-- Aktualizovaná nápověda -->
+  <!-- Nápověda -->
   <div id="help-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <section class="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
@@ -630,37 +630,29 @@
       </div>
       <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3 text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-900">
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
+          <div class="font-bold text-emerald-300">🎵 Výběr a dohrání písničky</div>
+          <p>Po spuštění aplikace se skladba nespouští sama. Vyber písničku v rolovátku – spustí se odpočet a skladba. Jakmile ji dohraješ, přehrávání se ukončí, skladba se neopakuje a vyskočí tabulka se získanými hvězdičkami, které se zobrazí i u názvu písničky v rolovátku.</p>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
           <div class="font-bold text-emerald-300">👤 Účty Maty, Iggy, Peťák a Host</div>
-          <p>V horní liště vlevo vedle tlačítka kláves klikni na jméno aktuálního účtu (<strong class="text-white">Maty</strong>, <strong class="text-white">Iggy</strong>, <strong class="text-white">Peťák</strong> nebo <strong class="text-white">Host</strong>) a vyber profil. Hvězdičky, rekordy i motiv se ukládají vždy pro daný účet. V profilu <strong class="text-white">Host</strong> si můžeš nový rekord podepsat vlastním jménem.</p>
-        </div>
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
-          <div class="font-bold text-amber-300">🏆 Žebříček TOP 3</div>
-          <p>Vpravo vedle <strong class="text-white">Běžný</strong> najdeš tlačítko <strong class="text-white">Žebříček</strong>, kde jsou u každé disciplíny uvedení 3 nejlepší.</p>
-        </div>
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
-          <div class="font-bold text-indigo-300">🎹 Roletka pod tlačítkem kláves vlevo nahoře</div>
-          <p>Pod tlačítkem <strong class="text-white">🎹</strong> vlevo nahoře najdeš přepínač <strong class="text-white">popisků kláves</strong>, <strong class="text-white">čistou obrazovku pro čtení</strong>, skrytí/zobrazení klaviatury, vlastní <strong class="text-white">rozsah not</strong> i <strong class="text-white">nápovědu</strong>.</p>
-        </div>
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
-          <div class="font-bold text-cyan-300">🎼 Režimy hraní, rychlost a motivy</div>
-          <p>V režimu <strong class="text-white">Běžný</strong> můžeš přepínat mezi <strong class="text-white">Čekat</strong>, <strong class="text-white">Plynulý</strong> a <strong class="text-white">60s</strong>. Motivy odemykáš hvězdičkami: <strong class="text-white">Klasik</strong> (0 ★), <strong class="text-white">Vesmír</strong> (6 ★), <strong class="text-white">Podzemí</strong> (12 ★), <strong class="text-white">Moře</strong> (18 ★) a <strong class="text-white">Minecraft</strong> (24 ★).</p>
+          <p>V horní liště vlevo vedle tlačítka kláves klikni na jméno aktuálního účtu (<strong class="text-white">Maty</strong>, <strong class="text-white">Iggy</strong>, <strong class="text-white">Peťák</strong> nebo <strong class="text-white">Host</strong>) a vyber profil. Hvězdičky, rekordy i motiv se ukládají vždy pro daný účet.</p>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- Dokončení kola -->
+  <!-- Tabulka s ohodnocením hvězdiček po dohrání -->
   <div id="level-complete-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-2xl flex flex-col items-center text-center gap-3">
       <div id="complete-stars" class="text-3xl tracking-wider">⭐⭐⭐</div>
-      <h3 id="complete-title" class="text-xl font-bold text-white">Splněno!</h3>
-      <p id="complete-subtitle" class="text-xs text-slate-400">Odehráno všech 20 not.</p>
+      <h3 id="complete-title" class="text-xl font-bold text-white">Písnička dohrána!</h3>
+      <p id="complete-stars-summary" class="text-sm font-bold text-amber-300">Získáno: 3 z 3 hvězdiček</p>
+      <p id="complete-subtitle" class="text-xs text-slate-400">Přehrávání ukončeno.</p>
       <p id="complete-next-level-hint" class="text-xs font-semibold text-cyan-300 bg-cyan-950/40 border border-cyan-800/50 rounded-lg px-3 py-1.5">
         Do dalšího motivu zbývá 6 ★
       </p>
       <p id="complete-unlock-msg" class="hidden text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-lg px-3 py-1.5"></p>
 
-      <!-- Podpis rekordu v profilu Host -->
       <div id="host-sign-box" class="hidden w-full bg-amber-500/10 border border-amber-400/40 rounded-xl p-2.5 flex flex-col gap-1.5 text-left">
         <div class="text-xs font-bold text-amber-300">✍️ Nový rekord v profilu Host – podepiš se:</div>
         <div class="flex gap-1.5">
@@ -680,7 +672,7 @@
       <div class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 grid grid-cols-3 gap-2 text-center">
         <div>
           <div class="text-[10px] uppercase text-slate-400">Správně</div>
-          <div id="complete-correct" class="text-base sm:text-lg font-bold text-emerald-400">20</div>
+          <div id="complete-correct" class="text-base sm:text-lg font-bold text-emerald-400">0</div>
         </div>
         <div>
           <div class="text-[10px] uppercase text-slate-400">Chyby</div>
@@ -688,16 +680,13 @@
         </div>
         <div>
           <div class="text-[10px] uppercase text-slate-400">Skóre</div>
-          <div id="complete-score" class="text-base sm:text-lg font-bold text-indigo-300">200</div>
+          <div id="complete-score" class="text-base sm:text-lg font-bold text-indigo-300">0</div>
         </div>
       </div>
 
       <div class="w-full flex flex-col gap-2 mt-0.5">
-        <button type="button" id="btn-next-level" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-white transition">Další písnička ▶</button>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="btn-replay-level" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition">Hrát znovu ↻</button>
-          <button type="button" id="btn-back-home" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold text-slate-200 transition">Zpět</button>
-        </div>
+        <button type="button" id="btn-replay-level" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition">Hrát znovu ↻</button>
+        <button type="button" id="btn-back-home" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold text-slate-200 transition">Zavřít</button>
       </div>
     </div>
   </div>
@@ -853,7 +842,7 @@
       };
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v32';
+    const STORAGE_KEY = 'maty_trenazer_v33';
     let state = {
       activeAccount: 'Maty',
       accounts: {
@@ -1226,12 +1215,12 @@
 
     function getCurrentGoalCount() {
       const song = getActiveSong();
-      return song ? song.events.length : state.goalNotes;
+      return song ? song.events.length : 0;
     }
 
     let activeNotes = [], flyingNotes = [], particles = [];
     let completedInLevel = 0, wrongCount = 0, comboStreak = 0, maxComboInRun = 0;
-    let levelLocked = false, currentSpeed = state.bpm, timeLeft = 60, timerInterval = null;
+    let levelLocked = true, currentSpeed = state.bpm, timeLeft = 60, timerInterval = null;
     let lastGeneratedMidi = null, lastFrameTime = performance.now();
     let countdownTimer = null, countdownActive = false;
 
@@ -1463,35 +1452,69 @@
       renderPiano();
     }
 
-    function startNewAttempt({ triggerCountdown = false } = {}) {
+    function setIdleEmptyState(message = 'Vyber písničku v rolovátku') {
       clearCountdown();
-      completedInLevel = 0; wrongCount = 0; comboStreak = 0; maxComboInRun = 0;
+      clearInterval(timerInterval);
+      activeNotes = [];
+      flyingNotes = [];
+      particles = [];
+      completedInLevel = 0;
+      wrongCount = 0;
+      comboStreak = 0;
+      maxComboInRun = 0;
+      levelLocked = true;
+      updateComboUI();
+      updateClefBadge();
+      updateStatsUI();
+      setFeedback(message, 'neutral');
+    }
+
+    function startSelectedSong() {
+      const song = getActiveSong();
+      clearCountdown();
+      clearInterval(timerInterval);
+      completedInLevel = 0;
+      wrongCount = 0;
+      comboStreak = 0;
+      maxComboInRun = 0;
       pendingHostRecordTypes = [];
-      levelLocked = false; clearInterval(timerInterval);
+      activeNotes = [];
+      flyingNotes = [];
+      particles = [];
       currentSpeed = state.bpm;
-      syncSpeedUI(); updateComboUI();
+      syncSpeedUI();
+      updateComboUI();
       document.getElementById('level-complete-modal').classList.add('hidden');
       document.getElementById('host-sign-box').classList.add('hidden');
-      activeNotes = []; flyingNotes = []; particles = [];
-      const goal = getCurrentGoalCount();
+
+      if (!song) {
+        setIdleEmptyState('Vyber písničku v rolovátku');
+        return;
+      }
+
+      levelLocked = false;
+      const goal = song.events.length;
       const w = canvas.clientWidth || 600;
       const beatPx = getBeatPixelWidth();
       const initialCount = Math.min(10, goal);
-      let cursorX = state.mode === 'wait' ? Math.max(w * 0.78, HIT_LINE_X + beatPx * 3) : Math.max(w * 0.72, HIT_LINE_X + beatPx * 4);
+      let cursorX = state.mode === 'wait'
+        ? Math.max(w * 0.78, HIT_LINE_X + beatPx * 3)
+        : Math.max(w * 0.72, HIT_LINE_X + beatPx * 4);
+
       for (let i = 0; i < initialCount; i++) {
         const noteObj = createNoteForIndex(i, cursorX, i === goal - 1);
         activeNotes.push(noteObj);
         cursorX += state.mode === 'wait' ? beatPx : (noteObj.dur || 1) * beatPx;
       }
+
       updateClefBadge();
       updateStatsUI();
-      const song = getActiveSong();
+
       const announceReady = () => {
-        setFeedback(song ? `${song.title} – zahraj notu na hrací čáře` : 'Zahraj notu na hrací čáře', 'neutral');
+        setFeedback(`${song.title} – zahraj notu na hrací čáře`, 'neutral');
       };
 
-      const shouldCountDown = state.optCountdown && (triggerCountdown || state.mode !== 'wait');
-      if (shouldCountDown) {
+      if (state.optCountdown) {
         beginCountdown(announceReady);
       } else {
         announceReady();
@@ -1499,7 +1522,9 @@
     }
 
     function appendNextNoteIfNeeded() {
-      const goal = getCurrentGoalCount();
+      const song = getActiveSong();
+      if (!song) return;
+      const goal = song.events.length;
       if (activeNotes.length >= goal - completedInLevel) return;
       const nextIdx = completedInLevel + activeNotes.length;
       const w = canvas.clientWidth || 600;
@@ -1512,9 +1537,11 @@
     function updateClefBadge() {
       const song = getActiveSong();
       const badge = document.getElementById('clef-badge');
-      if (song) { badge.textContent = `${song.title} · ${currentSpeed}`; return; }
-      const minNote = DIATONIC_NOTES[Math.min(state.minIdx, state.maxIdx)];
-      badge.textContent = minNote.midi < 60 ? 'Houslový i basový klíč' : 'Houslový klíč';
+      if (song) {
+        badge.textContent = `${song.title} · ${currentSpeed}`;
+        return;
+      }
+      badge.textContent = 'Houslový klíč';
     }
 
     function setFeedback(text, type = 'neutral') {
@@ -1530,22 +1557,29 @@
     }
 
     function finishLevel() {
-      // Okamžitě ukončí přehrávání skladby a zamezí jakémukoli opakování
+      // Okamžitě ukončí přehrávání skladby a zabrání opakování
       clearCountdown();
       clearInterval(timerInterval);
       levelLocked = true;
       activeNotes = [];
       playFanfareSfx();
 
+      const song = getActiveSong();
       const prof = getProfile();
-      const goal = getCurrentGoalCount(), pKey = getProgressKey(), prevTotalStars = getTotalStars();
+      const goal = getCurrentGoalCount();
+      const pKey = getProgressKey();
+      const prevTotalStars = getTotalStars();
       const totalAttempts = completedInLevel + wrongCount;
       const accuracy = totalAttempts > 0 ? completedInLevel / totalAttempts : 1;
-      let starsEarned = wrongCount === 0 ? 3 : (accuracy >= 0.8 ? 2 : 1);
+      const starsEarned = wrongCount === 0 ? 3 : (accuracy >= 0.8 ? 2 : 1);
       const score = Math.max(0, completedInLevel * 10 - wrongCount * 3 + (wrongCount === 0 ? 50 : 0) + maxComboInRun * 2);
 
-      if (starsEarned > (prof.stars[pKey] || 0)) prof.stars[pKey] = starsEarned;
-      if (score > (prof.bestScores[pKey] || 0)) prof.bestScores[pKey] = score;
+      if (starsEarned > (prof.stars[pKey] || 0)) {
+        prof.stars[pKey] = starsEarned;
+      }
+      if (score > (prof.bestScores[pKey] || 0)) {
+        prof.bestScores[pKey] = score;
+      }
       evaluateRecordsForRun({ score, timedNotes: state.mode === 'timed' ? completedInLevel : 0 });
       saveState();
 
@@ -1567,14 +1601,13 @@
       applyThemeUI();
       renderLeaderboardBody();
 
-      const song = getActiveSong();
       const savedSongStars = song ? (getProfile().stars[`song_${song.id}`] || starsEarned) : starsEarned;
-      const earnedStarIcons = '⭐'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
-      document.getElementById('complete-stars').textContent = earnedStarIcons;
-      document.getElementById('complete-title').textContent = song
-        ? `${song.title} – dohráno (${'⭐'.repeat(savedSongStars)})`
-        : `${state.activeAccount}: Splněno!`;
-      document.getElementById('complete-subtitle').textContent = `Odehráno všech ${goal} not. Přehrávání ukončeno.`;
+      document.getElementById('complete-stars').textContent = '⭐'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
+      document.getElementById('complete-title').textContent = song ? `${song.title} – dohráno!` : `${state.activeAccount}: Splněno!`;
+      document.getElementById('complete-stars-summary').textContent = song
+        ? `Získáno: ${starsEarned} / 3 hvězdičky (celkem u skladby: ${'⭐'.repeat(savedSongStars)})`
+        : `Získáno: ${starsEarned} / 3 hvězdičky`;
+      document.getElementById('complete-subtitle').textContent = `Odehráno všech ${goal} not. Skladba se znovu nespustí.`;
       document.getElementById('complete-next-level-hint').textContent = formatNextThemeText(newTotalStars);
 
       const hostSignBox = document.getElementById('host-sign-box');
@@ -1592,16 +1625,8 @@
       document.getElementById('complete-wrong').textContent = wrongCount;
       document.getElementById('complete-score').textContent = score;
 
-      const nextBtn = document.getElementById('btn-next-level');
-      if (song) {
-        const sIdx = FOLK_SONGS.findIndex(s => s.id === song.id);
-        nextBtn.textContent = 'Další písnička ▶';
-        nextBtn.classList.toggle('hidden', !(sIdx >= 0 && sIdx < FOLK_SONGS.length - 1));
-      } else {
-        nextBtn.classList.add('hidden');
-      }
       document.getElementById('level-complete-modal').classList.remove('hidden');
-      setFeedback(`🏆 Dohráno (${state.activeAccount})! Skóre: ${score}`, 'ok');
+      setFeedback(`🏆 Dohráno (${starsEarned} ★)!`, 'ok');
     }
 
     document.getElementById('btn-save-host-sign').addEventListener('click', () => {
@@ -1646,7 +1671,10 @@
           }
         }
         updateStatsUI();
-        if (completedInLevel >= goal) { finishLevel(); return; }
+        if (completedInLevel >= goal) {
+          finishLevel();
+          return;
+        }
         appendNextNoteIfNeeded();
         if (acceleratedNow) setFeedback(`⚡ 10 not! Rychlost +5 → ${currentSpeed} (${completedInLevel}/${goal})`, 'accel');
         else if (target.isBoss) setFeedback('👑 Poslední nota trefena!', 'ok');
@@ -1667,7 +1695,7 @@
       document.getElementById('stat-wrong').textContent = wrongCount;
       document.getElementById('stat-bpm').textContent = `${currentSpeed}`;
       document.getElementById('stat-best').textContent = prof.bestScores[getProgressKey()] || 0;
-      document.getElementById('progress-bar-fill').style.width = `${Math.min(100, (completedInLevel / Math.max(1, goal)) * 100)}%`;
+      document.getElementById('progress-bar-fill').style.width = `${goal > 0 ? Math.min(100, (completedInLevel / goal) * 100) : 0}%`;
     }
 
     function drawThemeBackdrop(w, h) {
@@ -1735,24 +1763,13 @@
       drawThemeBackdrop(w, h);
 
       const themeCfg = THEMES[getProfile().theme] || THEMES.classic;
-      const song = getActiveSong();
-      const minNote = song ? DIATONIC_NOTES[7] : DIATONIC_NOTES[Math.min(state.minIdx, state.maxIdx)];
-      const useGrandStaff = !song && minNote.midi < 60;
-
       const topBadgeReserve = 28;
       const bottomMargin = 22;
       const usableH = Math.max(96, h - topBadgeReserve - bottomMargin);
       const centerY = topBadgeReserve + usableH * 0.5;
-
-      const lineSpacing = useGrandStaff
-        ? Math.max(11, Math.min(16, usableH / 12.8))
-        : Math.max(13, Math.min(22, usableH / 6.6));
+      const lineSpacing = Math.max(13, Math.min(22, usableH / 6.6));
       const halfStep = lineSpacing / 2;
-
-      const trebleBottomY = useGrandStaff
-        ? centerY - lineSpacing * 1.25
-        : centerY + lineSpacing * 2;
-      const bassTopY = trebleBottomY + lineSpacing * 2.5;
+      const trebleBottomY = centerY + lineSpacing * 2;
 
       ctx.strokeStyle = themeCfg.hitLine; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(HIT_LINE_X, topBadgeReserve - 4); ctx.lineTo(HIT_LINE_X, h - 8); ctx.stroke();
@@ -1763,35 +1780,20 @@
         ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(w - 16, y); ctx.stroke();
       }
 
-      // Houslový klíč zmenšený o 20 % pro realističtější proporce vůči osnově
+      // Houslový klíč zmenšený o 20 % vůči předchozí velikosti, aby hezky seděl v osnově
       ctx.save();
       ctx.fillStyle = themeCfg.clefColor;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      const trebleClefSize = Math.round(lineSpacing * 5.2 * 0.8);
+      const trebleClefSize = Math.round(lineSpacing * 5.2 * 0.64);
       ctx.font = `${trebleClefSize}px "DejaVu Sans", "Noto Music", "Segoe UI Symbol", serif`;
-      ctx.fillText('𝄞', 24, trebleBottomY - lineSpacing * 0.45);
+      ctx.fillText('𝄞', 24, trebleBottomY - lineSpacing * 0.72);
       ctx.restore();
 
-      if (useGrandStaff) {
-        for (let i = 0; i < 5; i++) {
-          const y = bassTopY + i * lineSpacing;
-          ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(w - 16, y); ctx.stroke();
-        }
-        ctx.save();
-        ctx.fillStyle = themeCfg.clefColor;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'alphabetic';
-        const bassClefSize = Math.round(lineSpacing * 3.5);
-        ctx.font = `${bassClefSize}px "DejaVu Sans", "Noto Music", "Segoe UI Symbol", serif`;
-        ctx.fillText('𝄢', 24, bassTopY + lineSpacing * 2.85);
-        ctx.restore();
-      }
-
-      const getNoteY = (step) => (!useGrandStaff || step >= -7) ? trebleBottomY - (step - (-5)) * halfStep : bassTopY - (step - (-9)) * halfStep;
+      const getNoteY = (step) => trebleBottomY - (step - (-5)) * halfStep;
       const ledgerHalfSpan = Math.max(22, Math.round(lineSpacing * 1.45));
 
-      if (!levelLocked && !countdownActive) {
+      if (!levelLocked && !countdownActive && activeNotes.length > 0) {
         const moveSpeed = getNoteMoveSpeedPxPerSec();
         const beatPx = getBeatPixelWidth();
         for (let i = 0; i < activeNotes.length; i++) {
@@ -1821,14 +1823,12 @@
 
         ctx.strokeStyle = themeCfg.lineColor;
         ctx.lineWidth = isBaseC ? 2.4 : 1.9;
-        if (!useGrandStaff && n.step <= -7) {
+        if (n.step <= -7) {
           for (let s = -7; s >= n.step; s -= 2) {
             const ly = getNoteY(s);
             const span = s === -7 ? ledgerHalfSpan : Math.max(17, Math.round(lineSpacing * 1.1));
             ctx.beginPath(); ctx.moveTo(n.x - span, ly); ctx.lineTo(n.x + span, ly); ctx.stroke();
           }
-        } else if (useGrandStaff && n.step === -7) {
-          ctx.beginPath(); ctx.moveTo(n.x - ledgerHalfSpan, y); ctx.lineTo(n.x + ledgerHalfSpan, y); ctx.stroke();
         }
         if (n.step >= 5) {
           for (let s = 5; s <= n.step; s += 2) {
@@ -2036,7 +2036,7 @@
 
     function formatSongStarsForSelect(starsCount) {
       const n = Math.max(0, Math.min(3, Number(starsCount) || 0));
-      return n > 0 ? ` ${'⭐'.repeat(n)}` : '';
+      return n > 0 ? ` (${'⭐'.repeat(n)})` : '';
     }
 
     function renderSongSelect() {
@@ -2047,7 +2047,7 @@
 
       const noneOpt = document.createElement('option');
       noneOpt.value = 'none';
-      noneOpt.textContent = 'Žádná';
+      noneOpt.textContent = 'Vyber písničku…';
       sel.appendChild(noneOpt);
 
       FOLK_SONGS.forEach(song => {
@@ -2063,14 +2063,24 @@
     document.getElementById('song-select').addEventListener('change', (e) => {
       state.songId = e.target.value;
       const chosenSong = getActiveSong();
-      if (chosenSong) fitKeyboardToSong(chosenSong);
-      saveState();
-      renderSongSelect();
-      startNewAttempt({ triggerCountdown: !!chosenSong });
+      if (chosenSong) {
+        fitKeyboardToSong(chosenSong);
+        saveState();
+        renderSongSelect();
+        startSelectedSong();
+      } else {
+        saveState();
+        renderSongSelect();
+        setIdleEmptyState('Vyber písničku v rolovátku');
+      }
     });
 
     function clearSongSelection() {
-      if (state.songId !== 'none') { state.songId = 'none'; renderSongSelect(); }
+      if (state.songId !== 'none') {
+        state.songId = 'none';
+        renderSongSelect();
+        setIdleEmptyState('Vyber písničku v rolovátku');
+      }
     }
 
     function openCustomRangeInSettings() {
@@ -2120,8 +2130,7 @@
       btnResetProgress.dataset.confirm = 'false';
       btnResetProgress.textContent = 'Resetovat postup';
       btnResetProgress.className = 'shrink-0 px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-700/70 text-xs font-semibold text-rose-200 transition';
-      const fresh = createDefaultProfile();
-      state.accounts[state.activeAccount] = fresh;
+      state.accounts[state.activeAccount] = createDefaultProfile();
       saveState();
       renderAccountUI();
       applyThemeUI();
@@ -2131,13 +2140,12 @@
       setFeedback(`🗑️ Postup účtu ${state.activeAccount} byl vynulován.`, 'neutral');
     });
 
-    // Tlačítka v modalu po dohrání: nic se automaticky neopakuje, dokud uživatel vědomě neklikne
     document.getElementById('btn-replay-level').addEventListener('click', () => {
       const hostBox = document.getElementById('host-sign-box');
       if (!hostBox.classList.contains('hidden')) {
         maybeUpdateHostSignature(document.getElementById('host-signer-input').value);
       }
-      startNewAttempt({ triggerCountdown: !!getActiveSong() });
+      startSelectedSong();
     });
 
     document.getElementById('btn-back-home').addEventListener('click', () => {
@@ -2151,34 +2159,16 @@
       renderSongSelect();
       updateStatsUI();
       const song = getActiveSong();
-      setFeedback(song ? `${song.title} – dokončeno (vyber skladbu nebo klikni Hrát znovu)` : 'Kolo dokončeno', 'neutral');
-    });
-
-    document.getElementById('btn-next-level').addEventListener('click', () => {
-      const hostBox = document.getElementById('host-sign-box');
-      if (!hostBox.classList.contains('hidden')) {
-        maybeUpdateHostSignature(document.getElementById('host-signer-input').value);
-      }
-      const song = getActiveSong();
-      if (song) {
-        const sIdx = FOLK_SONGS.findIndex(s => s.id === song.id);
-        if (sIdx >= 0 && sIdx < FOLK_SONGS.length - 1) {
-          state.songId = FOLK_SONGS[sIdx + 1].id;
-          fitKeyboardToSong(getActiveSong());
-          saveState();
-          renderSongSelect();
-          startNewAttempt({ triggerCountdown: true });
-        }
-      }
+      setFeedback(song ? `${song.title} – dokončeno (vyber skladbu nebo klikni Hrát znovu)` : 'Vyber písničku v rolovátku', 'neutral');
     });
 
     const sliderGoal = document.getElementById('slider-goal');
     sliderGoal.value = state.goalNotes;
     document.getElementById('label-goal').textContent = `${state.goalNotes} not`;
     sliderGoal.addEventListener('input', (e) => {
-      clearSongSelection(); state.goalNotes = parseInt(e.target.value, 10);
+      state.goalNotes = parseInt(e.target.value, 10);
       document.getElementById('label-goal').textContent = `${state.goalNotes} not`;
-      saveState(); startNewAttempt();
+      saveState();
     });
 
     function syncRangeSlidersUI() {
@@ -2196,20 +2186,19 @@
     }
 
     document.getElementById('slider-min-note').addEventListener('input', (e) => {
-      clearSongSelection(); state.minIdx = parseInt(e.target.value, 10);
-      syncRangeSlidersUI(); saveState(); startNewAttempt();
+      state.minIdx = parseInt(e.target.value, 10);
+      syncRangeSlidersUI(); saveState();
     });
     document.getElementById('slider-max-note').addEventListener('input', (e) => {
-      clearSongSelection(); state.maxIdx = parseInt(e.target.value, 10);
-      syncRangeSlidersUI(); saveState(); startNewAttempt();
+      state.maxIdx = parseInt(e.target.value, 10);
+      syncRangeSlidersUI(); saveState();
     });
     document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        clearSongSelection();
         const [minName, maxName] = btn.dataset.preset.split(':');
         state.minIdx = DIATONIC_NOTES.findIndex(n => n.name === minName);
         state.maxIdx = DIATONIC_NOTES.findIndex(n => n.name === maxName);
-        syncRangeSlidersUI(); saveState(); startNewAttempt();
+        syncRangeSlidersUI(); saveState();
       });
     });
 
@@ -2255,7 +2244,6 @@
       el.addEventListener('change', (e) => {
         state[key] = e.target.checked; saveState();
         if (reRenderPiano) renderPiano();
-        if (key === 'optAccidentals') startNewAttempt();
       });
     });
 
@@ -2288,36 +2276,27 @@
       });
     });
 
-    function setMode(newMode, resetAttempt = true) {
-      state.mode = newMode; saveState();
+    function setMode(newMode) {
+      state.mode = newMode;
+      saveState();
       document.querySelectorAll('.mode-btn').forEach(b => {
         const active = b.dataset.mode === newMode;
         b.className = `mode-btn px-1.5 sm:px-2 py-0.5 rounded-md font-medium transition whitespace-nowrap ${active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`;
       });
-      clearInterval(timerInterval);
       const timerBox = document.getElementById('timer-box');
       if (newMode === 'timed') {
-        timerBox.classList.remove('hidden'); timeLeft = 60;
+        timerBox.classList.remove('hidden');
+        timeLeft = 60;
         document.getElementById('stat-timer').textContent = `${timeLeft} s`;
-        timerInterval = setInterval(() => {
-          if (countdownActive || levelLocked) return;
-          timeLeft--; document.getElementById('stat-timer').textContent = `${timeLeft} s`;
-          if (timeLeft <= 0) {
-            clearInterval(timerInterval); playFanfareSfx();
-            const timedScore = Math.max(0, completedInLevel * 10 - wrongCount * 3 + maxComboInRun * 2);
-            evaluateRecordsForRun({ score: timedScore, timedNotes: completedInLevel });
-            saveState();
-            renderLeaderboardBody();
-            setFeedback(`⏱️ Čas vypršel! Odehráno ${completedInLevel} not`, 'ok');
-            setMode('wait', false);
-          }
-        }, 1000);
       } else {
+        clearInterval(timerInterval);
         timerBox.classList.add('hidden');
       }
-      if (resetAttempt) startNewAttempt({ triggerCountdown: !!getActiveSong() });
+      if (getActiveSong() && !levelLocked) {
+        startSelectedSong();
+      }
     }
-    document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.mode, true)));
+    document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
 
     const PC_KEY_MAP = { a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12 };
     window.addEventListener('keydown', (e) => {
@@ -2331,6 +2310,7 @@
     window.addEventListener('beforeunload', saveState);
 
     try {
+      state.songId = 'none';
       renderAccountUI();
       applyKeyLabelsToggleUI();
       applyReadingCleanUI();
@@ -2340,7 +2320,8 @@
       renderSongSelect();
       applyThemeUI();
       renderPiano();
-      setMode(state.mode, true);
+      setMode(state.mode);
+      setIdleEmptyState('Vyber písničku v rolovátku');
       requestAnimationFrame(gameLoop);
     } catch (err) {
       setFeedback(`Chyba při startu: ${err.message}`, 'err');
