@@ -54,8 +54,8 @@
       background-position: 0 0, 0 12px, 12px -12px, -12px 0;
     }
 
-    /* Plně neprůhledný podklad rozbalovací roletky */
-    #piano-drawer-menu {
+    #piano-drawer-menu,
+    #account-drawer-menu {
       background-color: #0f172a;
       opacity: 1;
       backdrop-filter: none;
@@ -221,8 +221,7 @@
         padding-left: 8px !important;
         padding-right: 8px !important;
       }
-      #midi-status-text,
-      #app-title-text {
+      #midi-status-text {
         display: none;
       }
       main {
@@ -252,9 +251,9 @@
 </head>
 <body class="theme-classic min-h-dvh flex flex-col justify-between pb-16">
 
-  <!-- Horní lišta: vlevo tlačítko kláves s neprůhlednou roletkou, vpravo jen Midi a Nastavení -->
+  <!-- Horní lišta: vlevo tlačítko kláves s roletkou a přepínač účtu (Maty / Iggy / Host), vpravo Připojit Midi a Nastavení -->
   <header id="app-header" class="bg-slate-900 border-b border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2 sticky top-0 z-30">
-    <div class="relative flex items-center gap-2 min-w-0">
+    <div class="relative flex items-center gap-1.5 sm:gap-2 min-w-0">
       <button
         type="button"
         id="btn-piano-drawer"
@@ -267,13 +266,36 @@
         <span id="drawer-caret" class="text-[10px] opacity-90">▾</span>
       </button>
 
-      <h1 id="app-title-text" class="font-bold text-sm leading-none text-white whitespace-nowrap truncate">Maty</h1>
+      <!-- Přepínač účtu: Maty / Iggy / Host -->
+      <div class="relative shrink-0">
+        <button
+          type="button"
+          id="btn-account-switch"
+          title="Přepnout účet (Maty, Iggy, Host)"
+          aria-label="Přepnout účet"
+          aria-expanded="false"
+          class="h-8 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 transition whitespace-nowrap"
+        >
+          <span id="active-account-label">Maty</span>
+          <span class="text-[10px] text-slate-400">▾</span>
+        </button>
+
+        <div
+          id="account-drawer-menu"
+          class="hidden absolute left-0 top-10 w-44 bg-slate-900 border-2 border-slate-600 rounded-xl shadow-2xl p-1.5 flex flex-col gap-1 z-50 text-xs"
+        >
+          <button type="button" data-account="Maty" class="account-opt w-full px-3 py-2 rounded-lg text-left font-semibold flex items-center justify-between transition"></button>
+          <button type="button" data-account="Iggy" class="account-opt w-full px-3 py-2 rounded-lg text-left font-semibold flex items-center justify-between transition"></button>
+          <button type="button" data-account="Host" class="account-opt w-full px-3 py-2 rounded-lg text-left font-semibold flex items-center justify-between transition"></button>
+        </div>
+      </div>
+
       <span id="total-stars-badge" class="text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30 px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
         ⭐ 0
       </span>
       <span id="midi-status-text" class="hidden xl:inline text-[11px] text-slate-400 ml-1 whitespace-nowrap">Midi nepřipojeno</span>
 
-      <!-- Neprůhledná roletka pod tlačítkem kláves vlevo nahoře (bez levelů) -->
+      <!-- Neprůhledná roletka pod tlačítkem kláves vlevo nahoře -->
       <div
         id="piano-drawer-menu"
         class="hidden absolute left-0 top-10 w-72 sm:w-80 bg-slate-900 border-2 border-slate-600 rounded-2xl shadow-2xl p-3 flex flex-col gap-2 z-50 text-xs"
@@ -308,11 +330,11 @@
       </div>
     </div>
 
-    <!-- Vpravo nahoře pouze Midi a Nastavení -->
+    <!-- Vpravo nahoře Připojit Midi a Nastavení -->
     <div class="flex items-center gap-1.5 shrink-0">
-      <button type="button" id="btn-connect-midi" title="Připojit Midi klávesy" aria-label="Připojit Midi klávesy" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-xs font-semibold text-white flex items-center gap-1 shadow transition whitespace-nowrap">
+      <button type="button" id="btn-connect-midi" title="Připojit Midi" aria-label="Připojit Midi" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-xs font-semibold text-white flex items-center gap-1 shadow transition whitespace-nowrap">
         <span>🔌</span>
-        <span id="btn-midi-label">Midi</span>
+        <span id="btn-midi-label">Připojit Midi</span>
       </button>
 
       <button type="button" id="btn-toggle-settings" title="Nastavení" aria-label="Nastavení" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center transition shrink-0">
@@ -464,7 +486,7 @@
 
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
             <div class="flex justify-between text-xs mb-1">
-              <span class="font-semibold text-emerald-300">🏁 Počet not k dokončení levelu (když není vybraná písnička)</span>
+              <span class="font-semibold text-emerald-300">🏁 Počet not k dokončení kola (když není vybraná písnička)</span>
               <strong id="label-goal" class="text-white font-mono">20 not</strong>
             </div>
             <input id="slider-goal" type="range" min="5" max="200" step="5" value="20" class="w-full cursor-pointer" />
@@ -518,8 +540,8 @@
 
           <div class="bg-slate-950 border border-rose-950/70 rounded-xl p-3 flex items-center justify-between gap-3">
             <div>
-              <div class="text-xs font-semibold text-rose-300">🗑️ Resetovat postup</div>
-              <div class="text-[11px] text-slate-400">Vymaže získané hvězdičky, odemčené motivy i nejlepší výsledky.</div>
+              <div class="text-xs font-semibold text-rose-300">🗑️ Resetovat postup aktivního účtu</div>
+              <div id="reset-account-hint" class="text-[11px] text-slate-400">Vymaže hvězdičky a nejlepší výsledky účtu Maty.</div>
             </div>
             <button id="btn-reset-progress" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-700/70 text-xs font-semibold text-rose-200 transition">
               Resetovat postup
@@ -561,13 +583,13 @@
     </section>
   </div>
 
-  <!-- Nápověda -->
+  <!-- Aktualizovaná nápověda -->
   <div id="help-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <section class="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
         <h2 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
           <span>❓</span>
-          <span>Průvodce aplikací Maty</span>
+          <span>Nápověda</span>
         </h2>
         <button type="button" id="btn-close-help" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
           Zavřít ✓
@@ -575,26 +597,30 @@
       </div>
       <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3 text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-900">
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
+          <div class="font-bold text-emerald-300">👤 Účty Maty, Iggy a Host</div>
+          <p>V horní liště vlevo vedle tlačítka kláves klikni na jméno aktuálního účtu (<strong class="text-white">Maty</strong>, <strong class="text-white">Iggy</strong> nebo <strong class="text-white">Host</strong>) a vyber profil. Hvězdičky, nejlepší skóre i zvolený motiv se ukládají vždy jen pro právě přihlášený účet.</p>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
           <div class="font-bold text-indigo-300">🎹 Roletka pod tlačítkem kláves vlevo nahoře</div>
-          <p>Pod tlačítkem <strong class="text-white">🎹</strong> vlevo nahoře najdeš přepínač <strong class="text-white">popisků kláves</strong>, <strong class="text-white">čistou obrazovku pro čtení</strong>, skrytí/zobrazení klaviatury, vlastní rozsah not i nápovědu.</p>
+          <p>Pod tlačítkem <strong class="text-white">🎹</strong> vlevo nahoře najdeš přepínač <strong class="text-white">popisků kláves</strong>, <strong class="text-white">čistou obrazovku pro čtení</strong>, skrytí/zobrazení klaviatury, vlastní <strong class="text-white">rozsah not</strong> i <strong class="text-white">nápovědu</strong>.</p>
         </div>
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
-          <div class="font-bold text-cyan-300">🎼 Režimy hraní a odpočet 3–2–1</div>
-          <p>V základním režimu <strong class="text-white">Běžný</strong> mají noty větší rozestupy pro přehlednější čtení. Můžeš přepínat mezi <strong class="text-white">Čekat</strong>, <strong class="text-white">Plynulý</strong> a <strong class="text-white">60s</strong>. Před rozjetím plynulého režimu nebo 60s běží krátký odpočet <strong class="text-white">3–2–1</strong>.</p>
+          <div class="font-bold text-cyan-300">🎼 Režimy hraní, rychlost a ukládání předvoleb</div>
+          <p>V režimu <strong class="text-white">Běžný</strong> můžeš přepínat mezi <strong class="text-white">Čekat</strong>, <strong class="text-white">Plynulý</strong> a <strong class="text-white">60s</strong> a upravovat rychlost pohybu not. Všechny předvolby i nastavení se automaticky ukládají a zůstanou zachované i po zavření a opětovném otevření aplikace.</p>
         </div>
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
-          <div class="font-bold text-amber-300">🎨 Grafické motivy za hvězdičky</div>
-          <p>Sbíráním hvězdiček odemykáš motivy v <strong class="text-white">⚙️ Nastavení</strong>: <strong class="text-white">Klasik</strong> (0 ★), <strong class="text-white">Vesmír</strong> (6 ★), <strong class="text-white">Podzemí</strong> (12 ★), <strong class="text-white">Moře</strong> (18 ★) a <strong class="text-white">Minecraft</strong> (25 ★).</p>
+          <div class="font-bold text-amber-300">🔌 Připojení Midi a motivy za hvězdičky</div>
+          <p>Kliknutím na <strong class="text-white">Připojit Midi</strong> vpravo nahoře propojíš klávesy přes Web Midi (hrát jde i kliknutím na klaviaturu nebo na klávesnici počítače <strong class="text-white">A–K</strong>). Sbíráním hvězdiček odemykáš motivy v <strong class="text-white">⚙️ Nastavení</strong>: <strong class="text-white">Klasik</strong> (0 ★), <strong class="text-white">Vesmír</strong> (6 ★), <strong class="text-white">Podzemí</strong> (12 ★), <strong class="text-white">Moře</strong> (18 ★) a <strong class="text-white">Minecraft</strong> (25 ★).</p>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- Dokončení mise -->
+  <!-- Dokončení kola -->
   <div id="level-complete-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-2xl flex flex-col items-center text-center gap-3">
       <div id="complete-stars" class="text-3xl tracking-wider">⭐⭐⭐</div>
-      <h3 id="complete-title" class="text-xl font-bold text-white">Level splněn!</h3>
+      <h3 id="complete-title" class="text-xl font-bold text-white">Splněno!</h3>
       <p id="complete-subtitle" class="text-xs text-slate-400">Odehráno všech 20 not.</p>
       <p id="complete-unlock-msg" class="hidden text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-lg px-3 py-1.5"></p>
 
@@ -635,6 +661,8 @@
   </div>
 
   <script>
+    const ACCOUNTS = ['Maty', 'Iggy', 'Host'];
+
     const DIATONIC_NOTES = [
       { name: 'C3', midi: 48, step: -14, letter: 'C' },
       { name: 'D3', midi: 50, step: -13, letter: 'D' },
@@ -727,24 +755,69 @@
       return Number.isNaN(num) ? 80 : Math.max(MIN_SPEED, Math.min(MAX_SPEED, num));
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v27';
+    function createDefaultProfile() {
+      return {
+        theme: 'classic',
+        stars: {},
+        bestScores: {}
+      };
+    }
+
+    const STORAGE_KEY = 'maty_trenazer_v28';
     let state = {
-      songId: 'none', minIdx: 7, maxIdx: 9, goalNotes: 20, bpm: 80,
-      optAutoAccel: false, theme: 'classic', mode: 'wait',
-      visibleOctaves: 1, startOctave: 4, hidePiano: false, readingClean: false,
-      optKeyLabels: true, optCountdown: true, optColors: true,
-      optNames: true, optNoRepeat: true, optSfx: true, optAccidentals: false,
-      stars: {}, bestScores: {}
+      activeAccount: 'Maty',
+      accounts: {
+        Maty: createDefaultProfile(),
+        Iggy: createDefaultProfile(),
+        Host: createDefaultProfile()
+      },
+      songId: 'none',
+      minIdx: 7,
+      maxIdx: 9,
+      goalNotes: 20,
+      bpm: 80,
+      optAutoAccel: false,
+      mode: 'wait',
+      visibleOctaves: 1,
+      startOctave: 4,
+      hidePiano: false,
+      readingClean: false,
+      optKeyLabels: true,
+      optCountdown: true,
+      optColors: true,
+      optNames: true,
+      optNoRepeat: true,
+      optSfx: true,
+      optAccidentals: false
     };
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (saved) {
-        state = { ...state, ...saved };
+      if (saved && typeof saved === 'object') {
+        state = {
+          ...state,
+          ...saved,
+          accounts: {
+            Maty: { ...createDefaultProfile(), ...(saved.accounts?.Maty || {}) },
+            Iggy: { ...createDefaultProfile(), ...(saved.accounts?.Iggy || {}) },
+            Host: { ...createDefaultProfile(), ...(saved.accounts?.Host || {}) }
+          }
+        };
       }
     } catch (e) {}
+
+    if (!ACCOUNTS.includes(state.activeAccount)) state.activeAccount = 'Maty';
     state.bpm = clampNoteSpeed(state.bpm);
     state.goalNotes = Math.max(5, Math.min(200, parseInt(state.goalNotes, 10) || 20));
+    state.minIdx = Math.max(0, Math.min(DIATONIC_NOTES.length - 1, parseInt(state.minIdx, 10) || 7));
+    state.maxIdx = Math.max(0, Math.min(DIATONIC_NOTES.length - 1, parseInt(state.maxIdx, 10) || 9));
+
+    function getProfile() {
+      if (!state.accounts[state.activeAccount]) {
+        state.accounts[state.activeAccount] = createDefaultProfile();
+      }
+      return state.accounts[state.activeAccount];
+    }
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -766,20 +839,77 @@
     const pianoDrawerMenu = document.getElementById('piano-drawer-menu');
     const drawerCaret = document.getElementById('drawer-caret');
 
+    const accountDrawerBtn = document.getElementById('btn-account-switch');
+    const accountDrawerMenu = document.getElementById('account-drawer-menu');
+
     function setDrawerOpen(open) {
       pianoDrawerMenu.classList.toggle('hidden', !open);
       pianoDrawerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       drawerCaret.textContent = open ? '▴' : '▾';
+      if (open) setAccountMenuOpen(false);
+    }
+
+    function setAccountMenuOpen(open) {
+      accountDrawerMenu.classList.toggle('hidden', !open);
+      accountDrawerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) setDrawerOpen(false);
     }
 
     pianoDrawerBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       setDrawerOpen(pianoDrawerMenu.classList.contains('hidden'));
     });
+
+    accountDrawerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setAccountMenuOpen(accountDrawerMenu.classList.contains('hidden'));
+    });
+
     document.addEventListener('click', (e) => {
       if (!pianoDrawerMenu.classList.contains('hidden') && !pianoDrawerMenu.contains(e.target) && !pianoDrawerBtn.contains(e.target)) {
         setDrawerOpen(false);
       }
+      if (!accountDrawerMenu.classList.contains('hidden') && !accountDrawerMenu.contains(e.target) && !accountDrawerBtn.contains(e.target)) {
+        setAccountMenuOpen(false);
+      }
+    });
+
+    function getAccountStars(accName) {
+      const prof = state.accounts[accName];
+      if (!prof || !prof.stars) return 0;
+      return Object.values(prof.stars).reduce((sum, v) => sum + (v || 0), 0);
+    }
+
+    function renderAccountUI() {
+      document.getElementById('active-account-label').textContent = state.activeAccount;
+      document.getElementById('reset-account-hint').textContent = `Vymaže hvězdičky a nejlepší výsledky účtu ${state.activeAccount}.`;
+
+      document.querySelectorAll('.account-opt').forEach(btn => {
+        const accName = btn.dataset.account;
+        const isCurrent = accName === state.activeAccount;
+        const stars = getAccountStars(accName);
+        btn.className = `account-opt w-full px-3 py-2 rounded-lg text-left font-semibold flex items-center justify-between transition ${
+          isCurrent
+            ? 'bg-indigo-600 text-white'
+            : 'bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-800'
+        }`;
+        btn.innerHTML = `<span>${accName}</span><span class="text-[11px] opacity-90">⭐ ${stars}</span>`;
+      });
+    }
+
+    document.querySelectorAll('.account-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.dataset.account;
+        setAccountMenuOpen(false);
+        if (chosen === state.activeAccount) return;
+        state.activeAccount = chosen;
+        saveState();
+        renderAccountUI();
+        applyThemeUI();
+        renderSongSelect();
+        updateStatsUI();
+        setFeedback(`Přepnuto na účet ${state.activeAccount}`, 'neutral');
+      });
     });
 
     function applyReadingCleanUI() {
@@ -851,7 +981,8 @@
     });
 
     function getTotalStars() {
-      return Object.values(state.stars || {}).reduce((acc, v) => acc + (v || 0), 0);
+      const prof = getProfile();
+      return Object.values(prof.stars || {}).reduce((acc, v) => acc + (v || 0), 0);
     }
 
     function getActiveSong() {
@@ -936,16 +1067,17 @@
     }
 
     function applyThemeUI() {
+      const prof = getProfile();
       const total = getTotalStars();
       document.getElementById('total-stars-badge').textContent = `⭐ ${total}`;
-      document.getElementById('theme-stars-info').textContent = `Máš ${total} ★`;
-      if ((THEMES[state.theme]?.reqStars || 0) > total) {
-        state.theme = 'classic';
+      document.getElementById('theme-stars-info').textContent = `${state.activeAccount}: ${total} ★`;
+      if ((THEMES[prof.theme]?.reqStars || 0) > total) {
+        prof.theme = 'classic';
         saveState();
       }
       document.body.classList.remove('theme-classic', 'theme-space', 'theme-dungeon', 'theme-ocean', 'theme-minecraft');
-      document.body.classList.add(`theme-${state.theme}`);
-      document.getElementById('staff-wrapper').style.backgroundColor = (THEMES[state.theme] || THEMES.classic).staffBg;
+      document.body.classList.add(`theme-${prof.theme}`);
+      document.getElementById('staff-wrapper').style.backgroundColor = (THEMES[prof.theme] || THEMES.classic).staffBg;
 
       const reqMap = { space: 6, dungeon: 12, ocean: 18, minecraft: 25 };
       Object.entries(reqMap).forEach(([key, req]) => {
@@ -956,7 +1088,7 @@
       document.querySelectorAll('.theme-btn').forEach(btn => {
         const tKey = btn.dataset.theme;
         const unlocked = total >= (THEMES[tKey]?.reqStars || 0);
-        const active = state.theme === tKey;
+        const active = prof.theme === tKey;
         btn.className = 'theme-btn px-2 py-2 rounded-lg border text-xs font-semibold transition ' +
           (active
             ? 'bg-indigo-600 border-indigo-400 text-white shadow'
@@ -1160,14 +1292,15 @@
       clearCountdown();
       levelLocked = true; activeNotes = []; clearInterval(timerInterval);
       playFanfareSfx();
+      const prof = getProfile();
       const goal = getCurrentGoalCount(), pKey = getProgressKey(), prevTotalStars = getTotalStars();
       const totalAttempts = completedInLevel + wrongCount;
       const accuracy = totalAttempts > 0 ? completedInLevel / totalAttempts : 1;
       let starsEarned = wrongCount === 0 ? 3 : (accuracy >= 0.8 ? 2 : 1);
       const score = Math.max(0, completedInLevel * 10 - wrongCount * 3 + (wrongCount === 0 ? 50 : 0) + maxComboInRun * 2);
 
-      if (starsEarned > (state.stars[pKey] || 0)) state.stars[pKey] = starsEarned;
-      if (score > (state.bestScores[pKey] || 0)) state.bestScores[pKey] = score;
+      if (starsEarned > (prof.stars[pKey] || 0)) prof.stars[pKey] = starsEarned;
+      if (score > (prof.bestScores[pKey] || 0)) prof.bestScores[pKey] = score;
       saveState();
 
       const newTotalStars = getTotalStars();
@@ -1182,11 +1315,11 @@
         if (prevTotalStars < req && newTotalStars >= req) unlockMsg = msg;
       }
 
-      renderSongSelect(); updateStatsUI(); applyThemeUI();
+      renderAccountUI(); renderSongSelect(); updateStatsUI(); applyThemeUI();
 
       const song = getActiveSong();
       document.getElementById('complete-stars').textContent = '⭐'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
-      document.getElementById('complete-title').textContent = song ? `🎶 ${song.title} dohráno!` : 'Cvičení splněno!';
+      document.getElementById('complete-title').textContent = song ? `🎶 ${song.title} dohráno!` : `${state.activeAccount}: Splněno!`;
       document.getElementById('complete-subtitle').textContent = `Odehráno všech ${goal} not.`;
       const unlockEl = document.getElementById('complete-unlock-msg');
       if (unlockMsg) { unlockEl.textContent = unlockMsg; unlockEl.classList.remove('hidden'); } else unlockEl.classList.add('hidden');
@@ -1203,7 +1336,7 @@
         nextBtn.classList.add('hidden');
       }
       document.getElementById('level-complete-modal').classList.remove('hidden');
-      setFeedback(`🏆 Dohráno! Skóre: ${score}`, 'ok');
+      setFeedback(`🏆 Dohráno (${state.activeAccount})! Skóre: ${score}`, 'ok');
     }
 
     function handleNoteInput(midi) {
@@ -1254,17 +1387,19 @@
     }
 
     function updateStatsUI() {
+      const prof = getProfile();
       const goal = getCurrentGoalCount();
       document.getElementById('stat-progress').textContent = completedInLevel;
       document.getElementById('stat-goal').textContent = goal;
       document.getElementById('stat-wrong').textContent = wrongCount;
       document.getElementById('stat-bpm').textContent = `${currentSpeed}`;
-      document.getElementById('stat-best').textContent = state.bestScores[getProgressKey()] || 0;
+      document.getElementById('stat-best').textContent = prof.bestScores[getProgressKey()] || 0;
       document.getElementById('progress-bar-fill').style.width = `${Math.min(100, (completedInLevel / Math.max(1, goal)) * 100)}%`;
     }
 
     function drawThemeBackdrop(w, h) {
-      if (state.theme === 'space') {
+      const activeTheme = getProfile().theme;
+      if (activeTheme === 'space') {
         ctx.save();
         ctx.fillStyle = '#fef08a';
         const stars = [[0.14, 0.24, 1.4], [0.28, 0.68, 1.1], [0.46, 0.2, 1.6], [0.63, 0.76, 1.2], [0.78, 0.3, 1.5], [0.91, 0.62, 1.2]];
@@ -1275,7 +1410,7 @@
         ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(w * 0.84, h * 0.56, Math.min(w, h) * 0.14, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
-      } else if (state.theme === 'dungeon') {
+      } else if (activeTheme === 'dungeon') {
         ctx.save();
         ctx.strokeStyle = 'rgba(217, 119, 6, 0.14)';
         ctx.lineWidth = 1;
@@ -1289,7 +1424,7 @@
           }
         }
         ctx.restore();
-      } else if (state.theme === 'ocean') {
+      } else if (activeTheme === 'ocean') {
         ctx.save();
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.18)';
         ctx.lineWidth = 2;
@@ -1303,7 +1438,7 @@
           ctx.stroke();
         }
         ctx.restore();
-      } else if (state.theme === 'minecraft') {
+      } else if (activeTheme === 'minecraft') {
         ctx.save();
         const tile = 24;
         for (let gx = 0; gx < w; gx += tile) {
@@ -1326,7 +1461,7 @@
       ctx.clearRect(0, 0, w, h);
       drawThemeBackdrop(w, h);
 
-      const themeCfg = THEMES[state.theme] || THEMES.classic;
+      const themeCfg = THEMES[getProfile().theme] || THEMES.classic;
       const song = getActiveSong();
       const minNote = song ? DIATONIC_NOTES[7] : DIATONIC_NOTES[Math.min(state.minIdx, state.maxIdx)];
       const useGrandStaff = !song && minNote.midi < 60;
@@ -1614,7 +1749,7 @@
           } else {
             statusEl.textContent = 'Midi povoleno';
             statusEl.className = 'hidden xl:inline text-[11px] text-amber-300 ml-1 whitespace-nowrap';
-            labelEl.textContent = 'Midi';
+            labelEl.textContent = 'Připojit Midi';
           }
         };
         bindInputs();
@@ -1626,11 +1761,12 @@
     document.getElementById('btn-close-midi-modal').addEventListener('click', () => document.getElementById('midi-modal').classList.add('hidden'));
 
     function renderSongSelect() {
+      const prof = getProfile();
       const sel = document.getElementById('song-select');
       const cur = state.songId || 'none';
       sel.innerHTML = '<option value="none">Žádná</option>';
       FOLK_SONGS.forEach(song => {
-        const st = state.stars[`song_${song.id}`] || 0;
+        const st = prof.stars?.[`song_${song.id}`] || 0;
         const opt = document.createElement('option');
         opt.value = song.id;
         opt.textContent = `${song.title}${st > 0 ? ' ' + '⭐'.repeat(st) : ''}`;
@@ -1668,10 +1804,12 @@
         const tKey = btn.dataset.theme;
         const req = THEMES[tKey]?.reqStars || 0;
         if (getTotalStars() < req) {
-          setFeedback(`🔒 Motiv vyžaduje ${req} ★ (zatím máš ${getTotalStars()} ★)`, 'err');
+          setFeedback(`🔒 Motiv vyžaduje ${req} ★ (účet ${state.activeAccount} má ${getTotalStars()} ★)`, 'err');
           return;
         }
-        state.theme = tKey; saveState(); applyThemeUI();
+        getProfile().theme = tKey;
+        saveState();
+        applyThemeUI();
       });
     });
 
@@ -1694,9 +1832,16 @@
       btnResetProgress.dataset.confirm = 'false';
       btnResetProgress.textContent = 'Resetovat postup';
       btnResetProgress.className = 'shrink-0 px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-700/70 text-xs font-semibold text-rose-200 transition';
-      state.stars = {}; state.bestScores = {}; state.theme = 'classic';
-      saveState(); applyThemeUI(); renderSongSelect(); updateStatsUI();
-      setFeedback('🗑️ Postup, hvězdičky i motivy byly vynulovány.', 'neutral');
+      const prof = getProfile();
+      prof.stars = {};
+      prof.bestScores = {};
+      prof.theme = 'classic';
+      saveState();
+      renderAccountUI();
+      applyThemeUI();
+      renderSongSelect();
+      updateStatsUI();
+      setFeedback(`🗑️ Postup účtu ${state.activeAccount} byl vynulován.`, 'neutral');
     });
 
     document.getElementById('btn-replay-level').addEventListener('click', startNewAttempt);
@@ -1804,6 +1949,7 @@
     const settingsModal = document.getElementById('settings-modal');
     document.getElementById('btn-toggle-settings').addEventListener('click', () => {
       setDrawerOpen(false);
+      setAccountMenuOpen(false);
       settingsModal.classList.remove('hidden');
     });
     document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
@@ -1812,6 +1958,7 @@
     const helpModal = document.getElementById('help-modal');
     document.getElementById('btn-toggle-help').addEventListener('click', () => {
       setDrawerOpen(false);
+      setAccountMenuOpen(false);
       helpModal.classList.remove('hidden');
     });
     document.getElementById('btn-close-help').addEventListener('click', () => helpModal.classList.add('hidden'));
@@ -1863,7 +2010,11 @@
       if (offset !== undefined) handleNoteInput((state.startOctave + 1) * 12 + offset);
     });
 
+    window.addEventListener('pagehide', saveState);
+    window.addEventListener('beforeunload', saveState);
+
     try {
+      renderAccountUI();
       applyKeyLabelsToggleUI();
       applyReadingCleanUI();
       applyPianoVisibilityUI();
