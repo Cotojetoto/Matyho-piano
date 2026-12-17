@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Matyho trenažér – Výuka piana (MIDI)</title>
+  <title>Maty – Výuka piana (MIDI)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * {
@@ -180,27 +180,24 @@
 </head>
 <body class="theme-classic min-h-screen flex flex-col justify-between pb-16">
 
-  <!-- Horní lišta (jeden tenký řádek, všechny ikony přehledné i na stojato) -->
+  <!-- Horní lišta -->
   <header class="bg-slate-900/95 border-b border-slate-800 px-2 py-1.5 flex items-center justify-between gap-1 sticky top-0 z-30 backdrop-blur">
-    <div class="flex items-center gap-1 min-w-0 shrink">
+    <div class="flex items-center gap-1.5 min-w-0 shrink">
       <div class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-sm font-bold text-white shadow shadow-indigo-500/30 shrink-0">
         🎹
       </div>
-      <h1 id="app-title-text" class="hidden sm:block font-bold text-sm leading-none text-white whitespace-nowrap truncate">Matyho trenažér</h1>
+      <h1 id="app-title-text" class="font-bold text-sm leading-none text-white whitespace-nowrap truncate">Maty</h1>
       <span id="total-stars-badge" class="text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30 px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
         ⭐ 0
       </span>
-      <span id="midi-status-text" class="hidden xl:inline text-[11px] text-slate-400 ml-1 whitespace-nowrap">MIDI nepřipojeno</span>
+      <span id="midi-status-text" class="hidden xl:inline text-[11px] text-slate-400 ml-1 whitespace-nowrap">Midi nepřipojeno</span>
     </div>
 
     <div class="flex items-center gap-1 shrink-0">
-      <button type="button" id="btn-connect-midi" title="Připojit MIDI klávesy" aria-label="Připojit MIDI klávesy" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-xs font-semibold text-white flex items-center gap-1 shadow transition whitespace-nowrap">
+      <button type="button" id="btn-connect-midi" title="Připojit Midi klávesy" aria-label="Připojit Midi klávesy" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-xs font-semibold text-white flex items-center gap-1 shadow transition whitespace-nowrap">
         <span>🔌</span>
-        <span id="btn-midi-label" class="hidden xs:inline sm:inline">MIDI</span>
+        <span id="btn-midi-label">Midi</span>
       </button>
-
-      <select id="header-level-select" aria-label="Volba levelu" class="px-1.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-100 focus:outline-none focus:border-indigo-500 cursor-pointer transition max-w-[104px] sm:max-w-[165px]">
-      </select>
 
       <!-- Jen ikonka vlastního rozsahu bez názvu -->
       <button type="button" id="btn-custom-range-icon" title="Vlastní rozsah not" aria-label="Vlastní rozsah not" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-indigo-300 flex items-center justify-center transition shrink-0">
@@ -315,7 +312,7 @@
 
       <div class="px-4 pt-2.5 bg-slate-950/40 border-b border-slate-800 flex gap-2 text-xs font-semibold">
         <button type="button" data-stab="training" class="stab-btn px-3.5 py-2 rounded-t-lg border-b-2 border-indigo-500 text-white bg-slate-900 transition">
-          🎯 Trénink, oktávy a motivy
+          🎯 Levely, rozsah a motivy
         </button>
         <button type="button" data-stab="aids" class="stab-btn px-3.5 py-2 rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-white transition">
           🎨 Pomůcky a pravidla
@@ -324,6 +321,16 @@
 
       <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3.5 text-sm">
         <div id="stab-training" class="stab-content flex flex-col gap-3.5">
+
+          <!-- Výběr levelů přesunutý sem z hlavní obrazovky -->
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-emerald-300">🎯 Výběr levelu</span>
+              <span id="current-level-badge" class="text-[11px] font-mono text-slate-400">Lvl 1: C–E</span>
+            </div>
+            <div id="settings-level-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs"></div>
+          </div>
+
           <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
             <div class="flex items-center justify-between text-xs">
               <span class="font-semibold text-indigo-300">🎹 Klaviatura a posun oktáv</span>
@@ -460,33 +467,55 @@
     </section>
   </div>
 
-  <!-- Nápověda -->
+  <!-- Obsáhlá nápověda -->
   <div id="help-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <section class="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+    <section class="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-3 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between gap-2">
         <h2 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
           <span>❓</span>
-          <span>Stručná nápověda</span>
+          <span>Průvodce aplikací Maty</span>
         </h2>
         <button type="button" id="btn-close-help" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
           Zavřít ✓
         </button>
       </div>
       <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
-        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1">
-          <div class="font-bold text-white">🎹 Jak hrát a připojit MIDI</div>
-          <p>Notu zahraješ stiskem klávesy na displeji, na klávesnici počítače (A–K) nebo připojením MIDI kláves přes tlačítko <strong>🔌</strong> v horní liště.</p>
-        </div>
+
         <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
-          <div class="font-bold text-emerald-300">🏆 Soutěže (Běžný, Sprint, Bez chyby)</div>
-          <p><strong class="text-white">🎯 Běžný:</strong> Klasické hraní bez ukončení při chybě.</p>
-          <p><strong class="text-white">⚡ Sprint:</strong> Měří čas mise v sekundách a přidává rychlostní bonus.</p>
-          <p><strong class="text-white">💎 Bez chyby:</strong> První chyba nebo ušlá nota misi okamžitě ukončí.</p>
+          <div class="font-bold text-indigo-300">🎹 Jak hrát noty a připojit Midi</div>
+          <p>Notu zahraješ na obrazovce klepnutím na klávesu, na klávesnici počítače (řady <strong class="text-white">A–K</strong> pro bílé klávesy a <strong class="text-white">W, E, T, Y, U</strong> pro černé) nebo připojením fyzických <strong class="text-white">Midi</strong> kláves přes tlačítko <strong class="text-white">🔌 Midi</strong> v horní liště.</p>
+          <p class="text-slate-400 text-xs">Pokud zahraješ tón mimo aktuálně zobrazenou klaviaturu, aplikace klaviaturu automaticky posune tak, abys klávesu viděl.</p>
         </div>
-        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1">
-          <div class="font-bold text-indigo-300">⚙️ Nastavení, 🎛️ rozsah a oktávy</div>
-          <p>V <strong>⚙️</strong> upravíš počet zobrazených oktáv (1–4) i posun oktáv, v <strong>🎛️</strong> nastavíš vlastní rozsah not Od–Do.</p>
+
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
+          <div class="font-bold text-cyan-300">🎼 Režimy hraní a rychlost not</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong class="text-white">Čekat:</strong> Noty se posouvají k hrací čáře a čekají na správný tón – ideální na přesné čtení not bez stresu.</li>
+            <li><strong class="text-white">Plynulý:</strong> Noty plynule postupují přes hrací čáru; když tón nestihneš včas zahrát, nota uteče a započítá se chyba.</li>
+            <li><strong class="text-white">60s:</strong> Časový limit 60 sekund, během kterého se snažíš odehrát co nejvíce not.</li>
+            <li><strong class="text-white">Posuvník 🐢/🐇:</strong> Plynule mění rychlost pohybu not. V nastavení lze navíc zapnout automatické zrychlování o <strong class="text-white">+5</strong> každých 10 not.</li>
+          </ul>
         </div>
+
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
+          <div class="font-bold text-emerald-300">🏆 Soutěžní kategorie a žebříček TOP 10</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong class="text-white">🎯 Běžný:</strong> Klasické plnění levelu nebo písničky bez předčasného ukončení při chybě.</li>
+            <li><strong class="text-white">⚡ Sprint:</strong> Měří celkový čas dokončení mise a přidává rychlostní bonus ke skóre.</li>
+            <li><strong class="text-white">💎 Bez chyby:</strong> Jakákoli chybná klávesa nebo ušlá nota okamžitě ukončí pokus.</li>
+          </ul>
+          <p class="text-slate-400 text-xs">Každá soutěž má vlastní žebříček <strong class="text-white">TOP 10</strong>. Když se umístíš v top 10, můžeš výsledek v okně dokončení přímo podepsat svým jménem.</p>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
+          <div class="font-bold text-amber-300">🎶 Písničky, levely, 🎛️ rozsah a ⚙️ nastavení</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>V nabídce <strong class="text-white">🎶</strong> si můžeš vybrat lidovou písničku (klaviatura se automaticky přizpůsobí jejímu rozsahu).</li>
+            <li>Tlačítko <strong class="text-white">🎛️</strong> v horní liště otevře přímo nastavení vlastního rozsahu not (Od – Do).</li>
+            <li>V <strong class="text-white">⚙️</strong> najdeš výběr levelů, počet a posun oktáv, zamykání/odemykání motivů vzhledu za hvězdičky (<strong class="text-white">Klasik</strong>, <strong class="text-white">Vesmír</strong> od 3 ★, <strong class="text-white">Podzemí</strong> od 6 ★) i pomůcky (barvy not, prstoklad, názvy not, půltóny a zvuk).</li>
+          </ul>
+        </div>
+
       </div>
     </section>
   </div>
@@ -560,12 +589,12 @@
     </div>
   </div>
 
-  <!-- MIDI chyba -->
+  <!-- Midi chyba -->
   <div id="midi-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl flex flex-col gap-3">
-      <h3 class="text-lg font-bold text-white">Přístup k MIDI byl odepřen</h3>
+      <h3 class="text-lg font-bold text-white">Přístup k Midi byl odepřen</h3>
       <p class="text-sm text-slate-300 leading-relaxed">
-        Nepodařilo se otevřít Web MIDI rozhraní. Pokud stránku spouštíš uvnitř náhledu jiné aplikace, otevři ji přímo v prohlížeči <strong>Google Chrome</strong> přes zabezpečené <strong>https://</strong>.
+        Nepodařilo se otevřít Web Midi rozhraní. Pokud stránku spouštíš uvnitř náhledu jiné aplikace, otevři ji přímo v prohlížeči <strong>Google Chrome</strong> přes zabezpečené <strong>https://</strong>.
       </p>
       <button type="button" id="btn-close-midi-modal" class="mt-1 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-semibold text-white">Rozumím</button>
     </div>
@@ -630,7 +659,7 @@
       { id: 'lvl5', label: 'Lvl 5: Bas F3–C4', min: 'F3', max: 'C4' },
       { id: 'lvl6', label: 'Lvl 6: Bas C3–C4', min: 'C3', max: 'C4' },
       { id: 'lvl7', label: 'Lvl 7: F3–G5', min: 'F3', max: 'G5' },
-      { id: 'custom', label: '🎛️', min: null, max: null }
+      { id: 'custom', label: 'Vlastní', min: null, max: null }
     ];
     const CHALLENGE_META = {
       normal:   { title: '🎯 Běžný',    badge: 'Běžný' },
@@ -652,7 +681,7 @@
       return Number.isNaN(num) ? 80 : Math.max(MIN_SPEED, Math.min(MAX_SPEED, num));
     }
 
-    const STORAGE_KEY = 'matyho_trenazer_v17';
+    const STORAGE_KEY = 'maty_trenazer_v18';
     let state = {
       levelId: 'lvl1', songId: 'none', minIdx: 7, maxIdx: 9, goalNotes: 20, bpm: 80,
       optAutoAccel: false, challenge: 'normal', theme: 'classic', mode: 'wait',
@@ -912,7 +941,8 @@
         const osc = ctx.createOscillator(), gain = ctx.createGain();
         osc.type = 'sawtooth'; osc.frequency.setValueAtTime(140, now); osc.frequency.linearRampToValueAtTime(95, now + 0.18);
         gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-        osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.22);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.22);
       } catch (e) {}
     }
 
@@ -930,7 +960,8 @@
         const osc = ctx.createOscillator(), gain = ctx.createGain();
         osc.type = 'sine'; osc.frequency.setValueAtTime(523.25, now); osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
         gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-        osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.18);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.18);
       } catch (e) {}
     }
 
@@ -1070,7 +1101,7 @@
       playErrorSfx(); updateStatsUI();
       const song = getActiveSong();
       const currentLvl = LEVELS.find(l => l.id === state.levelId);
-      const label = song ? `🎶 ${song.title}` : ((currentLvl && currentLvl.id !== 'custom') ? currentLvl.label : '🎛️');
+      const label = song ? `🎶 ${song.title}` : ((currentLvl && currentLvl.id !== 'custom') ? currentLvl.label : 'Vlastní');
       document.getElementById('complete-stars').textContent = '💥';
       document.getElementById('complete-title').textContent = 'Výzva přerušena!';
       document.getElementById('complete-subtitle').textContent = `${label} (${CHALLENGE_META[activeChallengeKey].badge}): ${reasonText}`;
@@ -1113,7 +1144,7 @@
 
       const song = getActiveSong(), currentLvl = LEVELS.find(l => l.id === state.levelId);
       document.getElementById('complete-stars').textContent = '⭐'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
-      document.getElementById('complete-title').textContent = song ? `🎶 ${song.title} dohráno!` : `${(currentLvl && currentLvl.id !== 'custom') ? currentLvl.label : '🎛️'} splněn!`;
+      document.getElementById('complete-title').textContent = song ? `🎶 ${song.title} dohráno!` : `${(currentLvl && currentLvl.id !== 'custom') ? currentLvl.label : 'Vlastní'} splněn!`;
       document.getElementById('complete-subtitle').textContent = `Odehráno všech ${goal} not (${CHALLENGE_META[activeChallengeKey].badge}).` + (activeChallengeKey === 'sprint' ? ` Čas: ${sprintSeconds} s.` : '');
       const unlockEl = document.getElementById('complete-unlock-msg');
       if (unlockMsg) { unlockEl.textContent = unlockMsg; unlockEl.classList.remove('hidden'); } else unlockEl.classList.add('hidden');
@@ -1420,12 +1451,13 @@
             };
           });
           if (inputs.length > 0) {
-            statusEl.textContent = `MIDI: ${inputs[0].name}`;
+            statusEl.textContent = `Midi: ${inputs[0].name}`;
             statusEl.className = 'hidden xl:inline text-[11px] text-emerald-400 font-medium ml-1 whitespace-nowrap';
-            labelEl.textContent = '✓';
+            labelEl.textContent = 'Midi ✓';
           } else {
-            statusEl.textContent = 'MIDI povoleno';
+            statusEl.textContent = 'Midi povoleno';
             statusEl.className = 'hidden xl:inline text-[11px] text-amber-300 ml-1 whitespace-nowrap';
+            labelEl.textContent = 'Midi';
           }
         };
         bindInputs();
@@ -1473,20 +1505,29 @@
     }
 
     function renderLevels() {
-      const selectEl = document.getElementById('header-level-select');
-      selectEl.innerHTML = '';
+      const container = document.getElementById('settings-level-buttons');
+      const badgeEl = document.getElementById('current-level-badge');
+      const activeId = state.songId === 'none' ? state.levelId : 'custom';
+      const activeLvl = LEVELS.find(l => l.id === activeId);
+      if (badgeEl && activeLvl) badgeEl.textContent = activeLvl.label;
+
+      if (!container) return;
+      container.innerHTML = '';
       LEVELS.forEach(lvl => {
         const stars = state.stars[lvl.id] || 0;
-        const opt = document.createElement('option');
-        opt.value = lvl.id;
-        opt.textContent = lvl.id === 'custom'
-          ? `🎛️${stars > 0 ? ' ' + '⭐'.repeat(stars) : ''}`
-          : `🎯 ${lvl.label}${stars > 0 ? ' ' + '⭐'.repeat(stars) : ''}`;
-        selectEl.appendChild(opt);
+        const isActive = activeId === lvl.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-2 py-1.5 rounded-lg border text-left font-medium transition truncate ${
+          isActive
+            ? 'bg-indigo-600 border-indigo-400 text-white font-semibold shadow'
+            : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-white'
+        }`;
+        btn.textContent = `${lvl.label}${stars > 0 ? ' ' + '⭐'.repeat(stars) : ''}`;
+        btn.addEventListener('click', () => selectLevel(lvl.id));
+        container.appendChild(btn);
       });
-      selectEl.value = state.songId === 'none' ? state.levelId : 'custom';
     }
-    document.getElementById('header-level-select').addEventListener('change', (e) => selectLevel(e.target.value));
 
     function openCustomRangeInSettings() {
       clearSongSelection();
@@ -1551,7 +1592,7 @@
     document.getElementById('btn-replay-level').addEventListener('click', startNewAttempt);
     document.getElementById('btn-choose-level').addEventListener('click', () => {
       document.getElementById('level-complete-modal').classList.add('hidden');
-      document.getElementById('header-level-select').focus();
+      settingsModal.classList.remove('hidden');
     });
     document.getElementById('btn-next-level').addEventListener('click', () => {
       const song = getActiveSong();
