@@ -350,7 +350,7 @@
     <!-- Jeden řádek na výšku: [Výběr písničky] [Běžný] [Žebříček úplně vpravo] -->
     <div id="controls-row" class="flex items-center justify-between gap-1.5 w-full">
       <div class="flex items-center gap-1.5 min-w-0 flex-1">
-        <div class="flex items-center bg-slate-900 border-2 border-amber-500/50 rounded-xl px-1.5 py-0.5 text-xs shadow-sm min-w-0 max-w-[165px] sm:max-w-[240px]">
+        <div class="flex items-center bg-slate-900 border-2 border-amber-500/50 rounded-xl px-1.5 py-0.5 text-xs shadow-sm min-w-0 max-w-[230px] sm:max-w-[310px]">
           <select id="song-select" aria-label="Výběr písničky" class="w-full bg-slate-950 text-white font-bold rounded-lg px-1.5 py-0.5 border border-amber-400/40 focus:outline-none focus:border-amber-400 cursor-pointer text-xs truncate">
             <option value="none">Žádná</option>
           </select>
@@ -782,7 +782,8 @@
     const FOLK_SONGS = [
       { id: 'pec_nam_spadla', title: 'Pec nám spadla', events: parseSongEvents([['G4',1],['E4',1],['E4',1],['E4',1],['G4',1],['E4',1],['E4',1],['E4',1],['G4',1],['G4',1],['A4',1],['G4',1],['G4',1],['F4',1],['F4',2],['F4',1],['D4',1],['D4',1],['D4',1],['F4',1],['D4',1],['D4',1],['D4',1],['F4',1],['F4',1],['G4',1],['F4',1],['F4',1],['E4',1],['E4',2]]) },
       { id: 'na_tom_prazskem_moste', title: 'Na tom pražském mostě', events: parseSongEvents([['G4',1],['G4',1],['G4',1],['G4',1],['C5',1],['G4',2],['E4',1],['E4',1],['E4',1],['E4',1],['G4',1],['E4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['G4',1],['A4',1],['G4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['D4',1],['D4',1],['C4',2]]) },
-      { id: 'vyletela_holubicka', title: 'Vyletěla holubička', events: parseSongEvents([['C4',1],['D4',1],['E4',1],['G4',1],['A4',1],['H4',1],['G4',1],['C5',1],['C5',1],['H4',2],['A4',1],['A4',1],['G4',2],['F4',1],['A4',1],['F4',1],['D4',1],['E4',1],['G4',1],['E4',1],['C4',1],['D4',1],['D4',1],['G4',2]]) },
+      { id: 'vyletela_holubicka', title: 'Vyletěla holubička ze skály', events: parseSongEvents([['C4',1],['D4',1],['E4',1],['G4',1],['A4',1],['H4',1],['G4',1],['C5',1],['C5',1],['H4',2],['A4',1],['A4',1],['G4',2],['F4',1],['A4',1],['F4',1],['D4',1],['E4',1],['G4',1],['E4',1],['C4',1],['D4',1],['D4',1],['G4',2]]) },
+      { id: 'ovcaci_ctveraci', title: 'Ovčáci, čtveráci', events: parseSongEvents([['C4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['G4',2],['F4',1],['A4',1],['C5',1],['A4',1],['G4',1],['E4',1],['D4',2],['C4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['G4',2],['F4',1],['D4',1],['E4',1],['D4',1],['C4',2]]) },
       { id: 'pasla_ovecky', title: 'Pásla ovečky', events: parseSongEvents([['G4',1],['F4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['H4',1],['C5',1],['G4',1],['G4',2],['G4',1],['F4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['H4',1],['C5',2]]) },
       { id: 'travicka_zelena', title: 'Travička zelená', events: parseSongEvents([['E4',1],['E4',1],['F4',1],['G4',1],['G4',1],['E4',2],['F4',1],['F4',1],['D4',1],['D4',1],['G4',1],['G4',1],['E4',1],['E4',2],['E4',1],['E4',1],['F4',1],['G4',1],['G4',1],['E4',2],['F4',1],['F4',1],['D4',1],['D4',1],['C4',1],['E4',1],['C4',2]]) },
       { id: 'skakal_pes', title: 'Skákal pes', events: parseSongEvents([['G4',1],['G4',1],['E4',1],['G4',1],['G4',1],['E4',1],['G4',1],['G4',1],['A4',1],['G4',1],['G4',1],['F4',2],['F4',1],['F4',1],['D4',1],['F4',1],['F4',1],['D4',1],['F4',1],['F4',1],['G4',1],['F4',1],['F4',1],['E4',2]]) },
@@ -852,7 +853,7 @@
       };
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v31';
+    const STORAGE_KEY = 'maty_trenazer_v32';
     let state = {
       activeAccount: 'Maty',
       accounts: {
@@ -887,7 +888,6 @@
         state = {
           ...state,
           ...saved,
-          // Při načtení aplikace skladbu automaticky nespouštíme a odpočet necháváme přednastaveně zapnutý
           songId: 'none',
           optCountdown: true,
           accounts: {
@@ -1530,9 +1530,13 @@
     }
 
     function finishLevel() {
+      // Okamžitě ukončí přehrávání skladby a zamezí jakémukoli opakování
       clearCountdown();
-      levelLocked = true; activeNotes = []; clearInterval(timerInterval);
+      clearInterval(timerInterval);
+      levelLocked = true;
+      activeNotes = [];
       playFanfareSfx();
+
       const prof = getProfile();
       const goal = getCurrentGoalCount(), pKey = getProgressKey(), prevTotalStars = getTotalStars();
       const totalAttempts = completedInLevel + wrongCount;
@@ -1568,9 +1572,9 @@
       const earnedStarIcons = '⭐'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
       document.getElementById('complete-stars').textContent = earnedStarIcons;
       document.getElementById('complete-title').textContent = song
-        ? `${song.title} dohráno! (${'⭐'.repeat(savedSongStars)})`
+        ? `${song.title} – dohráno (${'⭐'.repeat(savedSongStars)})`
         : `${state.activeAccount}: Splněno!`;
-      document.getElementById('complete-subtitle').textContent = `Odehráno všech ${goal} not.`;
+      document.getElementById('complete-subtitle').textContent = `Odehráno všech ${goal} not. Přehrávání ukončeno.`;
       document.getElementById('complete-next-level-hint').textContent = formatNextThemeText(newTotalStars);
 
       const hostSignBox = document.getElementById('host-sign-box');
@@ -2030,6 +2034,11 @@
     });
     document.getElementById('btn-close-midi-modal').addEventListener('click', () => document.getElementById('midi-modal').classList.add('hidden'));
 
+    function formatSongStarsForSelect(starsCount) {
+      const n = Math.max(0, Math.min(3, Number(starsCount) || 0));
+      return n > 0 ? ` ${'⭐'.repeat(n)}` : '';
+    }
+
     function renderSongSelect() {
       const prof = getProfile();
       const sel = document.getElementById('song-select');
@@ -2042,10 +2051,10 @@
       sel.appendChild(noneOpt);
 
       FOLK_SONGS.forEach(song => {
-        const st = Math.max(0, Math.min(3, Number(prof.stars?.[`song_${song.id}`] || 0)));
+        const st = Number(prof.stars?.[`song_${song.id}`] || 0);
         const opt = document.createElement('option');
         opt.value = song.id;
-        opt.textContent = st > 0 ? `${song.title} ${'⭐'.repeat(st)}` : song.title;
+        opt.textContent = `${song.title}${formatSongStarsForSelect(st)}`;
         sel.appendChild(opt);
       });
       sel.value = cur;
@@ -2122,6 +2131,7 @@
       setFeedback(`🗑️ Postup účtu ${state.activeAccount} byl vynulován.`, 'neutral');
     });
 
+    // Tlačítka v modalu po dohrání: nic se automaticky neopakuje, dokud uživatel vědomě neklikne
     document.getElementById('btn-replay-level').addEventListener('click', () => {
       const hostBox = document.getElementById('host-sign-box');
       if (!hostBox.classList.contains('hidden')) {
@@ -2129,21 +2139,21 @@
       }
       startNewAttempt({ triggerCountdown: !!getActiveSong() });
     });
+
     document.getElementById('btn-back-home').addEventListener('click', () => {
       const hostBox = document.getElementById('host-sign-box');
       if (!hostBox.classList.contains('hidden')) {
         maybeUpdateHostSignature(document.getElementById('host-signer-input').value);
       }
       document.getElementById('level-complete-modal').classList.add('hidden');
-      if (getActiveSong()) {
-        levelLocked = false;
-        renderSongSelect();
-        updateStatsUI();
-        setFeedback(`${getActiveSong().title} – připraveno`, 'neutral');
-      } else {
-        startNewAttempt();
-      }
+      levelLocked = true;
+      activeNotes = [];
+      renderSongSelect();
+      updateStatsUI();
+      const song = getActiveSong();
+      setFeedback(song ? `${song.title} – dokončeno (vyber skladbu nebo klikni Hrát znovu)` : 'Kolo dokončeno', 'neutral');
     });
+
     document.getElementById('btn-next-level').addEventListener('click', () => {
       const hostBox = document.getElementById('host-sign-box');
       if (!hostBox.classList.contains('hidden')) {
