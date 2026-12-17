@@ -467,7 +467,7 @@
               <span class="font-semibold text-emerald-300">🏁 Počet not k dokončení levelu (když není vybraná písnička)</span>
               <strong id="label-goal" class="text-white font-mono">20 not</strong>
             </div>
-            <input id="slider-goal" type="range" min="5" max="50" step="5" value="20" class="w-full cursor-pointer" />
+            <input id="slider-goal" type="range" min="5" max="200" step="5" value="20" class="w-full cursor-pointer" />
           </div>
 
           <div id="range-settings-card" class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
@@ -824,6 +824,7 @@
       }
     } catch (e) {}
     state.bpm = clampNoteSpeed(state.bpm);
+    state.goalNotes = Math.max(5, Math.min(200, parseInt(state.goalNotes, 10) || 20));
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
