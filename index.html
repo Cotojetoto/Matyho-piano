@@ -631,7 +631,7 @@
       <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3 text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-900">
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
           <div class="font-bold text-emerald-300">🎵 Výběr a dohrání písničky</div>
-          <p>Při spuštění aplikace se nic nespouští. Vyber písničku v rolovátku – spustí se odpočet a skladba. Po dohrání se započítají jenom hvězdičky, ukáže se ti kolik hvězdiček jsi získal a zobrazí se i u názvu písničky v rolovátku.</p>
+          <p>Při spuštění aplikace se nic nespouští. Vyber písničku v rolovátku – spustí se odpočet a skladba. Po dohrání se započítají jenom hvězdičky, ukáže se ti kolik hvězdiček jsi získal a zobrazí se i u názvu písničky v rolovátku a v žebříčku.</p>
         </div>
       </div>
     </section>
@@ -736,7 +736,6 @@
       { id: 'pec_nam_spadla', title: 'Pec nám spadla', events: parseSongEvents([['G4',1],['E4',1],['E4',1],['E4',1],['G4',1],['E4',1],['E4',1],['E4',1],['G4',1],['G4',1],['A4',1],['G4',1],['G4',1],['F4',1],['F4',2],['F4',1],['D4',1],['D4',1],['D4',1],['F4',1],['D4',1],['D4',1],['D4',1],['F4',1],['F4',1],['G4',1],['F4',1],['F4',1],['E4',1],['E4',2]]) },
       { id: 'na_tom_prazskem_moste', title: 'Na tom pražském mostě', events: parseSongEvents([['G4',1],['G4',1],['G4',1],['G4',1],['C5',1],['G4',2],['E4',1],['E4',1],['E4',1],['E4',1],['G4',1],['E4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['G4',1],['A4',1],['G4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['D4',1],['D4',1],['C4',2]]) },
       { id: 'vyletela_holubicka', title: 'Vyletěla holubička ze skály', events: parseSongEvents([['C4',1],['D4',1],['E4',1],['G4',1],['A4',1],['H4',1],['G4',1],['C5',1],['C5',1],['H4',2],['A4',1],['A4',1],['G4',2],['F4',1],['A4',1],['F4',1],['D4',1],['E4',1],['G4',1],['E4',1],['C4',1],['D4',1],['D4',1],['G4',2]]) },
-      { id: 'ovcaci_ctveraci', title: 'Ovčáci, čtveráci', events: parseSongEvents([['C4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['G4',2],['F4',1],['A4',1],['C5',1],['A4',1],['G4',1],['E4',1],['D4',2],['C4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['G4',2],['F4',1],['D4',1],['E4',1],['D4',1],['C4',2]]) },
       { id: 'pasla_ovecky', title: 'Pásla ovečky', events: parseSongEvents([['G4',1],['F4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['H4',1],['C5',1],['G4',1],['G4',2],['G4',1],['F4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['H4',1],['C5',2]]) },
       { id: 'travicka_zelena', title: 'Travička zelená', events: parseSongEvents([['E4',1],['E4',1],['F4',1],['G4',1],['G4',1],['E4',2],['F4',1],['F4',1],['D4',1],['D4',1],['G4',1],['G4',1],['E4',1],['E4',2],['E4',1],['E4',1],['F4',1],['G4',1],['G4',1],['E4',2],['F4',1],['F4',1],['D4',1],['D4',1],['C4',1],['E4',1],['C4',2]]) },
       { id: 'skakal_pes', title: 'Skákal pes', events: parseSongEvents([['G4',1],['G4',1],['E4',1],['G4',1],['G4',1],['E4',1],['G4',1],['G4',1],['A4',1],['G4',1],['G4',1],['F4',2],['F4',1],['F4',1],['D4',1],['F4',1],['F4',1],['D4',1],['F4',1],['F4',1],['G4',1],['F4',1],['F4',1],['E4',2]]) },
@@ -771,31 +770,31 @@
       };
     }
 
-    function normalizeProfile(rawProf) {
-      const base = createDefaultProfile();
-      const cleanStars = {};
-      if (rawProf?.stars && typeof rawProf.stars === 'object') {
-        Object.entries(rawProf.stars).forEach(([k, v]) => {
-          const n = Number(v);
-          if (Number.isFinite(n) && n > 0) cleanStars[k] = Math.min(3, Math.floor(n));
-        });
-      }
-      return {
-        ...base,
-        theme: THEMES[rawProf?.theme] ? rawProf.theme : 'classic',
-        stars: cleanStars
-      };
+    function ensureAccountsStructure(rawAccounts) {
+      const result = {};
+      ACCOUNTS.forEach(acc => {
+        const raw = rawAccounts?.[acc];
+        const cleanStars = {};
+        if (raw?.stars && typeof raw.stars === 'object') {
+          Object.entries(raw.stars).forEach(([k, v]) => {
+            const n = Number(v);
+            if (Number.isFinite(n) && n > 0) {
+              cleanStars[k] = Math.min(3, Math.floor(n));
+            }
+          });
+        }
+        result[acc] = {
+          theme: THEMES[raw?.theme] ? raw.theme : 'classic',
+          stars: cleanStars
+        };
+      });
+      return result;
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v35';
+    const STORAGE_KEY = 'maty_trenazer_v36';
     let state = {
       activeAccount: 'Maty',
-      accounts: {
-        Maty: createDefaultProfile(),
-        Iggy: createDefaultProfile(),
-        'Peťák': createDefaultProfile(),
-        Host: createDefaultProfile()
-      },
+      accounts: ensureAccountsStructure({}),
       songId: 'none',
       minIdx: 7,
       maxIdx: 9,
@@ -824,12 +823,7 @@
           ...saved,
           songId: 'none',
           optCountdown: true,
-          accounts: {
-            Maty: normalizeProfile(saved.accounts?.Maty),
-            Iggy: normalizeProfile(saved.accounts?.Iggy),
-            'Peťák': normalizeProfile(saved.accounts?.['Peťák']),
-            Host: normalizeProfile(saved.accounts?.Host)
-          }
+          accounts: ensureAccountsStructure(saved.accounts)
         };
       }
     } catch (e) {}
@@ -845,8 +839,9 @@
     function getProfile(accName = state.activeAccount) {
       if (!state.accounts[accName]) {
         state.accounts[accName] = createDefaultProfile();
-      } else {
-        state.accounts[accName] = normalizeProfile(state.accounts[accName]);
+      }
+      if (!state.accounts[accName].stars || typeof state.accounts[accName].stars !== 'object') {
+        state.accounts[accName].stars = {};
       }
       return state.accounts[accName];
     }
@@ -909,7 +904,7 @@
     function getAccountStars(accName) {
       const prof = state.accounts[accName];
       if (!prof || !prof.stars) return 0;
-      return Object.values(prof.stars).reduce((sum, v) => sum + (v || 0), 0);
+      return Object.values(prof.stars).reduce((sum, v) => sum + (Number(v) || 0), 0);
     }
 
     function renderAccountUI() {
@@ -1044,8 +1039,7 @@
     });
 
     function getTotalStars() {
-      const prof = getProfile();
-      return Object.values(prof.stars || {}).reduce((acc, v) => acc + (v || 0), 0);
+      return getAccountStars(state.activeAccount);
     }
 
     function getNextThemeInfo(currentStars = getTotalStars()) {
@@ -1418,13 +1412,11 @@
         (type === 'ok' ? 'bg-emerald-600 text-white' : (type === 'err' ? 'bg-rose-600 text-white' : (type === 'accel' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800/85 text-white')));
     }
 
-    function getProgressKey() {
-      const song = getActiveSong();
+    function getProgressKey(song = getActiveSong()) {
       return song ? `song_${song.id}` : 'free_range';
     }
 
     function finishLevel() {
-      // Okamžitě ukončí přehrávání skladby a zabrání opakování
       clearCountdown();
       clearInterval(timerInterval);
       levelLocked = true;
@@ -1432,16 +1424,15 @@
       playFanfareSfx();
 
       const song = getActiveSong();
-      const prof = getProfile();
-      const pKey = getProgressKey();
+      const prof = getProfile(state.activeAccount);
+      const pKey = getProgressKey(song);
       const prevTotalStars = getTotalStars();
       const totalAttempts = completedInLevel + wrongCount;
       const accuracy = totalAttempts > 0 ? completedInLevel / totalAttempts : 1;
       const starsEarned = wrongCount === 0 ? 3 : (accuracy >= 0.8 ? 2 : 1);
 
-      if (starsEarned > (prof.stars[pKey] || 0)) {
-        prof.stars[pKey] = starsEarned;
-      }
+      const prevSongStars = Number(prof.stars[pKey] || 0);
+      prof.stars[pKey] = Math.max(prevSongStars, starsEarned);
       saveState();
 
       const newTotalStars = getTotalStars();
@@ -1527,7 +1518,7 @@
     function updateStatsUI() {
       const prof = getProfile();
       const goal = getCurrentGoalCount();
-      const savedStars = prof.stars[getProgressKey()] || 0;
+      const savedStars = Number(prof.stars?.[getProgressKey()] || 0);
       document.getElementById('stat-progress').textContent = completedInLevel;
       document.getElementById('stat-goal').textContent = goal;
       document.getElementById('stat-wrong').textContent = wrongCount;
@@ -1618,7 +1609,7 @@
         ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(w - 16, y); ctx.stroke();
       }
 
-      // Houslový klíč zmenšený o dalších 20 %
+      // Houslový klíč zmenšený o 20 %
       ctx.save();
       ctx.fillStyle = themeCfg.clefColor;
       ctx.textAlign = 'left';
@@ -1880,7 +1871,8 @@
     function renderSongSelect() {
       const prof = getProfile();
       const sel = document.getElementById('song-select');
-      const cur = state.songId || 'none';
+      const cur = state.songId && FOLK_SONGS.some(s => s.id === state.songId) ? state.songId : 'none';
+      state.songId = cur;
       sel.innerHTML = '';
 
       const noneOpt = document.createElement('option');
