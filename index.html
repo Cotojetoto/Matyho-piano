@@ -530,10 +530,13 @@
     </section>
   </div>
 
-  <!-- Podpis hráče Host po umístění v žebříčku -->
-  <div id="host-sign-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3">
-    <div class="bg-slate-900 border border-amber-400/50 rounded-2xl max-w-xs w-full p-4 shadow-2xl flex flex-col gap-3">
-      <h3 class="text-base font-bold text-white">🏅 Umístění v žebříčku (Host)</h3>
+  <!-- Povinný podpis hráče Host po umístění v žebříčku (nelze zavřít bez vyplnění) -->
+  <div id="host-sign-modal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-amber-400/60 rounded-2xl max-w-xs w-full p-4 shadow-2xl flex flex-col gap-3">
+      <h3 class="text-base font-bold text-white">🏅 Podpis do žebříčku (Host)</h3>
+      <p class="text-xs text-slate-300 leading-snug">
+        Umístil ses v TOP 3. Vyplň své jméno nebo přezdívku – podpis je povinný.
+      </p>
       <div class="text-xs font-mono text-amber-300 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5" id="host-sign-preview">
         Host - …
       </div>
@@ -541,17 +544,24 @@
         id="host-signature-input"
         type="text"
         maxlength="20"
-        placeholder="Vlastní jméno"
+        placeholder="Napiš své jméno / podpis…"
         class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400"
       />
-      <div class="flex items-center gap-2">
-        <button type="button" id="btn-cancel-host-sign" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
-          Ponechat Host
-        </button>
-        <button type="button" id="btn-save-host-sign" class="flex-1 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition">
-          Zapsat ✓
-        </button>
-      </div>
+      <input
+        id="host-signature-note-input"
+        type="text"
+        maxlength="20"
+        placeholder="Přezdívka / tým (volitelné)"
+        class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-amber-400"
+      />
+      <button
+        type="button"
+        id="btn-save-host-sign"
+        disabled
+        class="w-full py-2.5 rounded-lg bg-amber-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed hover:bg-amber-400 text-xs font-bold text-slate-950 transition"
+      >
+        Zapsat podpis ✓
+      </button>
     </div>
   </div>
 
@@ -737,7 +747,7 @@
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5">
           <div class="help-heading font-bold text-indigo-300">🎛️ Horní lišta: účty, zobrazení, Midi a nastavení</div>
           <p><strong>🎹 (roletka vlevo):</strong> rychle přepíná popisky kláves, režim čistého čtení, skrytí klaviatury, počet oktáv (1 až 4 od C do H), rozsah not nebo nápovědu.</p>
-          <p><strong>Přepínač účtu (Maty / Iggy / Peťák / Host):</strong> každý účet má vlastní hvězdičky, rekordy, problémové noty a motiv. Účet <strong>Host</strong> si při umístění v žebříčku může zapsat vlastní jméno (<em>Host - jméno</em>).</p>
+          <p><strong>Přepínač účtu (Maty / Iggy / Peťák / Host):</strong> každý účet má vlastní hvězdičky, rekordy, problémové noty a motiv. Účet <strong>Host</strong> si při umístění v žebříčku musí zapsat vlastní jméno (<em>Host - jméno</em>).</p>
           <p><strong>⭐ hvězdičky:</strong> ukazují celkový počet získaných hvězdiček aktivního účtu a odemykají nové grafické motivy (6, 12, 18 a 24 ★).</p>
           <p><strong>🔌 Midi:</strong> připojí externí MIDI klávesnici (v podporovaném prohlížeči přes <em>https://</em>). Hrát lze také na klávesnici na obrazovce nebo na klávesnici počítače (řady <em>A–K</em> a půltóny <em>W, E, T, Y, U</em>).</p>
           <p><strong>⚙️ Nastavení a ❓ Nápověda:</strong> v nastavení upravíš motiv, počet not v cvičení, rozsah not, rychlost, automatické zrychlování, pomůcky a reset postupu; tlačítko <strong>❓</strong> otevře tento přehled.</p>
@@ -773,14 +783,6 @@
         Do dalšího motivu zbývá 6 ★
       </p>
       <p id="complete-unlock-msg" class="hidden text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-lg px-3 py-1.5"></p>
-
-      <button
-        type="button"
-        id="btn-open-host-sign-from-complete"
-        class="hidden w-full py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-xs font-bold text-amber-200 transition"
-      >
-        🏅 Podepsat v žebříčku (Host)
-      </button>
 
       <div class="w-full flex flex-col gap-2 mt-1">
         <button type="button" id="btn-replay-level" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition">Hrát znovu ↻</button>
@@ -920,13 +922,18 @@
       return Number.isNaN(num) ? 80 : Math.max(MIN_SPEED, Math.min(MAX_SPEED, num));
     }
 
-    function formatHostSignature(rawName) {
-      const cleaned = String(rawName || '')
+    function formatHostSignature(rawName, rawNote = '') {
+      const cleanMain = String(rawName || '')
         .replace(/^host\s*[-–—]?\s*/i, '')
         .replace(/[^a-zA-Z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ _]/g, '')
         .trim()
-        .slice(0, 16);
-      return cleaned ? `Host - ${cleaned}` : 'Host';
+        .slice(0, 14);
+      const cleanNote = String(rawNote || '')
+        .replace(/[^a-zA-Z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ _]/g, '')
+        .trim()
+        .slice(0, 10);
+      if (!cleanMain) return 'Host';
+      return cleanNote ? `Host - ${cleanMain} (${cleanNote})` : `Host - ${cleanMain}`;
     }
 
     function createDefaultProfile() {
@@ -939,7 +946,8 @@
           combo: 0
         },
         troubleNotes: {},
-        hostSignature: 'Host'
+        hostSignature: 'Host',
+        hostSigned: false
       };
     }
 
@@ -964,6 +972,7 @@
             if (Number.isFinite(n) && n > 0) cleanTrouble[midiKey] = Math.min(20, Math.floor(n));
           });
         }
+        const sig = acc === 'Host' ? formatHostSignature(raw?.hostSignature || raw?.hostTag) : 'Host';
         result[acc] = {
           theme: THEMES[raw?.theme] ? raw.theme : 'classic',
           stars: cleanStars,
@@ -973,7 +982,8 @@
             combo: Math.max(0, Number(rec.combo) || 0)
           },
           troubleNotes: cleanTrouble,
-          hostSignature: acc === 'Host' ? formatHostSignature(raw?.hostSignature || raw?.hostTag) : 'Host'
+          hostSignature: sig,
+          hostSigned: acc === 'Host' ? Boolean(raw?.hostSigned && sig !== 'Host') : false
         };
       });
       return result;
@@ -1228,43 +1238,73 @@
 
     const hostSignModal = document.getElementById('host-sign-modal');
     const hostSignInput = document.getElementById('host-signature-input');
+    const hostSignNoteInput = document.getElementById('host-signature-note-input');
     const hostSignPreview = document.getElementById('host-sign-preview');
-    const btnOpenHostSignFromComplete = document.getElementById('btn-open-host-sign-from-complete');
+    const btnSaveHostSign = document.getElementById('btn-save-host-sign');
 
-    function updateHostPreviewLabel() {
-      const cleaned = String(hostSignInput.value || '')
+    function getSanitizedHostMain() {
+      return String(hostSignInput.value || '')
         .replace(/^host\s*[-–—]?\s*/i, '')
         .replace(/[^a-zA-Z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ _]/g, '')
         .trim()
-        .slice(0, 16);
-      hostSignPreview.textContent = cleaned ? `Host - ${cleaned}` : 'Host - …';
+        .slice(0, 14);
     }
 
-    function openHostSignatureModal() {
-      const currentRaw = (getProfile('Host').hostSignature || '').replace(/^host\s*[-–—]?\s*/i, '');
-      hostSignInput.value = currentRaw;
-      updateHostPreviewLabel();
-      hostSignModal.classList.remove('hidden');
+    function syncHostSignatureForm() {
+      const mainVal = getSanitizedHostMain();
+      const noteVal = hostSignNoteInput.value || '';
+      hostSignPreview.textContent = formatHostSignature(mainVal, noteVal) || 'Host - …';
+      btnSaveHostSign.disabled = mainVal.length === 0;
     }
 
-    hostSignInput.addEventListener('input', updateHostPreviewLabel);
-    btnOpenHostSignFromComplete.addEventListener('click', () => {
-      document.getElementById('level-complete-modal').classList.add('hidden');
-      openHostSignatureModal();
-    });
-
-    function finishHostSignModal(customNameOrNull) {
+    function openMandatoryHostSignatureModal() {
       const prof = getProfile('Host');
-      prof.hostSignature = customNameOrNull === null ? 'Host' : formatHostSignature(customNameOrNull);
+      const existingMain = (prof.hostSignature || '').replace(/^host\s*[-–—]?\s*/i, '');
+      const matchParen = existingMain.match(/^([^(]+?)\s*\(([^)]+)\)$/);
+      if (matchParen) {
+        hostSignInput.value = matchParen[1].trim();
+        hostSignNoteInput.value = matchParen[2].trim();
+      } else {
+        hostSignInput.value = existingMain;
+        hostSignNoteInput.value = '';
+      }
+      syncHostSignatureForm();
+      hostSignModal.classList.remove('hidden');
+      setTimeout(() => hostSignInput.focus(), 50);
+    }
+
+    hostSignInput.addEventListener('input', syncHostSignatureForm);
+    hostSignNoteInput.addEventListener('input', syncHostSignatureForm);
+
+    function submitMandatoryHostSignature() {
+      const mainVal = getSanitizedHostMain();
+      if (!mainVal) {
+        syncHostSignatureForm();
+        hostSignInput.focus();
+        return;
+      }
+      const prof = getProfile('Host');
+      prof.hostSignature = formatHostSignature(mainVal, hostSignNoteInput.value);
+      prof.hostSigned = true;
       saveState();
       hostSignModal.classList.add('hidden');
+      renderAccountUI();
       renderLeaderboardBody();
+      setFeedback(`🏅 Podpis zapsán: ${prof.hostSignature}`, 'ok');
     }
 
-    document.getElementById('btn-save-host-sign').addEventListener('click', () => finishHostSignModal(hostSignInput.value));
-    document.getElementById('btn-cancel-host-sign').addEventListener('click', () => finishHostSignModal(null));
+    btnSaveHostSign.addEventListener('click', submitMandatoryHostSignature);
     hostSignInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') finishHostSignModal(hostSignInput.value);
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitMandatoryHostSignature();
+      }
+    });
+    hostSignNoteInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitMandatoryHostSignature();
+      }
     });
 
     function renderAccountUI() {
@@ -2008,9 +2048,8 @@
       if (unlockMsg) { unlockEl.textContent = unlockMsg; unlockEl.classList.remove('hidden'); } else unlockEl.classList.add('hidden');
 
       if (state.activeAccount === 'Host' && hasHostPlacedInTop3()) {
-        btnOpenHostSignFromComplete.classList.remove('hidden');
-      } else {
-        btnOpenHostSignFromComplete.classList.add('hidden');
+        openMandatoryHostSignatureModal();
+        return;
       }
 
       document.getElementById('level-complete-modal').classList.remove('hidden');
