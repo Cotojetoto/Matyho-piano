@@ -273,15 +273,15 @@
 <body class="theme-classic min-h-dvh flex flex-col justify-between pb-16">
 
   <!-- Horní lišta -->
-  <header id="app-header" class="bg-slate-900 border-b border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2 sticky top-0 z-30">
-    <div class="relative flex items-center gap-1.5 sm:gap-2 min-w-0">
+  <header id="app-header" class="bg-slate-900 border-b border-slate-800 px-2 py-1.5 flex items-center justify-between gap-1.5 sticky top-0 z-30">
+    <div class="relative flex items-center gap-1 sm:gap-1.5 min-w-0">
       <button
         type="button"
         id="btn-piano-drawer"
         title="Ovládání kláves a zobrazení"
         aria-label="Ovládání kláves a zobrazení"
         aria-expanded="false"
-        class="h-8 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-sm font-bold text-white shadow shadow-indigo-500/30 flex items-center gap-1.5 transition shrink-0"
+        class="h-8 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-xs sm:text-sm font-bold text-white shadow shadow-indigo-500/30 flex items-center gap-1 transition shrink-0"
       >
         <span>🎹</span>
         <span id="drawer-caret" class="text-[10px] opacity-90">▾</span>
@@ -295,7 +295,7 @@
           title="Přepnout účet (Maty, Iggy, Peťák, Host)"
           aria-label="Přepnout účet"
           aria-expanded="false"
-          class="h-8 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 transition whitespace-nowrap"
+          class="h-8 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white flex items-center gap-1 transition whitespace-nowrap"
         >
           <span id="active-account-label">Maty</span>
           <span class="text-[10px] text-slate-400">▾</span>
@@ -352,15 +352,19 @@
       </div>
     </div>
 
-    <!-- Vpravo nahoře Připojit Midi a Nastavení -->
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button type="button" id="btn-connect-midi" title="Připojit Midi" aria-label="Připojit Midi" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-xs font-semibold text-white flex items-center gap-1 shadow transition whitespace-nowrap">
+    <!-- Vpravo nahoře Připojit Midi, Nastavení a Nápověda v jednom řádku -->
+    <div class="flex items-center gap-1 shrink-0">
+      <button type="button" id="btn-connect-midi" title="Připojit Midi" aria-label="Připojit Midi" class="h-8 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-xs font-semibold text-white flex items-center gap-1 shadow transition whitespace-nowrap">
         <span>🔌</span>
-        <span id="btn-midi-label">Připojit Midi</span>
+        <span id="btn-midi-label">Midi</span>
       </button>
 
       <button type="button" id="btn-toggle-settings" title="Nastavení" aria-label="Nastavení" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center transition shrink-0">
         ⚙️
+      </button>
+
+      <button type="button" id="btn-header-help" title="Nápověda" aria-label="Nápověda" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-xs font-bold text-amber-300 flex items-center justify-center transition shrink-0">
+        ❓
       </button>
     </div>
   </header>
@@ -483,7 +487,7 @@
 
   </main>
 
-  <!-- Žebříček rekordů – větší a dobře čitelný, přitom bez posuvníku na displeji -->
+  <!-- Žebříček rekordů -->
   <div id="leaderboard-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-2.5 sm:p-4">
     <section class="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-xl w-full flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
@@ -500,7 +504,7 @@
     </section>
   </div>
 
-  <!-- Podpis hráče Host po umístění v žebříčku (bez nápovědy) -->
+  <!-- Podpis hráče Host po umístění v žebříčku -->
   <div id="host-sign-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3">
     <div class="bg-slate-900 border border-amber-400/50 rounded-2xl max-w-xs w-full p-4 shadow-2xl flex flex-col gap-3">
       <h3 class="text-base font-bold text-white">🏅 Umístění v žebříčku (Host)</h3>
@@ -690,22 +694,44 @@
     </section>
   </div>
 
-  <!-- Nápověda -->
+  <!-- Podrobná nápověda k tlačítkům a funkcím -->
   <div id="help-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <section class="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
         <h2 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
           <span>❓</span>
-          <span>Nápověda</span>
+          <span>Nápověda k tlačítkům a funkcím</span>
         </h2>
         <button type="button" id="btn-close-help" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
           Zavřít ✓
         </button>
       </div>
+
       <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3 text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-900">
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
-          <div class="font-bold text-emerald-300">🎵 Časovka 60s, 5 stupňů komba a podpis Host</div>
-          <p>V režimu <strong>60s</strong> se noty doplňují průběžně až do vypršení času. Kombo má 5 stupňů od základního komba až po <strong>Epické kombo</strong>. Účet <strong>Host</strong> se podepisuje až ve chvíli, kdy se umístí v žebříčku (např. <strong>Host - jméno</strong>).</p>
+          <div class="font-bold text-indigo-300">🎛️ Horní lišta: účty, zobrazení, Midi a nastavení</div>
+          <p><strong>🎹 (roletka vlevo):</strong> rychle zapne nebo vypne popisky kláves, režim čistého čtení, skrytí klaviatury, otevře rozsah not nebo nápovědu.</p>
+          <p><strong>Přepínač účtu (Maty / Iggy / Peťák / Host):</strong> každý účet má vlastní hvězdičky, rekordy, problémové noty a motiv. Účet <strong>Host</strong> si při umístění v žebříčku může zapsat vlastní jméno (<em>Host - jméno</em>).</p>
+          <p><strong>⭐ hvězdičky:</strong> ukazují celkový počet získaných hvězdiček aktivního účtu a odemykají nové grafické motivy (6, 12, 18 a 24 ★).</p>
+          <p><strong>🔌 Midi:</strong> připojí externí MIDI klávesnici (v podporovaném prohlížeči přes <em>https://</em>). Hrát lze také na klávesnici na obrazovce nebo na klávesnici počítače (řady <em>A–K</em> a půltóny <em>W, E, T, Y, U</em>).</p>
+          <p><strong>⚙️ Nastavení a ❓ Nápověda:</strong> v nastavení upravíš motiv, počet not v cvičení, rozsah not, rychlost, automatické zrychlování, pomůcky a reset postupu; tlačítko <strong>❓</strong> otevře tento přehled.</p>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
+          <div class="font-bold text-emerald-300">🎯 Písničky, cvičení, problémové noty a žebříček</div>
+          <p><strong>Výběr písničky:</strong> načte vybranou lidovou písničku a automaticky přizpůsobí klaviaturu jejímu rozsahu.</p>
+          <p><strong>🎯 Cvičení:</strong> spustí náhodné procvičování not podle zvoleného rozsahu (<em>Od – Do</em>) a cílového počtu not.</p>
+          <p><strong>🩹 Problémové:</strong> objeví se, když máš uložené chybné noty, a zaměří trénink hlavně na ně.</p>
+          <p><strong>🏆 Žebříček:</strong> zobrazí přehled TOP 3 v hvězdičkách, časovce, rychlosti a nejdelším kombu.</p>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
+          <div class="font-bold text-amber-300">⏱️ Režimy hry, rychlost a kombo</div>
+          <p><strong>Čekat:</strong> noty čekají, dokud nezahraješ správný tón na hrací čáře.</p>
+          <p><strong>Plynulý:</strong> noty jedou plynule podle nastavené rychlosti; nestihnutá nota se počítá jako chyba.</p>
+          <p><strong>60s:</strong> časový limit 60 sekund, během kterého se noty průběžně doplňují a cílem je odehrát jich co nejvíce.</p>
+          <p><strong>🐢/🐇 posuvník:</strong> mění rychlost pohybu not (5–160).</p>
+          <p><strong>Kombo:</strong> roste při řadě správných not bez chyby a postupně přechází až do vyšších stupňů včetně <em>Pekelného</em> a <em>Epického komba</em>.</p>
         </div>
       </div>
     </section>
@@ -904,7 +930,7 @@
       return result;
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v42';
+    const STORAGE_KEY = 'maty_trenazer_v43';
     let state = {
       activeAccount: 'Maty',
       accounts: ensureAccountsStructure({}),
@@ -2342,7 +2368,7 @@
           } else {
             statusEl.textContent = 'Midi povoleno';
             statusEl.className = 'hidden xl:inline text-[11px] text-amber-300 ml-1 whitespace-nowrap';
-            labelEl.textContent = 'Připojit Midi';
+            labelEl.textContent = 'Midi';
           }
         };
         bindInputs();
@@ -2583,11 +2609,13 @@
     settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
 
     const helpModal = document.getElementById('help-modal');
-    document.getElementById('btn-toggle-help').addEventListener('click', () => {
+    function openHelpModal() {
       setDrawerOpen(false);
       setAccountMenuOpen(false);
       helpModal.classList.remove('hidden');
-    });
+    }
+    document.getElementById('btn-toggle-help').addEventListener('click', openHelpModal);
+    document.getElementById('btn-header-help').addEventListener('click', openHelpModal);
     document.getElementById('btn-close-help').addEventListener('click', () => helpModal.classList.add('hidden'));
     helpModal.addEventListener('click', (e) => { if (e.target === helpModal) helpModal.classList.add('hidden'); });
 
