@@ -295,7 +295,7 @@
         padding: 4px !important;
       }
       .piano-white {
-        padding-bottom: 5px !important;
+        padding-bottom: 0 !important;
       }
     }
   </style>
@@ -2763,19 +2763,19 @@
       whiteKeys.forEach((wk, index) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'piano-white relative flex-1 h-full flex flex-col justify-end items-center pb-2 focus:outline-none';
+        btn.className = 'piano-white relative flex-1 h-full flex flex-col justify-end items-center overflow-hidden focus:outline-none';
         if (state.optKeyLabels) {
-          if (state.optColors) {
-            const dot = document.createElement('span');
-            dot.className = `${showCompactLabels ? 'w-1.5 h-1.5' : 'w-2.5 h-2.5'} rounded-full mb-1 ring-1 ring-black/25`;
-            dot.style.backgroundColor = NOTE_COLORS[wk.letter];
-            dot.style.boxShadow = `0 0 6px ${NOTE_COLORS[wk.letter]}88`;
-            btn.appendChild(dot);
+          const strip = document.createElement('div');
+          strip.className = 'w-full flex items-center justify-center py-2.5 sm:py-3 px-0.5';
+          const useColor = state.optColors && NOTE_COLORS[wk.letter];
+          if (useColor) {
+            strip.style.backgroundColor = NOTE_COLORS[wk.letter];
           }
           const lbl = document.createElement('span');
-          lbl.className = `${showCompactLabels ? 'text-[9px] sm:text-[10px]' : 'text-[11px] sm:text-xs'} font-bold text-slate-700 leading-none truncate max-w-full px-0.5`;
+          lbl.className = `${showCompactLabels ? 'text-xs sm:text-sm' : 'text-base sm:text-xl'} font-black text-black leading-none truncate max-w-full`;
           lbl.textContent = wk.label;
-          btn.appendChild(lbl);
+          strip.appendChild(lbl);
+          btn.appendChild(strip);
         }
         btn.addEventListener('pointerdown', (e) => { e.preventDefault(); handleNoteInput(wk.midi); });
         whiteWrapper.appendChild(btn);
@@ -2791,14 +2791,8 @@
           blackBtn.style.left = `${(index + 1) * whiteWidthPct - blackWidth / 2}%`;
 
           if (sharpInfo && state.optKeyLabels) {
-            if (state.optColors) {
-              const dot = document.createElement('span');
-              dot.className = 'w-2 h-2 rounded-full mb-0.5 ring-1 ring-black/40';
-              dot.style.backgroundColor = NOTE_COLORS[sharpInfo.letter] || '#f59e0b';
-              blackBtn.appendChild(dot);
-            }
             const lbl = document.createElement('span');
-            lbl.className = 'text-[9px] font-bold text-amber-200 leading-none';
+            lbl.className = 'text-[9px] font-bold text-amber-300 leading-none';
             lbl.textContent = sharpInfo.label;
             blackBtn.appendChild(lbl);
           }
