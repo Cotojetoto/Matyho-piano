@@ -593,19 +593,19 @@
             </div>
             <div id="theme-buttons" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
               <button type="button" data-theme="classic" class="theme-btn px-2 py-2 rounded-lg border font-semibold transition">
-                🎹 Klasik<br><span class="text-[10px] opacity-80">Zdarma (0 ★)</span>
+                🎹 Klasik<br><span id="theme-req-classic" class="text-[10px] opacity-80">Zdarma (0 ★)</span>
               </button>
               <button type="button" data-theme="space" class="theme-btn px-2 py-2 rounded-lg border font-semibold transition">
                 🚀 Vesmír<br><span id="theme-req-space" class="text-[10px] opacity-80">Potřeba 6 ★</span>
               </button>
               <button type="button" data-theme="dungeon" class="theme-btn px-2 py-2 rounded-lg border font-semibold transition">
-                🗡️ Podzemí<br><span id="theme-req-dungeon" class="text-[10px] opacity-80">Potřeba 12 ★</span>
+                🗡️ Podzemí<br><span id="theme-req-dungeon" class="text-[10px] opacity-80">Potřeba 14 ★</span>
               </button>
               <button type="button" data-theme="ocean" class="theme-btn px-2 py-2 rounded-lg border font-semibold transition">
-                🌊 Moře<br><span id="theme-req-ocean" class="text-[10px] opacity-80">Potřeba 18 ★</span>
+                🌊 Moře<br><span id="theme-req-ocean" class="text-[10px] opacity-80">Potřeba 22 ★</span>
               </button>
               <button type="button" data-theme="minecraft" class="theme-btn px-2 py-2 rounded-lg border font-semibold transition">
-                ⛏️ Minecraft<br><span id="theme-req-minecraft" class="text-[10px] opacity-80">Potřeba 24 ★</span>
+                ⛏️ Minecraft<br><span id="theme-req-minecraft" class="text-[10px] opacity-80">Potřeba 30 ★</span>
               </button>
             </div>
           </div>
@@ -637,14 +637,14 @@
                   <span>Od noty:</span>
                   <strong id="label-min-note" class="text-white">C</strong>
                 </div>
-                <input id="slider-min-note" type="range" min="0" max="21" value="7" class="w-full cursor-pointer" />
+                <input id="slider-min-note" type="range" min="0" max="24" value="7" class="w-full cursor-pointer" />
               </div>
               <div>
                 <div class="flex justify-between text-xs text-slate-400 mb-1">
                   <span>Do noty:</span>
                   <strong id="label-max-note" class="text-white">E</strong>
                 </div>
-                <input id="slider-max-note" type="range" min="0" max="21" value="9" class="w-full cursor-pointer" />
+                <input id="slider-max-note" type="range" min="0" max="24" value="9" class="w-full cursor-pointer" />
               </div>
             </div>
             <div id="active-notes-list" class="text-[11px] text-slate-400 font-mono">Vybrané noty: C, D, E</div>
@@ -741,14 +741,14 @@
           <div class="help-heading font-bold text-indigo-300">🎛️ Horní lišta: účty, zobrazení, Midi a nastavení</div>
           <p><strong>🎹 (roletka vlevo):</strong> rychle přepíná popisky kláves, režim čistého čtení, skrytí klaviatury, počet oktáv (1 až 4 od C do H), rozsah not nebo nápovědu.</p>
           <p><strong>Přepínač účtu (Maty / Iggy / Peťák / Host):</strong> každý účet má vlastní hvězdičky, rekordy, problémové noty a motiv. Účet <strong>Host</strong> si při umístění v žebříčku musí zapsat vlastní podpis (<em>Host - podpis</em>).</p>
-          <p><strong>⭐ hvězdičky:</strong> ukazují celkový počet získaných hvězdiček aktivního účtu a odemykají nové grafické motivy (6, 12, 18 a 24 ★).</p>
+          <p><strong>⭐ hvězdičky:</strong> ukazují celkový počet získaných hvězdiček aktivního účtu (max. 36 ★ ze 12 skladeb). Odemykají nové skladby (6, 12 a 24 ★) i grafické motivy (<span id="help-theme-reqs">6, 14, 22 a 30 ★</span>).</p>
           <p><strong>🔌 Midi:</strong> připojí externí MIDI klávesnici (v podporovaném prohlížeči přes <em>https://</em>). Hrát lze také na klávesnici na obrazovce nebo na klávesnici počítače (řady <em>A–K</em> a půltóny <em>W, E, T, Y, U</em>).</p>
           <p><strong>⚙️ Nastavení a ❓ Nápověda:</strong> v nastavení upravíš motiv, počet not v cvičení, rozsah not, rychlost, automatické zrychlování, pomůcky a reset postupu; tlačítko <strong>❓</strong> otevře tento přehled.</p>
         </div>
 
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5">
           <div class="help-heading font-bold text-emerald-300">🎯 Písničky, cvičení, problémové noty a žebříček</div>
-          <p><strong>Výběr písničky:</strong> načte vybranou lidovou písničku a automaticky přizpůsobí klaviaturu jejímu rozsahu.</p>
+          <p><strong>Výběr písničky:</strong> načte vybranou skladbu a automaticky přizpůsobí klaviaturu jejímu rozsahu. Od startu jsou volné <em>Pec nám spadla</em>, <em>Skákal pes</em> a <em>Travička zelená</em>; další se odemykají za 6, 12 a 24 ★.</p>
           <p><strong>🎯 Cvičení:</strong> spustí náhodné procvičování not podle zvoleného rozsahu (<em>Od – Do</em>) a cílového počtu not.</p>
           <p><strong>🩹 Problémové:</strong> objeví se, když máš uložené chybné noty, a zaměří trénink hlavně na ně.</p>
           <p><strong>🏆 Žebříček:</strong> zobrazí přehled TOP 3 v hvězdičkách, časovce, rychlosti a nejdelším kombu.</p>
@@ -823,7 +823,10 @@
       { name: 'G5', midi: 79, step: 4,   letter: 'G' },
       { name: 'A5', midi: 81, step: 5,   letter: 'A' },
       { name: 'H5', midi: 83, step: 6,   letter: 'H' },
-      { name: 'C6', midi: 84, step: 7,   letter: 'C' }
+      { name: 'C6', midi: 84, step: 7,   letter: 'C' },
+      { name: 'D6', midi: 86, step: 8,   letter: 'D' },
+      { name: 'E6', midi: 88, step: 9,   letter: 'E' },
+      { name: 'F6', midi: 89, step: 10,  letter: 'F' }
     ];
     const NOTE_BY_NAME = Object.fromEntries(DIATONIC_NOTES.map(n => [n.name, n]));
 
@@ -864,8 +867,9 @@
     }
 
     function getNoteSpec(noteStr) {
-      const isSharp = noteStr.includes('#') || noteStr.includes('♯');
-      const cleanName = noteStr.replace('#', '').replace('♯', '');
+      const raw = String(noteStr || '').trim();
+      const isSharp = raw.includes('#') || raw.includes('♯');
+      const cleanName = raw.replace(/[#♯]/g, '');
       const base = NOTE_BY_NAME[cleanName] || DIATONIC_NOTES[7];
       return isSharp
         ? { ...base, name: base.letter + '♯' + base.name.slice(1), midi: base.midi + 1, sharp: true }
@@ -876,14 +880,49 @@
       return pairs.map(([note, dur = 1]) => ({ note, dur }));
     }
 
+    function parseTokenSongEvents(tokens) {
+      return tokens.map(tok => {
+        const t = String(tok).trim();
+        const isSharp = t.includes('#') || t.includes('♯');
+        const core = t.replace(/[#♯]/g, '');
+        const match = core.match(/^([a-hA-H])(\d*)$/);
+        if (!match) return { note: 'C4', dur: 1 };
+        const [, rawLetter, octSuffix] = match;
+        const letter = rawLetter.toUpperCase();
+        let octave = 4;
+        if (octSuffix === '2') {
+          octave = 5;
+        } else if (octSuffix) {
+          octave = Number(octSuffix);
+        } else if (rawLetter === rawLetter.toLowerCase()) {
+          octave = 3;
+        }
+        const baseName = `${letter}${octave}`;
+        const noteName = isSharp ? `${letter}#${octave}` : baseName;
+        return { note: noteName, dur: 1 };
+      });
+    }
+
     const FOLK_SONGS = [
-      { id: 'pec_nam_spadla', title: 'Pec nám spadla', events: parseSongEvents([['G4',1],['E4',1],['E4',1],['E4',1],['G4',1],['E4',1],['E4',1],['E4',1],['G4',1],['G4',1],['A4',1],['G4',1],['G4',1],['F4',1],['F4',2],['F4',1],['D4',1],['D4',1],['D4',1],['F4',1],['D4',1],['D4',1],['D4',1],['F4',1],['F4',1],['G4',1],['F4',1],['F4',1],['E4',1],['E4',2]]) },
-      { id: 'na_tom_prazskem_moste', title: 'Na pražským mostě', events: parseSongEvents([['G4',1],['G4',1],['G4',1],['G4',1],['C5',1],['G4',2],['E4',1],['E4',1],['E4',1],['E4',1],['G4',1],['E4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['G4',1],['A4',1],['G4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['D4',1],['D4',1],['C4',2]]) },
-      { id: 'vyletela_holubicka', title: 'Vyletěla holubička', events: parseSongEvents([['C4',1],['D4',1],['E4',1],['G4',1],['A4',1],['H4',1],['G4',1],['C5',1],['C5',1],['H4',2],['A4',1],['A4',1],['G4',2],['F4',1],['A4',1],['F4',1],['D4',1],['E4',1],['G4',1],['E4',1],['C4',1],['D4',1],['D4',1],['G4',2]]) },
-      { id: 'pasla_ovecky', title: 'Pásla ovečky', events: parseSongEvents([['G4',1],['F4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['H4',1],['C5',1],['G4',1],['G4',2],['G4',1],['F4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['H4',1],['C5',2]]) },
-      { id: 'travicka_zelena', title: 'Travička zelená', events: parseSongEvents([['E4',1],['E4',1],['F4',1],['G4',1],['G4',1],['E4',2],['F4',1],['F4',1],['D4',1],['D4',1],['G4',1],['G4',1],['E4',1],['E4',2],['E4',1],['E4',1],['F4',1],['G4',1],['G4',1],['E4',2],['F4',1],['F4',1],['D4',1],['D4',1],['C4',1],['E4',1],['C4',2]]) },
-      { id: 'skakal_pes', title: 'Skákal pes', events: parseSongEvents([['G4',1],['G4',1],['E4',1],['G4',1],['G4',1],['E4',1],['G4',1],['G4',1],['A4',1],['G4',1],['G4',1],['F4',2],['F4',1],['F4',1],['D4',1],['F4',1],['F4',1],['D4',1],['F4',1],['F4',1],['G4',1],['F4',1],['F4',1],['E4',2]]) },
-      { id: 'sla_nanynka_do_zeli', title: 'Šla Nanynka do zelí', events: parseSongEvents([['G4',1],['G4',1],['A4',1],['A4',1],['H4',1],['A4',1],['G4',2],['H4',1],['A4',1],['G4',2],['G4',1],['G4',1],['A4',1],['A4',1],['H4',1],['C5',1],['D5',1],['C5',1],['A4',2],['G4',1],['G4',1],['A4',1],['G4',1],['D4',1],['D4',1],['D4',2],['G4',1],['G4',1],['A4',1],['G4',1],['E4',1],['E4',1],['E4',2],['C5',1],['C5',1],['C5',1],['A4',1],['A4',1],['A4',1],['G4',1],['E4',1],['F4',1],['D4',1],['C4',1],['C4',1],['C4',2]]) }
+      // Zdarma od 0 ★ (první 3 volitelné skladby)
+      { id: 'pec_nam_spadla', reqStars: 0, title: 'Pec nám spadla', events: parseSongEvents([['G4',1],['E4',1],['E4',1],['E4',1],['G4',1],['E4',1],['E4',1],['E4',1],['G4',1],['G4',1],['A4',1],['G4',1],['G4',1],['F4',1],['F4',2],['F4',1],['D4',1],['D4',1],['D4',1],['F4',1],['D4',1],['D4',1],['D4',1],['F4',1],['F4',1],['G4',1],['F4',1],['F4',1],['E4',1],['E4',2]]) },
+      { id: 'skakal_pes', reqStars: 0, title: 'Skákal pes', events: parseSongEvents([['G4',1],['G4',1],['E4',1],['G4',1],['G4',1],['E4',1],['G4',1],['G4',1],['A4',1],['G4',1],['G4',1],['F4',2],['F4',1],['F4',1],['D4',1],['F4',1],['F4',1],['D4',1],['F4',1],['F4',1],['G4',1],['F4',1],['F4',1],['E4',2]]) },
+      { id: 'travicka_zelena', reqStars: 0, title: 'Travička zelená', events: parseSongEvents([['E4',1],['E4',1],['F4',1],['G4',1],['G4',1],['E4',2],['F4',1],['F4',1],['D4',1],['D4',1],['G4',1],['G4',1],['E4',1],['E4',2],['E4',1],['E4',1],['F4',1],['G4',1],['G4',1],['E4',2],['F4',1],['F4',1],['D4',1],['D4',1],['C4',1],['E4',1],['C4',2]]) },
+
+      // Odemknou se za 6 ★ (zbývající 4 původní lidovky)
+      { id: 'na_tom_prazskem_moste', reqStars: 6, title: 'Na pražským mostě', events: parseSongEvents([['G4',1],['G4',1],['G4',1],['G4',1],['C5',1],['G4',2],['E4',1],['E4',1],['E4',1],['E4',1],['G4',1],['E4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['G4',1],['A4',1],['G4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['D4',1],['D4',1],['C4',2]]) },
+      { id: 'vyletela_holubicka', reqStars: 6, title: 'Vyletěla holubička', events: parseSongEvents([['C4',1],['D4',1],['E4',1],['G4',1],['A4',1],['H4',1],['G4',1],['C5',1],['C5',1],['H4',2],['A4',1],['A4',1],['G4',2],['F4',1],['A4',1],['F4',1],['D4',1],['E4',1],['G4',1],['E4',1],['C4',1],['D4',1],['D4',1],['G4',2]]) },
+      { id: 'pasla_ovecky', reqStars: 6, title: 'Pásla ovečky', events: parseSongEvents([['G4',1],['F4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['H4',1],['C5',1],['G4',1],['G4',2],['G4',1],['F4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['H4',1],['C5',2]]) },
+      { id: 'sla_nanynka_do_zeli', reqStars: 6, title: 'Šla Nanynka do zelí', events: parseSongEvents([['G4',1],['G4',1],['A4',1],['A4',1],['H4',1],['A4',1],['G4',2],['H4',1],['A4',1],['G4',2],['G4',1],['G4',1],['A4',1],['A4',1],['H4',1],['C5',1],['D5',1],['C5',1],['A4',2],['G4',1],['G4',1],['A4',1],['G4',1],['D4',1],['D4',1],['D4',2],['G4',1],['G4',1],['A4',1],['G4',1],['E4',1],['E4',1],['E4',2],['C5',1],['C5',1],['C5',1],['A4',1],['A4',1],['A4',1],['G4',1],['E4',1],['F4',1],['D4',1],['C4',1],['C4',1],['C4',2]]) },
+
+      // Odemknou se za 12 ★
+      { id: 'rolnicky', reqStars: 12, title: 'Rolničky', events: parseTokenSongEvents(['g','E','D','C','g','a','F','E','D','h','h','F','E','D','G','G','G','A','G','F','D','C','E','E','E','E','E','E','E','G','C','D','E','F','F','F','F','E','E','E','D','D','E','D','G']) },
+      { id: 'stedrej_vecer_nastal', reqStars: 12, title: 'Štedrej večer nastal', events: parseTokenSongEvents(['C','E','F','E','D','C','E','G','G','F','F','A','D','F','F','E','E','G','C','E','F','E','D','C']) },
+      { id: 'hodne_stesti_zdravi', reqStars: 12, title: 'Hodně štěstí, zdraví', events: parseTokenSongEvents(['g','g','a','g','C','h','g','g','a','g','D','C','g','g','G','E','C','C','h','F','F','E','C','D','C']) },
+
+      // Odemknou se za 24 ★
+      { id: 'bella_ciao', reqStars: 24, title: 'Bella Ciao', events: parseTokenSongEvents(['E','A','H','C2','A','E','A','H','C2','A','E','A','H','C2','H','A','C2','H','A','E2','E2','E2','E2','D2','E2','F2','F2','F2','E2','D2','F2','E2','D2','C2','H','E2','C2','H','A']) },
+      { id: 'pedro_pedro', reqStars: 24, title: 'Pedro Pedro', events: parseTokenSongEvents(['E','E','E','E','F','E','G#','A','H','E','E','E','E','E','F','E','E','A','H','C2','E','E','E','E','F','E','G#','A','H','D2','D2','C2','H','A']) }
     ];
 
     const NOTE_COLORS = {
@@ -899,9 +938,9 @@
     const THEMES = {
       classic:   { label: 'Klasik',    reqStars: 0,  staffBg: '#f1f5f9', lineColor: '#64748b', clefColor: '#1e293b', hitLine: 'rgba(99, 102, 241, 0.35)' },
       space:     { label: 'Vesmír',    reqStars: 6,  staffBg: '#121836', lineColor: '#818cf8', clefColor: '#e0e7ff', hitLine: 'rgba(192, 132, 252, 0.55)' },
-      dungeon:   { label: 'Podzemí',   reqStars: 12, staffBg: '#271710', lineColor: '#d97706', clefColor: '#fef3c7', hitLine: 'rgba(251, 146, 60, 0.55)' },
-      ocean:     { label: 'Moře',      reqStars: 18, staffBg: '#0c3552', lineColor: '#38bdf8', clefColor: '#e0f2fe', hitLine: 'rgba(45, 212, 191, 0.55)' },
-      minecraft: { label: 'Minecraft', reqStars: 24, staffBg: '#1f331c', lineColor: '#84cc16', clefColor: '#ecfccb', hitLine: 'rgba(74, 222, 128, 0.6)' }
+      dungeon:   { label: 'Podzemí',   reqStars: 14, staffBg: '#271710', lineColor: '#d97706', clefColor: '#fef3c7', hitLine: 'rgba(251, 146, 60, 0.55)' },
+      ocean:     { label: 'Moře',      reqStars: 22, staffBg: '#0c3552', lineColor: '#38bdf8', clefColor: '#e0f2fe', hitLine: 'rgba(45, 212, 191, 0.55)' },
+      minecraft: { label: 'Minecraft', reqStars: 30, staffBg: '#1f331c', lineColor: '#84cc16', clefColor: '#ecfccb', hitLine: 'rgba(74, 222, 128, 0.6)' }
     };
 
     const THEME_ORDER = ['classic', 'space', 'dungeon', 'ocean', 'minecraft'];
@@ -978,7 +1017,7 @@
       return result;
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v45';
+    const STORAGE_KEY = 'maty_trenazer_v46';
     let state = {
       activeAccount: 'Maty',
       accounts: ensureAccountsStructure({}),
@@ -1059,6 +1098,11 @@
       const prof = state.accounts[accName];
       if (!prof || !prof.stars) return 0;
       return Object.values(prof.stars).reduce((sum, v) => sum + (Number(v) || 0), 0);
+    }
+
+    function isSongUnlocked(song, currentStars = getTotalStars()) {
+      if (!song) return false;
+      return currentStars >= (Number(song.reqStars) || 0);
     }
 
     function qualifiesForTop3(accName, candidateMetrics) {
@@ -1299,6 +1343,11 @@
         setAccountMenuOpen(false);
         if (chosen === state.activeAccount) return;
         state.activeAccount = chosen;
+        const chosenSong = getActiveSong();
+        if (chosenSong && !isSongUnlocked(chosenSong, getAccountStars(chosen))) {
+          state.songId = 'none';
+          setIdleEmptyState('Vyber písničku nebo klikni na Cvičení');
+        }
         saveState();
         renderAccountUI();
         renderTroubleNotesUI();
@@ -1463,7 +1512,7 @@
       return {
         nextKey: null,
         nextLabel: null,
-        reqStars: 24,
+        reqStars: THEMES.minecraft.reqStars,
         missing: 0,
         allUnlocked: true
       };
@@ -1472,7 +1521,7 @@
     function formatNextThemeText(currentStars = getTotalStars()) {
       const info = getNextThemeInfo(currentStars);
       if (info.allUnlocked) {
-        return `🏆 Všechny motivy odemčeny! (${currentStars} / 24 ★)`;
+        return `🏆 Všechny motivy odemčeny! (${currentStars} / ${THEMES.minecraft.reqStars} ★)`;
       }
       const n = info.missing;
       const word = n === 1 ? 'hvězdička' : (n >= 2 && n <= 4 ? 'hvězdičky' : 'hvězdiček');
@@ -1641,10 +1690,17 @@
       document.body.classList.add(`theme-${prof.theme}`);
       document.getElementById('staff-wrapper').style.backgroundColor = (THEMES[prof.theme] || THEMES.classic).staffBg;
 
-      const reqMap = { space: 6, dungeon: 12, ocean: 18, minecraft: 24 };
-      Object.entries(reqMap).forEach(([key, req]) => {
+      const helpReqs = document.getElementById('help-theme-reqs');
+      if (helpReqs) {
+        helpReqs.textContent = `${THEMES.space.reqStars}, ${THEMES.dungeon.reqStars}, ${THEMES.ocean.reqStars} a ${THEMES.minecraft.reqStars} ★`;
+      }
+
+      THEME_ORDER.forEach(key => {
         const el = document.getElementById(`theme-req-${key}`);
-        if (el) el.textContent = total >= req ? `Odemčeno (${req} ★)` : `Potřeba ${req} ★`;
+        const req = THEMES[key].reqStars;
+        if (!el) return;
+        if (req === 0) el.textContent = 'Zdarma (0 ★)';
+        else el.textContent = total >= req ? `Odemčeno (${req} ★)` : `Potřeba ${req} ★`;
       });
 
       document.querySelectorAll('.theme-btn').forEach(btn => {
@@ -1851,6 +1907,13 @@
           setIdleEmptyState('Vyber písničku nebo klikni na Cvičení');
           return;
         }
+        if (song && !isSongUnlocked(song)) {
+          state.songId = 'none';
+          renderSongSelect();
+          saveState();
+          setIdleEmptyState(`🔒 ${song.title} vyžaduje ${song.reqStars} ★ (máš ${getTotalStars()} ★)`);
+          return;
+        }
         exerciseActive = !song && isExercise;
       }
 
@@ -1988,15 +2051,23 @@
       }
 
       const newTotalStars = getTotalStars();
-      let unlockMsg = '';
-      const milestones = [
-        [6, '🚀 Odemčen nový motiv: VESMÍR (v Nastavení)!'],
-        [12, '🗡️ Odemčen nový motiv: PODZEMÍ (v Nastavení)!'],
-        [18, '🌊 Odemčen nový motiv: MOŘE (v Nastavení)!'],
-        [24, '⛏️ Odemčen nový motiv: MINECRAFT (v Nastavení)!']
+      const unlockMsgs = [];
+      const songMilestones = [
+        [6, '🎶 Odemčeny další lidové písničky (6 ★)!'],
+        [12, '🎄 Odemčeny vánoční a novoroční skladby (12 ★)!'],
+        [24, '🔥 Odemčeny skladby Bella Ciao a Pedro Pedro (24 ★)!']
       ];
-      for (const [req, msg] of milestones) {
-        if (prevTotalStars < req && newTotalStars >= req) unlockMsg = msg;
+      for (const [req, msg] of songMilestones) {
+        if (prevTotalStars < req && newTotalStars >= req) unlockMsgs.push(msg);
+      }
+      const themeMilestones = [
+        [THEMES.space.reqStars, '🚀 Odemčen motiv VESMÍR!'],
+        [THEMES.dungeon.reqStars, '🗡️ Odemčen motiv PODZEMÍ!'],
+        [THEMES.ocean.reqStars, '🌊 Odemčen motiv MOŘE!'],
+        [THEMES.minecraft.reqStars, '⛏️ Odemčen motiv MINECRAFT!']
+      ];
+      for (const [req, msg] of themeMilestones) {
+        if (prevTotalStars < req && newTotalStars >= req) unlockMsgs.push(msg);
       }
 
       renderAccountUI();
@@ -2014,7 +2085,7 @@
       document.getElementById('complete-next-level-hint').textContent = formatNextThemeText(newTotalStars);
 
       const unlockEl = document.getElementById('complete-unlock-msg');
-      if (unlockMsg) { unlockEl.textContent = unlockMsg; unlockEl.classList.remove('hidden'); } else unlockEl.classList.add('hidden');
+      if (unlockMsgs.length) { unlockEl.textContent = unlockMsgs.join(' '); unlockEl.classList.remove('hidden'); } else unlockEl.classList.add('hidden');
 
       if (state.activeAccount === 'Host' && hasHostPlacedInTop3()) {
         openMandatoryHostSignatureModal();
@@ -2447,6 +2518,7 @@
 
     function renderSongSelect() {
       const prof = getProfile();
+      const totalStars = getTotalStars();
       const sel = document.getElementById('song-select');
       const cur = state.songId && FOLK_SONGS.some(s => s.id === state.songId) ? state.songId : 'none';
       state.songId = cur;
@@ -2458,30 +2530,48 @@
       sel.appendChild(noneOpt);
 
       FOLK_SONGS.forEach(song => {
+        const unlocked = isSongUnlocked(song, totalStars);
         const st = Number(prof.stars?.[`song_${song.id}`] || 0);
         const opt = document.createElement('option');
         opt.value = song.id;
-        opt.textContent = `${song.title}${formatSongStarsForSelect(st)}`;
+        opt.textContent = unlocked
+          ? `${song.title}${formatSongStarsForSelect(st)}`
+          : `🔒 ${song.title} (${song.reqStars} ★)`;
         sel.appendChild(opt);
       });
       sel.value = cur;
     }
 
     document.getElementById('song-select').addEventListener('change', (e) => {
-      state.songId = e.target.value;
-      const chosenSong = getActiveSong();
-      if (chosenSong) {
-        exerciseActive = false;
-        troubleModeActive = false;
-        fitKeyboardToSong(chosenSong);
-        saveState();
-        renderSongSelect();
-        startSelectedSong();
-      } else {
+      const prevSongId = state.songId;
+      const nextId = e.target.value;
+      if (nextId === 'none') {
+        state.songId = 'none';
         saveState();
         renderSongSelect();
         setIdleEmptyState('Vyber písničku nebo klikni na Cvičení');
+        return;
       }
+
+      const chosenSong = FOLK_SONGS.find(s => s.id === nextId) || null;
+      if (!chosenSong) return;
+
+      const totalStars = getTotalStars();
+      if (!isSongUnlocked(chosenSong, totalStars)) {
+        const missing = chosenSong.reqStars - totalStars;
+        state.songId = prevSongId;
+        renderSongSelect();
+        setFeedback(`🔒 ${chosenSong.title} se odemkne za ${chosenSong.reqStars} ★ (chybí ${missing} ★)`, 'err');
+        return;
+      }
+
+      state.songId = chosenSong.id;
+      exerciseActive = false;
+      troubleModeActive = false;
+      fitKeyboardToSong(chosenSong);
+      saveState();
+      renderSongSelect();
+      startSelectedSong();
     });
 
     function clearSongSelection() {
@@ -2540,6 +2630,10 @@
       btnResetProgress.textContent = 'Resetovat postup';
       btnResetProgress.className = 'shrink-0 px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-700/70 text-xs font-semibold text-rose-200 transition';
       state.accounts[state.activeAccount] = createDefaultProfile();
+      if (getActiveSong() && !isSongUnlocked(getActiveSong(), 0)) {
+        state.songId = 'none';
+        setIdleEmptyState('Vyber písničku nebo klikni na Cvičení');
+      }
       saveState();
       renderAccountUI();
       renderTroubleNotesUI();
