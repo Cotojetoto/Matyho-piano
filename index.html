@@ -73,6 +73,7 @@
       overflow-x: auto;
       overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
     }
 
     .piano-white {
@@ -127,6 +128,13 @@
       transform: translateY(0);
       transition: transform 0.05s linear;
       will-change: transform;
+    }
+    .piano-black.used-sharp {
+      border-color: #f59e0b;
+      box-shadow:
+        0 6px 0 #020617,
+        0 0 10px rgba(245, 158, 11, 0.55),
+        inset 0 1px 2px rgba(255, 255, 255, 0.45);
     }
     .piano-black:active, .piano-black.active-key {
       transform: translateY(4px);
@@ -404,7 +412,7 @@
   <!-- Hlavní obsah -->
   <main class="flex-1 max-w-4xl w-full mx-auto px-2 pt-1.5 flex flex-col gap-1.5">
 
-    <!-- Řádek s výběrem písničky, Cvičení, Problémové a Žebříčkem -->
+    <!-- Řádek s výběrem písničky, ukázkou, Cvičení, Problémové a Žebříčkem -->
     <div id="controls-row" class="flex flex-wrap items-center justify-between gap-1.5 w-full">
       <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
         <div class="flex items-center bg-gradient-to-r from-amber-500/20 via-slate-900 to-slate-900 border-2 border-amber-400/80 rounded-xl px-1.5 py-1 shadow-md shadow-amber-500/10 min-w-[160px] flex-1 max-w-[260px] sm:max-w-[330px]">
@@ -412,6 +420,16 @@
             <option value="none">Vyber písničku…</option>
           </select>
         </div>
+
+        <button
+          type="button"
+          id="btn-preview-song"
+          title="Přehrát ukázku vybrané písničky"
+          class="hidden px-2 py-1.5 rounded-xl bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-400/60 text-cyan-200 text-[11px] font-bold items-center gap-1 transition whitespace-nowrap shrink-0"
+        >
+          <span id="preview-icon">🔊</span>
+          <span id="preview-label">Ukázka</span>
+        </button>
 
         <button
           type="button"
@@ -684,6 +702,23 @@
             </label>
           </div>
 
+          <!-- Záloha / Export a Import postupu -->
+          <div class="bg-slate-950 border border-indigo-900/60 rounded-xl p-3 flex flex-col gap-2">
+            <div>
+              <div class="text-xs font-semibold text-indigo-300">💾 Záloha a přenos postupu (všechny účty)</div>
+              <div class="text-[11px] text-slate-400">Ulož hvězdičky a žebříček do souboru JSON a nahraj je na jiném zařízení.</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-export-data" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/60 text-xs font-semibold text-indigo-100 transition">
+                ⬇️ Uložit zálohu (JSON)
+              </button>
+              <button id="btn-import-data" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/60 text-xs font-semibold text-emerald-100 transition">
+                ⬆️ Načíst zálohu
+              </button>
+              <input id="import-file-input" type="file" accept="application/json,.json" class="hidden" />
+            </div>
+          </div>
+
           <div class="bg-slate-950 border border-rose-950/70 rounded-xl p-3 flex items-center justify-between gap-3">
             <div>
               <div class="text-xs font-semibold text-rose-300">🗑️ Resetovat postup aktivního účtu</div>
@@ -722,7 +757,7 @@
           </label>
           <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
             <span>♯ Půltóny (křížky)</span>
-            <input id="opt-accidentals" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+            <input id="opt-accidentals" type="checkbox" />
           </label>
         </div>
       </div>
@@ -747,14 +782,15 @@
           <div class="help-heading font-bold text-indigo-300">🎛️ Horní lišta: účty, zobrazení, Midi a nastavení</div>
           <p><strong>🎹 (roletka vlevo):</strong> rychle přepíná popisky kláves, režim čistého čtení, skrytí klaviatury, počet oktáv (1 až 4 od C do H), rozsah not nebo nápovědu.</p>
           <p><strong>Přepínač účtu (Maty / Iggy / Peťák / Host):</strong> každý účet má vlastní hvězdičky, rekordy, problémové noty a motiv. Účet <strong>Host</strong> si při umístění v žebříčku musí zapsat vlastní podpis (<em>Host - podpis</em>).</p>
-          <p><strong>⭐ hvězdičky:</strong> ukazují celkový počet získaných hvězdiček aktivního účtu (max. 36 ★ ze 12 skladeb). Odemykají nové skladby (6, 12 a 24 ★) i grafické motivy (<span id="help-theme-reqs">6, 14, 22 a 30 ★</span>).</p>
-          <p><strong>🔌 Midi:</strong> připojí externí MIDI klávesnici (v podporovaném prohlížeči přes <em>https://</em>). Hrát lze také na dotykové klaviatuře na obrazovce (na úzkém mobilu ji lze při více oktávách posouvat do stran) nebo na klávesnici počítače (řady <em>A–K</em> a půltóny <em>W, E, T, Y, U</em>).</p>
-          <p><strong>⚙️ Nastavení a ❓ Nápověda:</strong> v nastavení upravíš motiv, počet not v cvičení, rozsah not, rychlost (5–160), automatické zrychlování, pomůcky (včetně zapamatování odpočtu 3–2–1) a reset postupu; tlačítko <strong>❓</strong> otevře tento přehled.</p>
+          <p><strong>⭐ hvězdičky:</strong> ukazují celkový počet získaných hvězdiček aktivního účtu (max. 42 ★ – 13 skladeb + Cvičení). Odemykají nové skladby (6, 12 a 24 ★) i grafické motivy (<span id="help-theme-reqs">6, 14, 22 a 30 ★</span>).</p>
+          <p><strong>🔌 Midi:</strong> připojí externí MIDI klávesnici (v podporovaném prohlížeči přes <em>https://</em>). Hrát lze také na dotykové klaviatuře na obrazovce (na úzkém mobilu se při více klávesách sama posouvá na aktuální notu a lze ji i posouvat prstem) nebo na klávesnici počítače (řady <em>A–K</em> a půltóny <em>W, E, T, Y, U</em>).</p>
+          <p><strong>⚙️ Nastavení a 💾 Záloha:</strong> v nastavení upravíš motiv, počet not v cvičení, rozsah not, rychlost (5–160), automatické zrychlování, pomůcky, <strong>uložení/načtení zálohy JSON</strong> pro přenos postupu mezi zařízeními a reset postupu.</p>
         </div>
 
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5">
-          <div class="help-heading font-bold text-emerald-300">🎯 Písničky, cvičení, problémové noty a žebříček</div>
-          <p><strong>Výběr písničky:</strong> načte vybranou skladbu a automaticky přizpůsobí klaviaturu jejímu rozsahu. Od startu jsou volné <em>Pec nám spadla</em>, <em>Skákal pes</em> a <em>Travička zelená</em>; další se odemykají za 6, 12 a 24 ★.</p>
+          <div class="help-heading font-bold text-emerald-300">🎯 Písničky, ukázka, cvičení a žebříček</div>
+          <p><strong>Výběr písničky:</strong> načte skladbu a zobrazí na klaviatuře přesně jen rozsah použitých not (od nejnižší po nejvyšší). Pokud skladba obsahuje křížky (♯), vyznačí je i na příslušných černých klávesách. Od startu jsou volné <em>Pec nám spadla</em>, <em>Skákal pes</em> a <em>Travička zelená</em>; další se odemykají za 6, 12 a 24 ★ (včetně <em>Bella Ciao</em>, <em>Pedro Pedro</em> a <em>Liquido – Narcotic</em>).</p>
+          <p><strong>🔊 Ukázka:</strong> objeví se po výběru písničky a přehraje její melodii se zvýrazněním kláves. Opětovným kliknutím se zastaví.</p>
           <p><strong>🎯 Cvičení:</strong> spustí náhodné procvičování not podle zvoleného rozsahu (<em>Od – Do</em>) a cílového počtu not.</p>
           <p><strong>🩹 Problémové:</strong> objeví se, když máš uložené chybné noty, a zaměří trénink hlavně na ně.</p>
           <p><strong>🏆 Žebříček:</strong> zobrazí přehled TOP 3 v hvězdičkách, časovce, rychlosti a nejdelším kombu.</p>
@@ -928,7 +964,8 @@
 
       // Odemknou se za 24 ★
       { id: 'bella_ciao', reqStars: 24, title: 'Bella Ciao', events: parseTokenSongEvents(['E','A','H','C2','A','E','A','H','C2','A','E','A','H','C2','H','A','C2','H','A','E2','E2','E2','E2','D2','E2','F2','F2','F2','E2','D2','F2','E2','D2','C2','H','E2','C2','H','A']) },
-      { id: 'pedro_pedro', reqStars: 24, title: 'Pedro Pedro', events: parseTokenSongEvents(['E','E','E','E','F','E','G#','A','H','E','E','E','E','E','F','E','E','A','H','C2','E','E','E','E','F','E','G#','A','H','D2','D2','C2','H','A']) }
+      { id: 'pedro_pedro', reqStars: 24, title: 'Pedro Pedro', events: parseTokenSongEvents(['E','E','E','E','F','E','G#','A','H','E','E','E','E','E','F','E','E','A','H','C2','E','E','E','E','F','E','G#','A','H','D2','D2','C2','H','A']) },
+      { id: 'liquido_narcotic', reqStars: 24, title: 'Liquido – Narcotic', events: parseTokenSongEvents(['E','D','E','D','E','D','E','D','F','E','F','E','F','E','F','G','A','G','A','G','A','G','A','G','E','D','E','D','E','F','C']) }
     ];
 
     const NOTE_COLORS = {
@@ -1347,10 +1384,12 @@
         const chosen = btn.dataset.account;
         setAccountMenuOpen(false);
         if (chosen === state.activeAccount) return;
+        stopSongPreview();
         state.activeAccount = chosen;
         const chosenSong = getActiveSong();
         if (chosenSong && !isSongUnlocked(chosenSong, getAccountStars(chosen))) {
           state.songId = 'none';
+          customSongRange = null;
           setIdleEmptyState('Vyber písničku nebo klikni na Cvičení');
         }
         saveState();
@@ -1358,6 +1397,8 @@
         renderTroubleNotesUI();
         applyThemeUI();
         renderSongSelect();
+        updatePreviewButtonUI();
+        renderPiano();
         updateStatsUI();
         setFeedback(`Přepnuto na účet ${state.activeAccount}`, 'neutral');
       });
@@ -1466,6 +1507,7 @@
     }
 
     document.getElementById('btn-cycle-octaves').addEventListener('click', () => {
+      customSongRange = null;
       const nextCount = (state.visibleOctaves % MAX_VISIBLE_OCTAVES) + 1;
       state.visibleOctaves = nextCount;
       const maxStart = Math.max(MIN_OCTAVE, MAX_OCTAVE - nextCount + 1);
@@ -1540,6 +1582,7 @@
     let exerciseActive = false;
     let troubleModeActive = false;
     let timedInfiniteQueue = [];
+    let customSongRange = null; // { minDiatonicMidi, maxDiatonicMidi, usedSharps: Map<midi, {letter, label}> }
 
     function getCurrentGoalCount() {
       if (state.mode === 'timed') return Math.max(state.goalNotes, 60);
@@ -1554,6 +1597,79 @@
     let levelLocked = true, currentSpeed = state.bpm, timeLeft = 60, timerInterval = null;
     let lastGeneratedMidi = null, lastFrameTime = performance.now();
     let countdownTimer = null, countdownActive = false;
+
+    // Ukázka (Preview) písničky
+    let previewTimers = [];
+    let previewPlaying = false;
+
+    function stopSongPreview() {
+      previewTimers.forEach(t => clearTimeout(t));
+      previewTimers = [];
+      previewPlaying = false;
+      updatePreviewButtonUI();
+    }
+
+    function updatePreviewButtonUI() {
+      const btn = document.getElementById('btn-preview-song');
+      const icon = document.getElementById('preview-icon');
+      const lbl = document.getElementById('preview-label');
+      const song = getActiveSong();
+      if (!btn || !icon || !lbl) return;
+      if (!song) {
+        btn.classList.add('hidden');
+        btn.classList.remove('flex');
+        return;
+      }
+      btn.classList.remove('hidden');
+      btn.classList.add('flex');
+      if (previewPlaying) {
+        icon.textContent = '⏹️';
+        lbl.textContent = 'Stop';
+        btn.className = 'px-2 py-1.5 rounded-xl bg-rose-600/30 hover:bg-rose-600/45 border border-rose-400/70 text-rose-100 text-[11px] font-bold flex items-center gap-1 transition whitespace-nowrap shrink-0';
+      } else {
+        icon.textContent = '🔊';
+        lbl.textContent = 'Ukázka';
+        btn.className = 'px-2 py-1.5 rounded-xl bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-400/60 text-cyan-200 text-[11px] font-bold flex items-center gap-1 transition whitespace-nowrap shrink-0';
+      }
+    }
+
+    function toggleSongPreview() {
+      const song = getActiveSong();
+      if (!song) return;
+      if (previewPlaying) {
+        stopSongPreview();
+        setFeedback(`${song.title} – ukázka zastavena`, 'neutral');
+        return;
+      }
+      stopSongPreview();
+      previewPlaying = true;
+      updatePreviewButtonUI();
+      setFeedback(`🔊 Přehrávám ukázku: ${song.title}`, 'neutral');
+
+      let offsetMs = 0;
+      const baseMs = Math.max(240, Math.min(480, Math.round(60000 / Math.max(60, state.bpm))));
+      song.events.forEach((ev, idx) => {
+        const spec = getNoteSpec(ev.note);
+        const durMs = (ev.dur || 1) * baseMs;
+        const t = setTimeout(() => {
+          playPianoTone(spec.midi);
+          highlightKey(spec.midi, 'active');
+          scrollPianoToMidi(spec.midi);
+          if (idx === song.events.length - 1) {
+            const endT = setTimeout(() => {
+              previewPlaying = false;
+              updatePreviewButtonUI();
+              setFeedback(`${song.title} – zahraj notu na hrací čáře`, 'neutral');
+            }, durMs + 120);
+            previewTimers.push(endT);
+          }
+        }, offsetMs);
+        previewTimers.push(t);
+        offsetMs += durMs;
+      });
+    }
+
+    document.getElementById('btn-preview-song').addEventListener('click', toggleSongPreview);
 
     function clearCountdown() {
       clearInterval(countdownTimer);
@@ -1849,29 +1965,66 @@
       }
     }
 
+    // Přesný rozsah klaviatury podle použitých not ve skladbě (včetně křížků na černých klávesách)
     function fitKeyboardToSong(song) {
-      if (!song || !song.events || !song.events.length) return;
-      let minMidi = Infinity, maxMidi = -Infinity;
+      if (!song || !song.events || !song.events.length) {
+        customSongRange = null;
+        renderPiano();
+        return;
+      }
+      let minIdx = Infinity, maxIdx = -Infinity;
+      const usedSharps = new Map();
+
       for (const ev of song.events) {
         const spec = getNoteSpec(ev.note);
-        if (spec && typeof spec.midi === 'number') {
-          minMidi = Math.min(minMidi, spec.midi);
-          maxMidi = Math.max(maxMidi, spec.midi);
+        if (!spec || typeof spec.midi !== 'number') continue;
+        const baseName = `${spec.letter}${Math.floor((spec.sharp ? spec.midi - 1 : spec.midi) / 12) - 1}`;
+        const diatIdx = DIATONIC_NOTES.findIndex(n => n.name === baseName);
+        if (diatIdx !== -1) {
+          minIdx = Math.min(minIdx, diatIdx);
+          maxIdx = Math.max(maxIdx, spec.sharp ? Math.min(DIATONIC_NOTES.length - 1, diatIdx + 1) : diatIdx);
+        }
+        if (spec.sharp) {
+          usedSharps.set(spec.midi, {
+            letter: spec.letter,
+            label: formatNoteLabel(spec)
+          });
         }
       }
-      if (!Number.isFinite(minMidi) || !Number.isFinite(maxMidi)) return;
-      const lowOct = Math.max(MIN_OCTAVE, Math.min(MAX_OCTAVE, Math.floor(minMidi / 12) - 1));
-      const highOct = Math.max(lowOct, Math.min(MAX_OCTAVE, Math.floor(maxMidi / 12) - 1));
-      const neededSpan = Math.min(MAX_VISIBLE_OCTAVES, Math.max(1, highOct - lowOct + 1));
-      const startOct = Math.max(MIN_OCTAVE, Math.min(MAX_OCTAVE - neededSpan + 1, lowOct));
-      state.visibleOctaves = neededSpan;
-      state.startOctave = startOct;
-      saveState();
-      applyOctaveCycleUI();
+
+      if (!Number.isFinite(minIdx) || !Number.isFinite(maxIdx)) {
+        customSongRange = null;
+        renderPiano();
+        return;
+      }
+
+      customSongRange = {
+        minDiatonicIdx: Math.max(0, minIdx),
+        maxDiatonicIdx: Math.min(DIATONIC_NOTES.length - 1, maxIdx),
+        usedSharps
+      };
       renderPiano();
     }
 
+    function scrollPianoToMidi(midi) {
+      const container = document.getElementById('piano-container');
+      const el = keyElements.get(midi);
+      if (!container || !el) return;
+      if (container.scrollWidth <= container.clientWidth + 4) return;
+      const elLeft = el.offsetLeft;
+      const elRight = elLeft + el.offsetWidth;
+      const viewLeft = container.scrollLeft;
+      const viewRight = viewLeft + container.clientWidth;
+      if (elLeft < viewLeft + 16 || elRight > viewRight - 16) {
+        container.scrollTo({
+          left: Math.max(0, elLeft - container.clientWidth / 2 + el.offsetWidth / 2),
+          behavior: 'smooth'
+        });
+      }
+    }
+
     function setIdleEmptyState(message = 'Vyber písničku nebo klikni na Cvičení') {
+      stopSongPreview();
       clearCountdown();
       clearInterval(timerInterval);
       exerciseActive = false;
@@ -1891,6 +2044,7 @@
     }
 
     function startSession(isExercise = false, isTrouble = false) {
+      stopSongPreview();
       const song = getActiveSong();
       if (isTrouble) {
         const entries = getTroubleEntries();
@@ -1900,7 +2054,10 @@
         }
         if (state.songId !== 'none') {
           state.songId = 'none';
+          customSongRange = null;
           renderSongSelect();
+          updatePreviewButtonUI();
+          renderPiano();
           saveState();
         }
         troubleModeActive = true;
@@ -1913,7 +2070,10 @@
         }
         if (song && !isSongUnlocked(song)) {
           state.songId = 'none';
+          customSongRange = null;
           renderSongSelect();
+          updatePreviewButtonUI();
+          renderPiano();
           saveState();
           setIdleEmptyState(`🔒 ${song.title} vyžaduje ${song.reqStars} ★ (máš ${getTotalStars()} ★)`);
           return;
@@ -1957,6 +2117,7 @@
       }
 
       updateStatsUI();
+      if (activeNotes.length > 0) scrollPianoToMidi(activeNotes[0].midi);
 
       const announceReady = () => {
         if (state.mode === 'timed') {
@@ -1985,7 +2146,10 @@
     function startExercise() {
       if (state.songId !== 'none') {
         state.songId = 'none';
+        customSongRange = null;
         renderSongSelect();
+        updatePreviewButtonUI();
+        renderPiano();
         saveState();
       }
       startSession(true, false);
@@ -2025,6 +2189,7 @@
     }
 
     function finishLevel(fromTimer = false) {
+      stopSongPreview();
       clearCountdown();
       clearInterval(timerInterval);
       levelLocked = true;
@@ -2059,7 +2224,7 @@
       const songMilestones = [
         [6, '🎶 Odemčeny další lidové písničky (6 ★)!'],
         [12, '🎄 Odemčeny vánoční a novoroční skladby (12 ★)!'],
-        [24, '🔥 Odemčeny skladby Bella Ciao a Pedro Pedro (24 ★)!']
+        [24, '🔥 Odemčeny skladby Bella Ciao, Pedro Pedro a Narcotic (24 ★)!']
       ];
       for (const [req, msg] of songMilestones) {
         if (prevTotalStars < req && newTotalStars >= req) unlockMsgs.push(msg);
@@ -2103,16 +2268,21 @@
     function handleNoteInput(midi) {
       playPianoTone(midi);
       highlightKey(midi, 'active');
-      const minVisibleMidi = (state.startOctave + 1) * 12;
-      const maxVisibleMidi = (state.startOctave + state.visibleOctaves) * 12 + 11;
-      const maxStartOct = Math.max(MIN_OCTAVE, MAX_OCTAVE - state.visibleOctaves + 1);
-      if (midi < minVisibleMidi || midi > maxVisibleMidi) {
-        const noteOctave = Math.max(MIN_OCTAVE, Math.min(MAX_OCTAVE, Math.floor(midi / 12) - 1));
-        state.startOctave = midi > maxVisibleMidi
-          ? Math.max(MIN_OCTAVE, Math.min(maxStartOct, noteOctave - state.visibleOctaves + 1))
-          : Math.max(MIN_OCTAVE, Math.min(maxStartOct, noteOctave));
-        renderPiano();
+
+      // Pokud se nepoužívá přesný rozsah skladby, případně posuneme celé oktávy
+      if (!customSongRange) {
+        const minVisibleMidi = (state.startOctave + 1) * 12;
+        const maxVisibleMidi = (state.startOctave + state.visibleOctaves) * 12 + 11;
+        const maxStartOct = Math.max(MIN_OCTAVE, MAX_OCTAVE - state.visibleOctaves + 1);
+        if (midi < minVisibleMidi || midi > maxVisibleMidi) {
+          const noteOctave = Math.max(MIN_OCTAVE, Math.min(MAX_OCTAVE, Math.floor(midi / 12) - 1));
+          state.startOctave = midi > maxVisibleMidi
+            ? Math.max(MIN_OCTAVE, Math.min(maxStartOct, noteOctave - state.visibleOctaves + 1))
+            : Math.max(MIN_OCTAVE, Math.min(maxStartOct, noteOctave));
+          renderPiano();
+        }
       }
+
       if (levelLocked || countdownActive || !activeNotes.length) return;
       const target = activeNotes[0], goal = getCurrentGoalCount();
       const targetLabel = formatNoteLabel(target);
@@ -2153,6 +2323,8 @@
           return;
         }
         appendNextNoteIfNeeded();
+        if (activeNotes.length > 0) scrollPianoToMidi(activeNotes[0].midi);
+
         if (acceleratedNow) setFeedback(`⚡ 10 not! Rychlost +5 → ${currentSpeed} (${completedInLevel}/${goal})`, 'accel');
         else if (target.isBoss) setFeedback('👑 Poslední nota trefena!', 'ok');
         else setFeedback(`Správně: ${targetLabel} (${completedInLevel}/${goal})`, 'ok');
@@ -2291,6 +2463,7 @@
           const missedLabel = formatNoteLabel(missed);
           setFeedback(`Utekla nota ${missedLabel}!`, 'err');
           appendNextNoteIfNeeded();
+          if (activeNotes.length > 0) scrollPianoToMidi(activeNotes[0].midi);
         }
       }
 
@@ -2413,27 +2586,47 @@
     function renderPiano() {
       pianoContainer.innerHTML = '';
       keyElements.clear();
-      state.visibleOctaves = clampOctaveCount(state.visibleOctaves);
-      const maxStartOct = Math.max(MIN_OCTAVE, MAX_OCTAVE - state.visibleOctaves + 1);
-      state.startOctave = Math.max(MIN_OCTAVE, Math.min(maxStartOct, state.startOctave));
-      const whitePattern = [
-        { letter: 'C', offset: 0, blackOffset: 1 }, { letter: 'D', offset: 2, blackOffset: 3 },
-        { letter: 'E', offset: 4, blackOffset: null }, { letter: 'F', offset: 5, blackOffset: 6 },
-        { letter: 'G', offset: 7, blackOffset: 8 }, { letter: 'A', offset: 9, blackOffset: 10 },
-        { letter: 'H', offset: 11, blackOffset: null }
-      ];
       const whiteKeys = [];
-      for (let oct = 0; oct < state.visibleOctaves; oct++) {
-        const currentOct = state.startOctave + oct;
-        whitePattern.forEach(item => whiteKeys.push({
-          midi: (currentOct + 1) * 12 + item.offset,
-          label: formatKeyLabel(item.letter, currentOct),
-          letter: item.letter,
-          blackMidi: item.blackOffset !== null ? (currentOct + 1) * 12 + item.blackOffset : null
-        }));
+      let usedSharpsMap = new Map();
+
+      if (customSongRange) {
+        usedSharpsMap = customSongRange.usedSharps || new Map();
+        for (let i = customSongRange.minDiatonicIdx; i <= customSongRange.maxDiatonicIdx; i++) {
+          const dn = DIATONIC_NOTES[i];
+          const oct = Math.floor(dn.midi / 12) - 1;
+          const hasSharp = dn.letter !== 'E' && dn.letter !== 'H';
+          whiteKeys.push({
+            midi: dn.midi,
+            label: formatKeyLabel(dn.letter, oct),
+            letter: dn.letter,
+            blackMidi: hasSharp ? dn.midi + 1 : null
+          });
+        }
+      } else {
+        state.visibleOctaves = clampOctaveCount(state.visibleOctaves);
+        const maxStartOct = Math.max(MIN_OCTAVE, MAX_OCTAVE - state.visibleOctaves + 1);
+        state.startOctave = Math.max(MIN_OCTAVE, Math.min(maxStartOct, state.startOctave));
+        const whitePattern = [
+          { letter: 'C', offset: 0, blackOffset: 1 }, { letter: 'D', offset: 2, blackOffset: 3 },
+          { letter: 'E', offset: 4, blackOffset: null }, { letter: 'F', offset: 5, blackOffset: 6 },
+          { letter: 'G', offset: 7, blackOffset: 8 }, { letter: 'A', offset: 9, blackOffset: 10 },
+          { letter: 'H', offset: 11, blackOffset: null }
+        ];
+        for (let oct = 0; oct < state.visibleOctaves; oct++) {
+          const currentOct = state.startOctave + oct;
+          whitePattern.forEach(item => whiteKeys.push({
+            midi: (currentOct + 1) * 12 + item.offset,
+            label: formatKeyLabel(item.letter, currentOct),
+            letter: item.letter,
+            blackMidi: item.blackOffset !== null ? (currentOct + 1) * 12 + item.blackOffset : null
+          }));
+        }
       }
 
-      const totalWhite = whiteKeys.length, whiteWidthPct = 100 / totalWhite, showCompactLabels = state.visibleOctaves >= 4;
+      const totalWhite = whiteKeys.length;
+      if (totalWhite === 0) return;
+      const whiteWidthPct = 100 / totalWhite;
+      const showCompactLabels = totalWhite >= 22;
       const whiteWrapper = document.createElement('div');
       whiteWrapper.className = 'relative w-full h-full flex gap-[2px]';
       whiteWrapper.style.minWidth = `${totalWhite * 34}px`;
@@ -2461,12 +2654,27 @@
         keyElements.set(wk.midi, btn);
 
         if (wk.blackMidi !== null && index < totalWhite - 1) {
+          const sharpInfo = usedSharpsMap.get(wk.blackMidi);
           const blackBtn = document.createElement('button');
           blackBtn.type = 'button';
-          blackBtn.className = 'piano-black top-0 h-[58%] focus:outline-none';
+          blackBtn.className = `piano-black top-0 h-[58%] focus:outline-none flex flex-col justify-end items-center pb-1.5 ${sharpInfo ? 'used-sharp' : ''}`;
           const blackWidth = whiteWidthPct * 0.62;
           blackBtn.style.width = `${blackWidth}%`;
           blackBtn.style.left = `${(index + 1) * whiteWidthPct - blackWidth / 2}%`;
+
+          if (sharpInfo && state.optKeyLabels) {
+            if (state.optColors) {
+              const dot = document.createElement('span');
+              dot.className = 'w-2 h-2 rounded-full mb-0.5 ring-1 ring-black/40';
+              dot.style.backgroundColor = NOTE_COLORS[sharpInfo.letter] || '#f59e0b';
+              blackBtn.appendChild(dot);
+            }
+            const lbl = document.createElement('span');
+            lbl.className = 'text-[9px] font-bold text-amber-200 leading-none';
+            lbl.textContent = sharpInfo.label;
+            blackBtn.appendChild(lbl);
+          }
+
           blackBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); handleNoteInput(wk.blackMidi); });
           whiteWrapper.appendChild(blackBtn);
           keyElements.set(wk.blackMidi, blackBtn);
@@ -2548,12 +2756,16 @@
     }
 
     document.getElementById('song-select').addEventListener('change', (e) => {
+      stopSongPreview();
       const prevSongId = state.songId;
       const nextId = e.target.value;
       if (nextId === 'none') {
         state.songId = 'none';
+        customSongRange = null;
         saveState();
         renderSongSelect();
+        updatePreviewButtonUI();
+        renderPiano();
         setIdleEmptyState('Vyber písničku nebo klikni na Cvičení');
         return;
       }
@@ -2576,13 +2788,17 @@
       fitKeyboardToSong(chosenSong);
       saveState();
       renderSongSelect();
+      updatePreviewButtonUI();
       startSelectedSong();
     });
 
     function clearSongSelection() {
       if (state.songId !== 'none') {
         state.songId = 'none';
+        customSongRange = null;
         renderSongSelect();
+        updatePreviewButtonUI();
+        renderPiano();
         setIdleEmptyState('Vyber písničku nebo klikni na Cvičení');
       }
     }
@@ -2615,6 +2831,61 @@
       });
     });
 
+    // Export / Import zálohy postupu (JSON)
+    document.getElementById('btn-export-data').addEventListener('click', () => {
+      try {
+        const payload = {
+          app: 'maty_trenazer',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          accounts: state.accounts
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `maty_trenazer_zaloha_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        setFeedback('⬇️ Záloha uložena do souboru JSON.', 'ok');
+      } catch (e) {
+        setFeedback('Nepodařilo se uložit zálohu.', 'err');
+      }
+    });
+
+    const importFileInput = document.getElementById('import-file-input');
+    document.getElementById('btn-import-data').addEventListener('click', () => importFileInput.click());
+    importFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (!parsed || typeof parsed !== 'object' || !parsed.accounts) {
+            setFeedback('Neplatný soubor zálohy.', 'err');
+            return;
+          }
+          state.accounts = ensureAccountsStructure(parsed.accounts);
+          saveState();
+          renderAccountUI();
+          renderTroubleNotesUI();
+          applyThemeUI();
+          renderSongSelect();
+          updateStatsUI();
+          renderLeaderboardBody();
+          setFeedback('✅ Záloha byla úspěšně načtena!', 'ok');
+        } catch (err) {
+          setFeedback('Chyba při čtení souboru zálohy.', 'err');
+        } finally {
+          importFileInput.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+
     let resetConfirmTimer = null;
     const btnResetProgress = document.getElementById('btn-reset-progress');
     btnResetProgress.addEventListener('click', () => {
@@ -2637,6 +2908,9 @@
       state.accounts[state.activeAccount] = createDefaultProfile();
       if (getActiveSong() && !isSongUnlocked(getActiveSong(), 0)) {
         state.songId = 'none';
+        customSongRange = null;
+        renderPiano();
+        updatePreviewButtonUI();
         setIdleEmptyState('Vyber písničku nebo klikni na Cvičení');
       }
       saveState();
@@ -2825,6 +3099,7 @@
 
     try {
       state.songId = 'none';
+      customSongRange = null;
       exerciseActive = false;
       troubleModeActive = false;
       renderAccountUI();
@@ -2836,6 +3111,7 @@
       resizeCanvas();
       syncRangeSlidersUI();
       renderSongSelect();
+      updatePreviewButtonUI();
       applyThemeUI();
       renderPiano();
       setMode(state.mode);
