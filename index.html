@@ -368,7 +368,7 @@
   <!-- Hlavní obsah -->
   <main class="flex-1 max-w-4xl w-full mx-auto px-2 pt-1.5 flex flex-col gap-1.5">
 
-    <!-- Řádek s výběrem písničky, Cvičení, Problémové a Žebříčkem (kombo je nad osnovou) -->
+    <!-- Řádek s výběrem písničky, Cvičení, Problémové a Žebříčkem -->
     <div id="controls-row" class="flex items-center justify-between gap-1.5 w-full">
       <div class="flex items-center gap-1.5 min-w-0 flex-1">
         <div class="flex items-center bg-slate-900 border-2 border-amber-500/50 rounded-xl px-1 py-0.5 shadow-sm min-w-0 max-w-[235px] sm:max-w-[325px]">
@@ -440,10 +440,18 @@
         </div>
       </div>
 
-      <div class="flex bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[11px] sm:text-xs">
-        <button type="button" data-mode="wait" class="mode-btn px-1.5 sm:px-2 py-0.5 rounded-md font-medium bg-indigo-600 text-white transition whitespace-nowrap">Čekat</button>
-        <button type="button" data-mode="flow" class="mode-btn px-1.5 sm:px-2 py-0.5 rounded-md font-medium text-slate-400 hover:text-white transition whitespace-nowrap">Plynulý</button>
-        <button type="button" data-mode="timed" class="mode-btn px-1.5 sm:px-2 py-0.5 rounded-md font-medium text-slate-400 hover:text-white transition whitespace-nowrap">60s</button>
+      <!-- Vlevo režimy Čekat / Plynulý / 60s, vpravo na stejném řádku Kombo -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[11px] sm:text-xs">
+          <button type="button" data-mode="wait" class="mode-btn px-1.5 sm:px-2 py-0.5 rounded-md font-medium bg-indigo-600 text-white transition whitespace-nowrap">Čekat</button>
+          <button type="button" data-mode="flow" class="mode-btn px-1.5 sm:px-2 py-0.5 rounded-md font-medium text-slate-400 hover:text-white transition whitespace-nowrap">Plynulý</button>
+          <button type="button" data-mode="timed" class="mode-btn px-1.5 sm:px-2 py-0.5 rounded-md font-medium text-slate-400 hover:text-white transition whitespace-nowrap">60s</button>
+        </div>
+
+        <div id="combo-badge" class="relative px-2.5 py-0.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 flex items-center gap-1.5 transition whitespace-nowrap">
+          <span id="combo-icon">✨</span>
+          <span id="combo-text">Kombo: 0×</span>
+        </div>
       </div>
     </div>
 
@@ -451,28 +459,14 @@
       <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-150" style="width: 0%;"></div>
     </div>
 
-    <!-- Horní lišta nad notovou osnovou: Kombo vlevo, zpět/klíč vpravo -->
-    <div id="above-staff-bar" class="flex items-center justify-between gap-2 px-0.5">
-      <div id="combo-badge" class="relative px-2.5 py-0.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 flex items-center gap-1.5 transition whitespace-nowrap">
-        <span id="combo-icon">✨</span>
-        <span id="combo-text">Kombo: 0×</span>
-      </div>
-
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="exit-reading-btn" title="Ukončit čistou obrazovku pro čtení" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800/90 hover:bg-slate-700 text-cyan-200 border border-slate-600 shadow transition">
-          📖 Zpět
-        </button>
-        <span id="clef-badge" class="pointer-events-none px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-800 text-slate-200 border border-slate-700">
-          Houslový klíč
-        </span>
-      </div>
-    </div>
-
     <div id="staff-wrapper" class="relative rounded-2xl border-2 border-slate-700 shadow-2xl overflow-hidden transition-colors duration-300 bg-slate-100">
       <div class="absolute top-1.5 left-3 right-3 flex justify-between items-center z-10 gap-2 pointer-events-none">
         <span id="feedback-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800/85 text-white shadow truncate">
           Vyber písničku nebo klikni na Cvičení
         </span>
+        <button type="button" id="exit-reading-btn" title="Ukončit čistou obrazovku pro čtení" class="pointer-events-auto px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800/90 hover:bg-slate-700 text-cyan-200 border border-slate-600 shadow transition">
+          📖 Zpět
+        </button>
       </div>
 
       <!-- Odpočet 3-2-1 před startem -->
@@ -814,8 +808,8 @@
 
     const FOLK_SONGS = [
       { id: 'pec_nam_spadla', title: 'Pec nám spadla', events: parseSongEvents([['G4',1],['E4',1],['E4',1],['E4',1],['G4',1],['E4',1],['E4',1],['E4',1],['G4',1],['G4',1],['A4',1],['G4',1],['G4',1],['F4',1],['F4',2],['F4',1],['D4',1],['D4',1],['D4',1],['F4',1],['D4',1],['D4',1],['D4',1],['F4',1],['F4',1],['G4',1],['F4',1],['F4',1],['E4',1],['E4',2]]) },
-      { id: 'na_tom_prazskem_moste', title: 'Na tom pražském mostě', events: parseSongEvents([['G4',1],['G4',1],['G4',1],['G4',1],['C5',1],['G4',2],['E4',1],['E4',1],['E4',1],['E4',1],['G4',1],['E4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['G4',1],['A4',1],['G4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['D4',1],['D4',1],['C4',2]]) },
-      { id: 'vyletela_holubicka', title: 'Vyletěla holubička ze skály', events: parseSongEvents([['C4',1],['D4',1],['E4',1],['G4',1],['A4',1],['H4',1],['G4',1],['C5',1],['C5',1],['H4',2],['A4',1],['A4',1],['G4',2],['F4',1],['A4',1],['F4',1],['D4',1],['E4',1],['G4',1],['E4',1],['C4',1],['D4',1],['D4',1],['G4',2]]) },
+      { id: 'na_tom_prazskem_moste', title: 'Na pražským mostě', events: parseSongEvents([['G4',1],['G4',1],['G4',1],['G4',1],['C5',1],['G4',2],['E4',1],['E4',1],['E4',1],['E4',1],['G4',1],['E4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['G4',1],['A4',1],['G4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['D4',1],['D4',1],['C4',2]]) },
+      { id: 'vyletela_holubicka', title: 'Vyletěla holubička', events: parseSongEvents([['C4',1],['D4',1],['E4',1],['G4',1],['A4',1],['H4',1],['G4',1],['C5',1],['C5',1],['H4',2],['A4',1],['A4',1],['G4',2],['F4',1],['A4',1],['F4',1],['D4',1],['E4',1],['G4',1],['E4',1],['C4',1],['D4',1],['D4',1],['G4',2]]) },
       { id: 'pasla_ovecky', title: 'Pásla ovečky', events: parseSongEvents([['G4',1],['F4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['H4',1],['C5',1],['G4',1],['G4',2],['G4',1],['F4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['H4',1],['C5',2]]) },
       { id: 'travicka_zelena', title: 'Travička zelená', events: parseSongEvents([['E4',1],['E4',1],['F4',1],['G4',1],['G4',1],['E4',2],['F4',1],['F4',1],['D4',1],['D4',1],['G4',1],['G4',1],['E4',1],['E4',2],['E4',1],['E4',1],['F4',1],['G4',1],['G4',1],['E4',2],['F4',1],['F4',1],['D4',1],['D4',1],['C4',1],['E4',1],['C4',2]]) },
       { id: 'skakal_pes', title: 'Skákal pes', events: parseSongEvents([['G4',1],['G4',1],['E4',1],['G4',1],['G4',1],['E4',1],['G4',1],['G4',1],['A4',1],['G4',1],['G4',1],['F4',2],['F4',1],['F4',1],['D4',1],['F4',1],['F4',1],['D4',1],['F4',1],['F4',1],['G4',1],['F4',1],['F4',1],['E4',2]]) },
@@ -825,7 +819,7 @@
     const NOTE_COLORS = {
       C: '#ef4444',
       D: '#06b6d4',
-      E: '#be185d',
+      E: '#16a34a',
       F: '#7c3aed',
       G: '#f97316',
       A: '#2563eb',
@@ -910,7 +904,7 @@
       return result;
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v41';
+    const STORAGE_KEY = 'maty_trenazer_v42';
     let state = {
       activeAccount: 'Maty',
       accounts: ensureAccountsStructure({}),
@@ -1489,7 +1483,7 @@
       if (streak >= 10) return { tier: 3, icon: '🔥🔥', name: 'Ohnivé kombo', color: '#fb923c', cls: 'combo-hot border-orange-400 bg-orange-950/75 text-orange-200' };
       if (streak >= 6)  return { tier: 2, icon: '⚡🔥', name: 'Silné kombo', color: '#facc15', cls: 'combo-hot border-amber-400 bg-amber-950/70 text-amber-200' };
       if (streak >= 3)  return { tier: 1, icon: '💥✨', name: 'Kombo', color: '#38bdf8', cls: 'border-sky-400/70 bg-sky-950/60 text-sky-200' };
-      return { tier: 0, icon: '✨', name: 'Kombo', color: '#94a3b8', cls: 'border-slate-800 bg-slate-900 text-slate-300' };
+      return { tier: 0, icon: '✨', name: 'Kombo', color: '#94a3b8', cls: 'border-slate-800 bg-slate-950 text-slate-300' };
     }
 
     function triggerComboExplosion(tierInfo) {
@@ -1748,7 +1742,6 @@
       sessionMaxCombo = 0;
       levelLocked = true;
       updateComboUI(false);
-      updateClefBadge();
       updateStatsUI();
       setFeedback(message, 'neutral');
     }
@@ -1811,7 +1804,6 @@
         cursorX += state.mode === 'wait' ? beatPx : (noteObj.dur || 1) * beatPx;
       }
 
-      updateClefBadge();
       updateStatsUI();
 
       const announceReady = () => {
@@ -1867,24 +1859,6 @@
       const gap = state.mode === 'wait' ? beatPx : ((prev?.dur || 1) * beatPx);
       const startX = prev ? Math.max(prev.x + gap, w * 0.72) : Math.max(w + 50, HIT_LINE_X + beatPx * 3);
       activeNotes.push(createNoteForIndex(nextIdx, startX, state.mode !== 'timed' && nextIdx === goal - 1));
-    }
-
-    function updateClefBadge() {
-      const song = getActiveSong();
-      const badge = document.getElementById('clef-badge');
-      if (troubleModeActive) {
-        badge.textContent = `Problémové · ${currentSpeed}`;
-        return;
-      }
-      if (song) {
-        badge.textContent = `${song.title} · ${currentSpeed}`;
-        return;
-      }
-      if (exerciseActive) {
-        badge.textContent = `Cvičení · ${currentSpeed}`;
-        return;
-      }
-      badge.textContent = 'Houslový klíč';
     }
 
     function setFeedback(text, type = 'neutral') {
@@ -2007,7 +1981,7 @@
           if (nextSpeed > currentSpeed) {
             currentSpeed = nextSpeed; acceleratedNow = true;
             updateAccountRecords({ combo: sessionMaxCombo, speed: currentSpeed });
-            syncSpeedUI(); updateClefBadge(); playAccelSfx();
+            syncSpeedUI(); playAccelSfx();
           }
         }
         updateStatsUI();
@@ -2556,7 +2530,7 @@
     function handleSpeedChange(val) {
       const clamped = clampNoteSpeed(val);
       state.bpm = currentSpeed = clamped;
-      syncSpeedUI(); updateClefBadge(); saveState();
+      syncSpeedUI(); saveState();
     }
     document.getElementById('slider-bpm').addEventListener('input', (e) => handleSpeedChange(e.target.value));
     document.getElementById('quick-slider-bpm').addEventListener('input', (e) => handleSpeedChange(e.target.value));
@@ -2565,7 +2539,7 @@
     optAutoAccel.checked = state.optAutoAccel;
     optAutoAccel.addEventListener('change', (e) => {
       state.optAutoAccel = e.target.checked;
-      if (!state.optAutoAccel) { currentSpeed = state.bpm; syncSpeedUI(); updateClefBadge(); }
+      if (!state.optAutoAccel) { currentSpeed = state.bpm; syncSpeedUI(); }
       saveState();
     });
 
