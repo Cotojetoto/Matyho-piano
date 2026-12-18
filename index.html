@@ -69,6 +69,12 @@
         0 12px 24px rgba(0, 0, 0, 0.65);
     }
 
+    #piano-container {
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
     .piano-white {
       position: relative;
       background:
@@ -333,7 +339,7 @@
       <!-- Neprůhledná roletka pod tlačítkem kláves vlevo nahoře -->
       <div
         id="piano-drawer-menu"
-        class="hidden absolute left-0 top-10 w-72 sm:w-80 bg-slate-900 border-2 border-slate-600 rounded-2xl shadow-2xl p-3 flex flex-col gap-2 z-50 text-xs"
+        class="hidden absolute left-0 top-10 w-72 sm:w-80 max-w-[calc(100vw-16px)] bg-slate-900 border-2 border-slate-600 rounded-2xl shadow-2xl p-3 flex flex-col gap-2 z-50 text-xs"
       >
         <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300 px-0.5">
           🎛️ Zobrazení a funkce
@@ -399,9 +405,9 @@
   <main class="flex-1 max-w-4xl w-full mx-auto px-2 pt-1.5 flex flex-col gap-1.5">
 
     <!-- Řádek s výběrem písničky, Cvičení, Problémové a Žebříčkem -->
-    <div id="controls-row" class="flex items-center justify-between gap-1 w-full">
-      <div class="flex items-center gap-1 min-w-0 flex-1">
-        <div class="flex items-center bg-gradient-to-r from-amber-500/20 via-slate-900 to-slate-900 border-2 border-amber-400/80 rounded-xl px-1.5 py-1 shadow-md shadow-amber-500/10 min-w-0 flex-1 max-w-[235px] sm:max-w-[330px]">
+    <div id="controls-row" class="flex flex-wrap items-center justify-between gap-1.5 w-full">
+      <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
+        <div class="flex items-center bg-gradient-to-r from-amber-500/20 via-slate-900 to-slate-900 border-2 border-amber-400/80 rounded-xl px-1.5 py-1 shadow-md shadow-amber-500/10 min-w-[160px] flex-1 max-w-[260px] sm:max-w-[330px]">
           <select id="song-select" aria-label="Výběr písničky" class="w-full bg-slate-950 text-amber-100 font-bold rounded-lg px-2 py-1 border border-amber-400/60 focus:outline-none focus:border-amber-300 cursor-pointer text-xs leading-tight truncate">
             <option value="none">Vyber písničku…</option>
           </select>
@@ -471,7 +477,7 @@
       </div>
 
       <!-- Vlevo režimy Čekat / Plynulý / 60s, vpravo na stejném řádku Kombo -->
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-2 shrink-0 flex-wrap">
         <div class="flex bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[11px] sm:text-xs">
           <button type="button" data-mode="wait" class="mode-btn px-1.5 sm:px-2 py-0.5 rounded-md font-medium bg-indigo-600 text-white transition whitespace-nowrap">Čekat</button>
           <button type="button" data-mode="flow" class="mode-btn px-1.5 sm:px-2 py-0.5 rounded-md font-medium text-slate-400 hover:text-white transition whitespace-nowrap">Plynulý</button>
@@ -742,8 +748,8 @@
           <p><strong>🎹 (roletka vlevo):</strong> rychle přepíná popisky kláves, režim čistého čtení, skrytí klaviatury, počet oktáv (1 až 4 od C do H), rozsah not nebo nápovědu.</p>
           <p><strong>Přepínač účtu (Maty / Iggy / Peťák / Host):</strong> každý účet má vlastní hvězdičky, rekordy, problémové noty a motiv. Účet <strong>Host</strong> si při umístění v žebříčku musí zapsat vlastní podpis (<em>Host - podpis</em>).</p>
           <p><strong>⭐ hvězdičky:</strong> ukazují celkový počet získaných hvězdiček aktivního účtu (max. 36 ★ ze 12 skladeb). Odemykají nové skladby (6, 12 a 24 ★) i grafické motivy (<span id="help-theme-reqs">6, 14, 22 a 30 ★</span>).</p>
-          <p><strong>🔌 Midi:</strong> připojí externí MIDI klávesnici (v podporovaném prohlížeči přes <em>https://</em>). Hrát lze také na klávesnici na obrazovce nebo na klávesnici počítače (řady <em>A–K</em> a půltóny <em>W, E, T, Y, U</em>).</p>
-          <p><strong>⚙️ Nastavení a ❓ Nápověda:</strong> v nastavení upravíš motiv, počet not v cvičení, rozsah not, rychlost, automatické zrychlování, pomůcky a reset postupu; tlačítko <strong>❓</strong> otevře tento přehled.</p>
+          <p><strong>🔌 Midi:</strong> připojí externí MIDI klávesnici (v podporovaném prohlížeči přes <em>https://</em>). Hrát lze také na dotykové klaviatuře na obrazovce (na úzkém mobilu ji lze při více oktávách posouvat do stran) nebo na klávesnici počítače (řady <em>A–K</em> a půltóny <em>W, E, T, Y, U</em>).</p>
+          <p><strong>⚙️ Nastavení a ❓ Nápověda:</strong> v nastavení upravíš motiv, počet not v cvičení, rozsah not, rychlost (5–160), automatické zrychlování, pomůcky (včetně zapamatování odpočtu 3–2–1) a reset postupu; tlačítko <strong>❓</strong> otevře tento přehled.</p>
         </div>
 
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5">
@@ -917,7 +923,7 @@
 
       // Odemknou se za 12 ★
       { id: 'rolnicky', reqStars: 12, title: 'Rolničky', events: parseTokenSongEvents(['g','E','D','C','g','a','F','E','D','h','h','F','E','D','G','G','G','A','G','F','D','C','E','E','E','E','E','E','E','G','C','D','E','F','F','F','F','E','E','E','D','D','E','D','G']) },
-      { id: 'stedrej_vecer_nastal', reqStars: 12, title: 'Štedrej večer nastal', events: parseTokenSongEvents(['C','E','F','E','D','C','E','G','G','F','F','A','D','F','F','E','E','G','C','E','F','E','D','C']) },
+      { id: 'stedrej_vecer_nastal', reqStars: 12, title: 'Štědrej večer nastal', events: parseTokenSongEvents(['C','E','F','E','D','C','E','G','G','F','F','A','D','F','F','E','E','G','C','E','F','E','D','C']) },
       { id: 'hodne_stesti_zdravi', reqStars: 12, title: 'Hodně štěstí, zdraví', events: parseTokenSongEvents(['g','g','a','g','C','h','g','g','a','g','D','C','g','g','G','E','C','C','h','F','F','E','C','D','C']) },
 
       // Odemknou se za 24 ★
@@ -946,7 +952,7 @@
     const THEME_ORDER = ['classic', 'space', 'dungeon', 'ocean', 'minecraft'];
 
     const MIN_SPEED = 5;
-    const MAX_SPEED = 180;
+    const MAX_SPEED = 160;
     const HIT_LINE_X = 105;
 
     function clampNoteSpeed(val) {
@@ -1048,7 +1054,6 @@
           ...state,
           ...saved,
           songId: 'none',
-          optCountdown: true,
           accounts: ensureAccountsStructure(saved.accounts)
         };
       }
@@ -1056,7 +1061,7 @@
 
     if (!ACCOUNTS.includes(state.activeAccount)) state.activeAccount = 'Maty';
     state.songId = 'none';
-    state.optCountdown = true;
+    state.optCountdown = state.optCountdown !== false;
     state.bpm = clampNoteSpeed(state.bpm);
     state.goalNotes = Math.max(5, Math.min(200, parseInt(state.goalNotes, 10) || 20));
     state.minIdx = Math.max(0, Math.min(DIATONIC_NOTES.length - 1, parseInt(state.minIdx, 10) || 7));
@@ -1605,13 +1610,12 @@
     }
 
     function syncSpeedUI() {
-      const maxSlider = Math.max(160, currentSpeed);
       document.getElementById('stat-bpm').textContent = `${currentSpeed}`;
       document.getElementById('label-bpm').textContent = currentSpeed;
       const s1 = document.getElementById('slider-bpm');
       const s2 = document.getElementById('quick-slider-bpm');
       s1.min = s2.min = MIN_SPEED;
-      s1.max = s2.max = maxSlider;
+      s1.max = s2.max = MAX_SPEED;
       s1.value = s2.value = currentSpeed;
     }
 
@@ -2429,11 +2433,12 @@
         }));
       }
 
+      const totalWhite = whiteKeys.length, whiteWidthPct = 100 / totalWhite, showCompactLabels = state.visibleOctaves >= 4;
       const whiteWrapper = document.createElement('div');
       whiteWrapper.className = 'relative w-full h-full flex gap-[2px]';
+      whiteWrapper.style.minWidth = `${totalWhite * 34}px`;
       pianoContainer.appendChild(whiteWrapper);
 
-      const totalWhite = whiteKeys.length, whiteWidthPct = 100 / totalWhite, showCompactLabels = state.visibleOctaves >= 4;
       whiteKeys.forEach((wk, index) => {
         const btn = document.createElement('button');
         btn.type = 'button';
