@@ -169,7 +169,6 @@
       accent-color: #6366f1;
     }
 
-    /* Nápověda: zvětšené písmo (~+50 %) a volnější řádkování při zachování velikosti okna */
     #help-modal .help-body {
       font-size: 18px;
       line-height: 1.52;
@@ -362,7 +361,7 @@
         <button
           type="button"
           id="btn-cycle-octaves"
-          title="Přepíná počet oktáv na klaviatuře (1 až 8)"
+          title="Přepíná počet oktáv na klaviatuře (1 až 4)"
           class="w-full px-2.5 py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/60 text-indigo-100 font-bold flex items-center justify-between gap-1.5 transition"
         >
           <span class="flex items-center gap-1.5">
@@ -737,7 +736,7 @@
       <div class="help-body p-4 overflow-y-auto flex-1 flex flex-col gap-4 text-slate-300 bg-slate-900">
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5">
           <div class="help-heading font-bold text-indigo-300">🎛️ Horní lišta: účty, zobrazení, Midi a nastavení</div>
-          <p><strong>🎹 (roletka vlevo):</strong> rychle přepíná popisky kláves, režim čistého čtení, skrytí klaviatury, počet oktáv (1 až 8 od C do H), rozsah not nebo nápovědu.</p>
+          <p><strong>🎹 (roletka vlevo):</strong> rychle přepíná popisky kláves, režim čistého čtení, skrytí klaviatury, počet oktáv (1 až 4 od C do H), rozsah not nebo nápovědu.</p>
           <p><strong>Přepínač účtu (Maty / Iggy / Peťák / Host):</strong> každý účet má vlastní hvězdičky, rekordy, problémové noty a motiv. Účet <strong>Host</strong> si při umístění v žebříčku může zapsat vlastní jméno (<em>Host - jméno</em>).</p>
           <p><strong>⭐ hvězdičky:</strong> ukazují celkový počet získaných hvězdiček aktivního účtu a odemykají nové grafické motivy (6, 12, 18 a 24 ★).</p>
           <p><strong>🔌 Midi:</strong> připojí externí MIDI klávesnici (v podporovaném prohlížeči přes <em>https://</em>). Hrát lze také na klávesnici na obrazovce nebo na klávesnici počítače (řady <em>A–K</em> a půltóny <em>W, E, T, Y, U</em>).</p>
@@ -775,6 +774,14 @@
       </p>
       <p id="complete-unlock-msg" class="hidden text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-lg px-3 py-1.5"></p>
 
+      <button
+        type="button"
+        id="btn-open-host-sign-from-complete"
+        class="hidden w-full py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-xs font-bold text-amber-200 transition"
+      >
+        🏅 Podepsat v žebříčku (Host)
+      </button>
+
       <div class="w-full flex flex-col gap-2 mt-1">
         <button type="button" id="btn-replay-level" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition">Hrát znovu ↻</button>
         <button type="button" id="btn-back-home" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold text-slate-200 transition">Zavřít</button>
@@ -795,9 +802,9 @@
 
   <script>
     const ACCOUNTS = ['Maty', 'Iggy', 'Peťák', 'Host'];
-    const MAX_VISIBLE_OCTAVES = 8;
-    const MIN_OCTAVE = 1;
-    const MAX_OCTAVE = 8;
+    const MAX_VISIBLE_OCTAVES = 4;
+    const MIN_OCTAVE = 2;
+    const MAX_OCTAVE = 6;
 
     const DIATONIC_NOTES = [
       { name: 'C3', midi: 48, step: -14, letter: 'C' },
@@ -972,7 +979,7 @@
       return result;
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v44';
+    const STORAGE_KEY = 'maty_trenazer_v45';
     let state = {
       activeAccount: 'Maty',
       accounts: ensureAccountsStructure({}),
@@ -1078,12 +1085,7 @@
       });
     }
 
-    let hostPromptShownThisSession = false;
-    function maybePromptHostSignature(afterDone = null) {
-      if (state.activeAccount !== 'Host') {
-        if (typeof afterDone === 'function') afterDone();
-        return;
-      }
+    function hasHostPlacedInTop3() {
       const prof = getProfile('Host');
       const metrics = {
         stars: getAccountStars('Host'),
@@ -1091,12 +1093,7 @@
         speed: Number(prof.records?.speed || 0),
         combo: Number(prof.records?.combo || 0)
       };
-      if (!hostPromptShownThisSession && qualifiesForTop3('Host', metrics)) {
-        hostPromptShownThisSession = true;
-        openHostSignatureModal(afterDone);
-        return;
-      }
-      if (typeof afterDone === 'function') afterDone();
+      return qualifiesForTop3('Host', metrics);
     }
 
     function updateAccountRecords({ combo = 0, speed = 0, timedScore = null }) {
@@ -1232,7 +1229,7 @@
     const hostSignModal = document.getElementById('host-sign-modal');
     const hostSignInput = document.getElementById('host-signature-input');
     const hostSignPreview = document.getElementById('host-sign-preview');
-    let pendingHostAfterSign = null;
+    const btnOpenHostSignFromComplete = document.getElementById('btn-open-host-sign-from-complete');
 
     function updateHostPreviewLabel() {
       const cleaned = String(hostSignInput.value || '')
@@ -1243,16 +1240,18 @@
       hostSignPreview.textContent = cleaned ? `Host - ${cleaned}` : 'Host - …';
     }
 
-    function openHostSignatureModal(afterAction = null) {
-      pendingHostAfterSign = afterAction;
+    function openHostSignatureModal() {
       const currentRaw = (getProfile('Host').hostSignature || '').replace(/^host\s*[-–—]?\s*/i, '');
       hostSignInput.value = currentRaw;
       updateHostPreviewLabel();
       hostSignModal.classList.remove('hidden');
-      setTimeout(() => hostSignInput.focus(), 50);
     }
 
     hostSignInput.addEventListener('input', updateHostPreviewLabel);
+    btnOpenHostSignFromComplete.addEventListener('click', () => {
+      document.getElementById('level-complete-modal').classList.add('hidden');
+      openHostSignatureModal();
+    });
 
     function finishHostSignModal(customNameOrNull) {
       const prof = getProfile('Host');
@@ -1260,11 +1259,6 @@
       saveState();
       hostSignModal.classList.add('hidden');
       renderLeaderboardBody();
-      if (typeof pendingHostAfterSign === 'function') {
-        const cb = pendingHostAfterSign;
-        pendingHostAfterSign = null;
-        cb();
-      }
     }
 
     document.getElementById('btn-save-host-sign').addEventListener('click', () => finishHostSignModal(hostSignInput.value));
@@ -1296,7 +1290,6 @@
         setAccountMenuOpen(false);
         if (chosen === state.activeAccount) return;
         state.activeAccount = chosen;
-        hostPromptShownThisSession = false;
         saveState();
         renderAccountUI();
         renderTroubleNotesUI();
@@ -1870,6 +1863,7 @@
       syncSpeedUI();
       updateComboUI(false);
       document.getElementById('level-complete-modal').classList.add('hidden');
+      hostSignModal.classList.add('hidden');
 
       levelLocked = false;
       const goal = getCurrentGoalCount();
@@ -2013,10 +2007,14 @@
       const unlockEl = document.getElementById('complete-unlock-msg');
       if (unlockMsg) { unlockEl.textContent = unlockMsg; unlockEl.classList.remove('hidden'); } else unlockEl.classList.add('hidden');
 
+      if (state.activeAccount === 'Host' && hasHostPlacedInTop3()) {
+        btnOpenHostSignFromComplete.classList.remove('hidden');
+      } else {
+        btnOpenHostSignFromComplete.classList.add('hidden');
+      }
+
       document.getElementById('level-complete-modal').classList.remove('hidden');
       setFeedback(`⭐ Získáno ${starsEarned} ${starWord}`, 'ok');
-
-      maybePromptHostSignature();
     }
 
     function handleNoteInput(midi) {
@@ -2370,7 +2368,7 @@
         }
         if (state.optKeyLabels) {
           const lbl = document.createElement('span');
-          lbl.className = `${state.visibleOctaves >= 6 ? 'text-[8px]' : (showCompactLabels ? 'text-[9px] sm:text-[10px]' : 'text-[11px] sm:text-xs')} font-bold text-slate-700 leading-none truncate max-w-full px-0.5`;
+          lbl.className = `${showCompactLabels ? 'text-[9px] sm:text-[10px]' : 'text-[11px] sm:text-xs'} font-bold text-slate-700 leading-none truncate max-w-full px-0.5`;
           lbl.textContent = wk.label;
           btn.appendChild(lbl);
         }
@@ -2534,7 +2532,6 @@
       btnResetProgress.textContent = 'Resetovat postup';
       btnResetProgress.className = 'shrink-0 px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-700/70 text-xs font-semibold text-rose-200 transition';
       state.accounts[state.activeAccount] = createDefaultProfile();
-      if (state.activeAccount === 'Host') hostPromptShownThisSession = false;
       saveState();
       renderAccountUI();
       renderTroubleNotesUI();
