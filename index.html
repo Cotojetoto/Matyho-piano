@@ -535,24 +535,17 @@
     <div class="bg-slate-900 border border-amber-400/60 rounded-2xl max-w-xs w-full p-4 shadow-2xl flex flex-col gap-3">
       <h3 class="text-base font-bold text-white">🏅 Podpis do žebříčku (Host)</h3>
       <p class="text-xs text-slate-300 leading-snug">
-        Umístil ses v TOP 3. Vyplň své jméno nebo přezdívku – podpis je povinný.
+        Umístil ses v TOP 3 – podpis je povinný.
       </p>
-      <div class="text-xs font-mono text-amber-300 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5" id="host-sign-preview">
-        Host - …
+      <div class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm font-mono text-amber-300">
+        Host
       </div>
       <input
         id="host-signature-input"
         type="text"
         maxlength="20"
-        placeholder="Napiš své jméno / podpis…"
-        class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400"
-      />
-      <input
-        id="host-signature-note-input"
-        type="text"
-        maxlength="20"
-        placeholder="Přezdívka / tým (volitelné)"
-        class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-amber-400"
+        aria-label="Podpis"
+        class="w-full px-3 py-2 rounded-lg bg-slate-950 border-2 border-amber-400 text-sm text-white focus:outline-none focus:border-amber-300"
       />
       <button
         type="button"
@@ -747,7 +740,7 @@
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5">
           <div class="help-heading font-bold text-indigo-300">🎛️ Horní lišta: účty, zobrazení, Midi a nastavení</div>
           <p><strong>🎹 (roletka vlevo):</strong> rychle přepíná popisky kláves, režim čistého čtení, skrytí klaviatury, počet oktáv (1 až 4 od C do H), rozsah not nebo nápovědu.</p>
-          <p><strong>Přepínač účtu (Maty / Iggy / Peťák / Host):</strong> každý účet má vlastní hvězdičky, rekordy, problémové noty a motiv. Účet <strong>Host</strong> si při umístění v žebříčku musí zapsat vlastní jméno (<em>Host - jméno</em>).</p>
+          <p><strong>Přepínač účtu (Maty / Iggy / Peťák / Host):</strong> každý účet má vlastní hvězdičky, rekordy, problémové noty a motiv. Účet <strong>Host</strong> si při umístění v žebříčku musí zapsat vlastní podpis (<em>Host - podpis</em>).</p>
           <p><strong>⭐ hvězdičky:</strong> ukazují celkový počet získaných hvězdiček aktivního účtu a odemykají nové grafické motivy (6, 12, 18 a 24 ★).</p>
           <p><strong>🔌 Midi:</strong> připojí externí MIDI klávesnici (v podporovaném prohlížeči přes <em>https://</em>). Hrát lze také na klávesnici na obrazovce nebo na klávesnici počítače (řady <em>A–K</em> a půltóny <em>W, E, T, Y, U</em>).</p>
           <p><strong>⚙️ Nastavení a ❓ Nápověda:</strong> v nastavení upravíš motiv, počet not v cvičení, rozsah not, rychlost, automatické zrychlování, pomůcky a reset postupu; tlačítko <strong>❓</strong> otevře tento přehled.</p>
@@ -922,18 +915,14 @@
       return Number.isNaN(num) ? 80 : Math.max(MIN_SPEED, Math.min(MAX_SPEED, num));
     }
 
-    function formatHostSignature(rawName, rawNote = '') {
+    function formatHostSignature(rawName) {
       const cleanMain = String(rawName || '')
         .replace(/^host\s*[-–—]?\s*/i, '')
         .replace(/[^a-zA-Z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ _]/g, '')
         .trim()
-        .slice(0, 14);
-      const cleanNote = String(rawNote || '')
-        .replace(/[^a-zA-Z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ _]/g, '')
-        .trim()
-        .slice(0, 10);
+        .slice(0, 16);
       if (!cleanMain) return 'Host';
-      return cleanNote ? `Host - ${cleanMain} (${cleanNote})` : `Host - ${cleanMain}`;
+      return `Host - ${cleanMain}`;
     }
 
     function createDefaultProfile() {
@@ -1238,8 +1227,6 @@
 
     const hostSignModal = document.getElementById('host-sign-modal');
     const hostSignInput = document.getElementById('host-signature-input');
-    const hostSignNoteInput = document.getElementById('host-signature-note-input');
-    const hostSignPreview = document.getElementById('host-sign-preview');
     const btnSaveHostSign = document.getElementById('btn-save-host-sign');
 
     function getSanitizedHostMain() {
@@ -1247,34 +1234,22 @@
         .replace(/^host\s*[-–—]?\s*/i, '')
         .replace(/[^a-zA-Z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ _]/g, '')
         .trim()
-        .slice(0, 14);
+        .slice(0, 16);
     }
 
     function syncHostSignatureForm() {
       const mainVal = getSanitizedHostMain();
-      const noteVal = hostSignNoteInput.value || '';
-      hostSignPreview.textContent = formatHostSignature(mainVal, noteVal) || 'Host - …';
       btnSaveHostSign.disabled = mainVal.length === 0;
     }
 
     function openMandatoryHostSignatureModal() {
-      const prof = getProfile('Host');
-      const existingMain = (prof.hostSignature || '').replace(/^host\s*[-–—]?\s*/i, '');
-      const matchParen = existingMain.match(/^([^(]+?)\s*\(([^)]+)\)$/);
-      if (matchParen) {
-        hostSignInput.value = matchParen[1].trim();
-        hostSignNoteInput.value = matchParen[2].trim();
-      } else {
-        hostSignInput.value = existingMain;
-        hostSignNoteInput.value = '';
-      }
+      hostSignInput.value = '';
       syncHostSignatureForm();
       hostSignModal.classList.remove('hidden');
       setTimeout(() => hostSignInput.focus(), 50);
     }
 
     hostSignInput.addEventListener('input', syncHostSignatureForm);
-    hostSignNoteInput.addEventListener('input', syncHostSignatureForm);
 
     function submitMandatoryHostSignature() {
       const mainVal = getSanitizedHostMain();
@@ -1284,7 +1259,7 @@
         return;
       }
       const prof = getProfile('Host');
-      prof.hostSignature = formatHostSignature(mainVal, hostSignNoteInput.value);
+      prof.hostSignature = formatHostSignature(mainVal);
       prof.hostSigned = true;
       saveState();
       hostSignModal.classList.add('hidden');
@@ -1295,12 +1270,6 @@
 
     btnSaveHostSign.addEventListener('click', submitMandatoryHostSignature);
     hostSignInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        submitMandatoryHostSignature();
-      }
-    });
-    hostSignNoteInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
         submitMandatoryHostSignature();
@@ -2779,3 +2748,4 @@
   </script>
 </body>
 </html>
+to
