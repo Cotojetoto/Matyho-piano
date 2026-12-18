@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Maty – Výuka piana (MIDI)</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * {
@@ -156,27 +159,27 @@
     }
     @keyframes comboBurst {
       0% { transform: scale(1); }
-      35% { transform: scale(1.16); }
+      35% { transform: scale(1.14); }
       70% { transform: scale(0.97); }
       100% { transform: scale(1); }
     }
     @keyframes ringPop {
-      0% { opacity: 0.9; transform: scale(0.75); }
-      100% { opacity: 0; transform: scale(1.75); }
+      0% { opacity: 0.85; transform: scale(0.8); }
+      100% { opacity: 0; transform: scale(1.55); }
     }
     .combo-hot {
       animation: pulseGlow 1.1s infinite;
     }
     .combo-burst-anim {
-      animation: comboBurst 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: comboBurst 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .combo-shockwave {
       position: absolute;
       inset: -4px;
       border-radius: 14px;
       pointer-events: none;
-      border: 2px solid rgba(251, 191, 36, 0.9);
-      animation: ringPop 0.48s ease-out forwards;
+      border: 2px solid rgba(251, 191, 36, 0.85);
+      animation: ringPop 0.42s ease-out forwards;
     }
 
     input[type="range"] {
@@ -732,6 +735,10 @@
 
         <div id="stab-aids" class="stab-content hidden flex flex-col gap-2.5 text-xs">
           <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
+            <span>⏱️ Metronom (tikání podle rychlosti)</span>
+            <input id="opt-metronome" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+          </label>
+          <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 cursor-pointer">
             <span>🏷️ Označení kláves na klaviatuře</span>
             <input id="opt-key-labels" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
           </label>
@@ -784,7 +791,7 @@
           <p><strong>Přepínač účtu (Maty / Iggy / Peťák / Host):</strong> každý účet má vlastní hvězdičky, rekordy, problémové noty a motiv. Účet <strong>Host</strong> si při umístění v žebříčku musí zapsat vlastní podpis (<em>Host - podpis</em>).</p>
           <p><strong>⭐ hvězdičky:</strong> ukazují celkový počet získaných hvězdiček aktivního účtu (max. 42 ★ – 13 skladeb + Cvičení). Odemykají nové skladby (8, 16, 26 a finální <em>Bella Ciao</em> za 35 ★) i grafické motivy (<span id="help-theme-reqs">8, 16, 24 a 32 ★</span>).</p>
           <p><strong>🔌 Midi:</strong> připojí externí MIDI klávesnici (v podporovaném prohlížeči přes <em>https://</em>). Hrát lze také na dotykové klaviatuře na obrazovce (na úzkém mobilu se při více klávesách sama posouvá na aktuální notu a lze ji i posouvat prstem) nebo na klávesnici počítače (řady <em>A–K</em> a půltóny <em>W, E, T, Y, U</em>).</p>
-          <p><strong>⚙️ Nastavení a 💾 Záloha:</strong> v nastavení upravíš motiv, počet not v cvičení, rozsah not, rychlost (5–160), automatické zrychlování, pomůcky, <strong>uložení/načtení zálohy JSON</strong> pro přenos postupu mezi zařízeními a reset postupu.</p>
+          <p><strong>⚙️ Nastavení a 💾 Záloha:</strong> v nastavení upravíš motiv, počet not v cvičení, rozsah not, rychlost (5–160), automatické zrychlování, metronom, pomůcky, <strong>uložení/načtení zálohy JSON</strong> pro přenos postupu mezi zařízeními a reset postupu.</p>
         </div>
 
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5">
@@ -799,7 +806,7 @@
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5">
           <div class="help-heading font-bold text-amber-300">⏱️ Režimy hry, rychlost a kombo</div>
           <p><strong>Čekat:</strong> noty čekají, dokud nezahraješ správný tón na hrací čáře.</p>
-          <p><strong>Plynulý:</strong> noty jedou plynule podle nastavené rychlosti; nestihnutá nota se počítá jako chyba.</p>
+          <p><strong>Plynulý:</strong> noty jedou plynule podle nastavené rychlosti; pokud nota projede fialovou cílovou čáru bez zahrání, počítá se jako chyba.</p>
           <p><strong>60s:</strong> časový limit 60 sekund, během kterého se noty průběžně doplňují a cílem je odehrát jich co nejvíce.</p>
           <p><strong>🐢/🐇 posuvník:</strong> mění rychlost pohybu not (5–160).</p>
           <p><strong>Kombo:</strong> roste při řadě správných not bez chyby a postupně přechází až do vyšších stupňů včetně <em>Pekelného</em> a <em>Epického komba</em>.</p>
@@ -953,7 +960,7 @@
 
       // Odemknou se za 8 ★
       { id: 'na_tom_prazskem_moste', reqStars: 8, title: 'Na pražským mostě', events: parseSongEvents([['G4',1],['G4',1],['G4',1],['G4',1],['C5',1],['G4',2],['E4',1],['E4',1],['E4',1],['E4',1],['G4',1],['E4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['G4',1],['A4',1],['G4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['D4',1],['D4',1],['C4',2]]) },
-      { id: 'vyletela_holubicka', reqStars: 8, title: 'Vyletěla holubička', events: parseSongEvents([['C4',1],['D4',1],['E4',1],['G4',1],['A4',1],['H4',1],['G4',1],['C5',1],['C5',1],['H4',2],['A4',1],['A4',1],['G4',2],['F4',1],['A4',1],['F4',1],['D4',1],['E4',1],['G4',1],['E4',1],['C4',1],['D4',1],['D4',1],['G4',2]]) },
+      { id: 'vyletela_holubicka', reqStars: 8, title: 'Vyletěla holubička', events: parseSongEvents([['C4',1],['D4',1],['E4',1],['F4',1],['G4',1],['A4',1],['H4',1],['G4',1],['C5',1],['C5',1],['H4',2],['A4',1],['A4',1],['G4',2],['F4',1],['A4',1],['F4',1],['D4',1],['E4',1],['G4',1],['E4',1],['C4',1],['D4',1],['D4',1],['G4',2]]) },
       { id: 'pasla_ovecky', reqStars: 8, title: 'Pásla ovečky', events: parseSongEvents([['G4',1],['F4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['H4',1],['C5',1],['G4',1],['G4',2],['G4',1],['F4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['H4',1],['C5',2]]) },
       { id: 'sla_nanynka_do_zeli', reqStars: 8, title: 'Šla Nanynka do zelí', events: parseSongEvents([['G4',1],['G4',1],['A4',1],['A4',1],['H4',1],['A4',1],['G4',2],['H4',1],['A4',1],['G4',2],['G4',1],['G4',1],['A4',1],['A4',1],['H4',1],['C5',1],['D5',1],['C5',1],['A4',2],['G4',1],['G4',1],['A4',1],['G4',1],['D4',1],['D4',1],['D4',2],['G4',1],['G4',1],['A4',1],['G4',1],['E4',1],['E4',1],['E4',2],['C5',1],['C5',1],['C5',1],['A4',1],['A4',1],['A4',1],['G4',1],['E4',1],['F4',1],['D4',1],['C4',1],['C4',1],['C4',2]]) },
 
@@ -971,13 +978,13 @@
     ];
 
     const NOTE_COLORS = {
-      C: '#ef4444',
-      D: '#06b6d4',
-      E: '#16a34a',
-      F: '#7c3aed',
-      G: '#f97316',
-      A: '#2563eb',
-      H: '#eab308'
+      C: '#ef4444', // červená
+      D: '#06b6d4', // azurová / tyrkysová
+      E: '#16a34a', // zelená
+      F: '#e879f9', // jasná růžovo-fialová (magenta)
+      G: '#f97316', // oranžová
+      A: '#2563eb', // modrá
+      H: '#eab308'  // žlutá
     };
 
     const THEMES = {
@@ -1062,7 +1069,7 @@
       return result;
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v46';
+    const STORAGE_KEY = 'maty_trenazer_v47';
     let state = {
       activeAccount: 'Maty',
       accounts: ensureAccountsStructure({}),
@@ -1077,6 +1084,7 @@
       startOctave: 4,
       hidePiano: false,
       readingClean: false,
+      optMetronome: false,
       optKeyLabels: true,
       optCountdown: true,
       optColors: true,
@@ -1101,6 +1109,7 @@
     if (!ACCOUNTS.includes(state.activeAccount)) state.activeAccount = 'Maty';
     state.songId = 'none';
     state.optCountdown = state.optCountdown !== false;
+    state.optMetronome = Boolean(state.optMetronome);
     state.bpm = clampNoteSpeed(state.bpm);
     state.goalNotes = Math.max(5, Math.min(200, parseInt(state.goalNotes, 10) || 20));
     state.minIdx = Math.max(0, Math.min(DIATONIC_NOTES.length - 1, parseInt(state.minIdx, 10) || 7));
@@ -1264,12 +1273,25 @@
 
     const canvas = document.getElementById('staff-canvas');
     const ctx = canvas.getContext('2d');
+    let rafId = null;
+
+    function shouldAnimate() {
+      return (!levelLocked && !countdownActive && activeNotes.length > 0) || flyingNotes.length > 0 || particles.length > 0;
+    }
+
+    function requestRender() {
+      if (rafId !== null) return;
+      lastFrameTime = performance.now();
+      rafId = requestAnimationFrame(gameLoop);
+    }
+
     function resizeCanvas() {
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
       canvas.width = Math.max(1, rect.width) * dpr;
       canvas.height = Math.max(1, rect.height) * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawStaff(0);
     }
     window.addEventListener('resize', resizeCanvas);
     window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
@@ -1673,6 +1695,52 @@
 
     document.getElementById('btn-preview-song').addEventListener('click', toggleSongPreview);
 
+    // Metronom
+    let metronomeTimer = null;
+    function stopMetronome() {
+      if (metronomeTimer) {
+        clearInterval(metronomeTimer);
+        metronomeTimer = null;
+      }
+    }
+
+    function playMetronomeClick() {
+      try {
+        const ac = getAudioCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1000, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.035);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.onended = () => {
+          try { osc.disconnect(); gain.disconnect(); } catch (e) {}
+        };
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } catch (e) {}
+    }
+
+    function syncMetronome() {
+      stopMetronome();
+      if (!state.optMetronome || levelLocked || countdownActive) return;
+      const intervalMs = Math.max(250, Math.round(60000 / Math.max(20, currentSpeed)));
+      playMetronomeClick();
+      metronomeTimer = setInterval(() => {
+        if (!state.optMetronome || levelLocked || countdownActive) {
+          stopMetronome();
+          return;
+        }
+        playMetronomeClick();
+      }, intervalMs);
+    }
+
     function clearCountdown() {
       clearInterval(countdownTimer);
       countdownTimer = null;
@@ -1699,6 +1767,7 @@
 
     function beginCountdown(onDone) {
       clearCountdown();
+      stopMetronome();
       countdownActive = true;
       let count = 3;
       const overlay = document.getElementById('countdown-overlay');
@@ -1715,7 +1784,9 @@
         } else {
           clearCountdown();
           startTimedCountdownIfNeeded();
+          syncMetronome();
           if (typeof onDone === 'function') onDone();
+          requestRender();
         }
       }, 650);
     }
@@ -1735,6 +1806,7 @@
       s1.min = s2.min = MIN_SPEED;
       s1.max = s2.max = MAX_SPEED;
       s1.value = s2.value = currentSpeed;
+      syncMetronome();
     }
 
     function getComboTier(streak) {
@@ -1746,6 +1818,7 @@
       return { tier: 0, icon: '✨', name: 'Kombo', color: '#94a3b8', cls: 'border-slate-800 bg-slate-950 text-slate-300' };
     }
 
+    // Vždy jen základní malý ohňostroj kvůli výkonu
     function triggerComboExplosion(tierInfo) {
       const badge = document.getElementById('combo-badge');
       if (!badge || tierInfo.tier <= 0) return;
@@ -1758,27 +1831,28 @@
       ring.className = 'combo-shockwave';
       ring.style.borderColor = tierInfo.color;
       badge.appendChild(ring);
-      setTimeout(() => ring.remove(), 500);
+      setTimeout(() => ring.remove(), 440);
 
       const rect = badge.getBoundingClientRect();
       const canvasRect = canvas.getBoundingClientRect();
       const burstX = Math.max(40, Math.min((canvas.clientWidth || 600) - 40, rect.left + rect.width / 2 - canvasRect.left));
       const burstY = 36;
-      const count = 6 + tierInfo.tier * 4;
+      const count = 6;
       for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-        const spd = 55 + tierInfo.tier * 24 + Math.random() * 65;
+        const angle = (Math.PI * 2 * i) / count;
+        const spd = 55 + Math.random() * 45;
         particles.push({
           x: burstX,
           y: burstY,
           vx: Math.cos(angle) * spd,
           vy: Math.sin(angle) * spd,
-          life: 0.36 + tierInfo.tier * 0.06,
-          maxLife: 0.36 + tierInfo.tier * 0.06,
+          life: 0.34,
+          maxLife: 0.34,
           color: tierInfo.color,
-          size: 2.5 + tierInfo.tier * 0.65
+          size: 2.8
         });
       }
+      requestRender();
     }
 
     function updateComboUI(justHit = false) {
@@ -1836,6 +1910,7 @@
               ? 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'
               : 'bg-slate-950/60 border-slate-800/80 text-slate-500 opacity-75'));
       });
+      drawStaff(0);
     }
 
     let audioCtx = null;
@@ -1850,33 +1925,66 @@
 
     function playPianoTone(midi) {
       try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
+        const ac = getAudioCtx();
+        if (!ac) return;
         const freq = 440 * Math.pow(2, (midi - 69) / 12);
-        const now = ctx.currentTime;
-        const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator(), gain = ctx.createGain();
-        osc1.type = 'triangle'; osc2.type = 'sine';
-        osc1.frequency.setValueAtTime(freq, now); osc2.frequency.setValueAtTime(freq * 2, now);
-        const subGain = ctx.createGain(); subGain.gain.setValueAtTime(0.25, now);
+        const now = ac.currentTime;
+        const osc1 = ac.createOscillator(), osc2 = ac.createOscillator(), gain = ac.createGain(), subGain = ac.createGain();
+        osc1.type = 'triangle';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+        subGain.gain.setValueAtTime(0.25, now);
         gain.gain.setValueAtTime(0.001, now);
         gain.gain.linearRampToValueAtTime(0.35, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
-        osc1.connect(gain); subGain.connect(gain); gain.connect(ctx.destination);
-        osc1.start(now); osc2.start(now); osc1.stop(now + 1.15); osc2.stop(now + 1.15);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+
+        osc1.connect(gain);
+        osc2.connect(subGain);
+        subGain.connect(gain);
+        gain.connect(ac.destination);
+
+        let cleaned = 0;
+        const cleanup = () => {
+          cleaned++;
+          if (cleaned >= 2) {
+            try {
+              osc1.disconnect();
+              osc2.disconnect();
+              subGain.disconnect();
+              gain.disconnect();
+            } catch (e) {}
+          }
+        };
+        osc1.onended = cleanup;
+        osc2.onended = cleanup;
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 1.05);
+        osc2.stop(now + 1.05);
       } catch (e) {}
     }
 
     function playErrorSfx() {
       if (!state.optSfx) return;
       try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(140, now); osc.frequency.linearRampToValueAtTime(95, now + 0.18);
-        gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.22);
+        const ac = getAudioCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator(), gain = ac.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.linearRampToValueAtTime(95, now + 0.18);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.onended = () => {
+          try { osc.disconnect(); gain.disconnect(); } catch (e) {}
+        };
+        osc.start(now);
+        osc.stop(now + 0.22);
       } catch (e) {}
     }
 
@@ -1888,14 +1996,22 @@
     function playAccelSfx() {
       if (!state.optSfx) return;
       try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'sine'; osc.frequency.setValueAtTime(523.25, now); osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
-        gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.18);
+        const ac = getAudioCtx();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator(), gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.onended = () => {
+          try { osc.disconnect(); gain.disconnect(); } catch (e) {}
+        };
+        osc.start(now);
+        osc.stop(now + 0.18);
       } catch (e) {}
     }
 
@@ -1959,12 +2075,13 @@
       return { ...chosen, dur: 1, sharp: !!chosen.sharp, id: Math.random().toString(36).slice(2), x: startX, status: 'pending', isBoss: state.mode === 'timed' ? false : isBoss };
     }
 
-    function spawnSparks(x, y, count = 8, color = '#f59e0b') {
+    function spawnSparks(x, y, count = 6, color = '#f59e0b') {
       for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const speed = 45 + Math.random() * 90;
-        particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 25, life: 0.4 + Math.random() * 0.2, maxLife: 0.6, color, size: 3 + Math.random() * 2.5 });
+        const angle = (Math.PI * 2 * i) / count;
+        const speed = 45 + Math.random() * 65;
+        particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 20, life: 0.32 + Math.random() * 0.14, maxLife: 0.46, color, size: 2.8 });
       }
+      requestRender();
     }
 
     // Klaviatura vždy kotvená na základní oktávu C4–H4 (index 7–13)
@@ -2023,6 +2140,7 @@
 
     function setIdleEmptyState(message = 'Vyber písničku nebo klikni na Cvičení') {
       stopSongPreview();
+      stopMetronome();
       clearCountdown();
       clearInterval(timerInterval);
       exerciseActive = false;
@@ -2039,10 +2157,12 @@
       updateComboUI(false);
       updateStatsUI();
       setFeedback(message, 'neutral');
+      drawStaff(0);
     }
 
     function startSession(isExercise = false, isTrouble = false) {
       stopSongPreview();
+      stopMetronome();
       const song = getActiveSong();
       if (isTrouble) {
         const entries = getTroubleEntries();
@@ -2129,11 +2249,14 @@
         }
       };
 
+      drawStaff(0);
       if (state.optCountdown) {
         beginCountdown(announceReady);
       } else {
         startTimedCountdownIfNeeded();
+        syncMetronome();
         announceReady();
+        requestRender();
       }
     }
 
@@ -2188,6 +2311,7 @@
 
     function finishLevel(fromTimer = false) {
       stopSongPreview();
+      stopMetronome();
       clearCountdown();
       clearInterval(timerInterval);
       levelLocked = true;
@@ -2298,7 +2422,7 @@
         const tierInfo = getComboTier(comboStreak);
         updateComboUI(true);
         const burstColor = tierInfo.tier > 0 ? tierInfo.color : '#22c55e';
-        spawnSparks(target.x, 100, tierInfo.tier > 0 ? 8 + tierInfo.tier * 3 : 5, burstColor);
+        spawnSparks(target.x, 100, 6, burstColor);
         flyingNotes.push({
           ...target,
           yOffset: 0,
@@ -2334,6 +2458,7 @@
         target.status = 'wrong'; playErrorSfx(); updateStatsUI();
         setFeedback(`Chyba! Hraješ jiný tón než ${targetLabel}`, 'err');
       }
+      requestRender();
     }
 
     function updateStatsUI() {
@@ -2455,7 +2580,8 @@
             n.x -= moveSpeed * dt;
           }
         }
-        if (state.mode !== 'wait' && activeNotes.length > 0 && activeNotes[0].x < 55) {
+        // V režimu Plynulý a 60s se nota označí jako chybná hned po projetí fialové cílové čáry
+        if (state.mode !== 'wait' && activeNotes.length > 0 && activeNotes[0].x < HIT_LINE_X - 18) {
           const missed = activeNotes.shift();
           recordTroubleNote(missed.midi);
           wrongCount++; comboStreak = 0; updateComboUI(false); playErrorSfx(); updateStatsUI();
@@ -2572,10 +2698,13 @@
     }
 
     function gameLoop(now) {
+      rafId = null;
       const rawDt = (now - lastFrameTime) / 1000;
       lastFrameTime = now;
       drawStaff(rawDt > 0 ? Math.min(rawDt, 0.1) : 0.016);
-      requestAnimationFrame(gameLoop);
+      if (shouldAnimate()) {
+        rafId = requestAnimationFrame(gameLoop);
+      }
     }
 
     const pianoContainer = document.getElementById('piano-container');
@@ -2934,12 +3063,14 @@
 
     document.getElementById('btn-back-home').addEventListener('click', () => {
       document.getElementById('level-complete-modal').classList.add('hidden');
+      stopMetronome();
       levelLocked = true;
       exerciseActive = false;
       troubleModeActive = false;
       activeNotes = [];
       renderSongSelect();
       updateStatsUI();
+      drawStaff(0);
       const song = getActiveSong();
       setFeedback(song ? `${song.title} – dokončeno` : 'Vyber písničku nebo klikni na Cvičení', 'neutral');
     });
@@ -3001,6 +3132,14 @@
       saveState();
     });
 
+    const optMetronomeEl = document.getElementById('opt-metronome');
+    optMetronomeEl.checked = !!state.optMetronome;
+    optMetronomeEl.addEventListener('change', (e) => {
+      state.optMetronome = e.target.checked;
+      saveState();
+      syncMetronome();
+    });
+
     const optKeyLabelsEl = document.getElementById('opt-key-labels');
     optKeyLabelsEl.checked = !!state.optKeyLabels;
     optKeyLabelsEl.addEventListener('change', (e) => {
@@ -3027,6 +3166,7 @@
       el.addEventListener('change', (e) => {
         state[key] = e.target.checked; saveState();
         if (reRenderPiano) renderPiano();
+        drawStaff(0);
       });
     });
 
@@ -3093,8 +3233,8 @@
       if (offset !== undefined) handleNoteInput((state.startOctave + 1) * 12 + offset);
     });
 
-    window.addEventListener('pagehide', saveState);
-    window.addEventListener('beforeunload', saveState);
+    window.addEventListener('pagehide', () => { stopMetronome(); saveState(); });
+    window.addEventListener('beforeunload', () => { stopMetronome(); saveState(); });
 
     try {
       state.songId = 'none';
@@ -3115,9 +3255,15 @@
       renderPiano();
       setMode(state.mode);
       setIdleEmptyState('Vyber písničku nebo klikni na Cvičení');
-      requestAnimationFrame(gameLoop);
     } catch (err) {
       setFeedback(`Chyba při startu: ${err.message}`, 'err');
+    }
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
   </script>
 </body>
