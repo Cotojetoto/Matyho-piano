@@ -368,7 +368,7 @@
   <!-- Hlavní obsah -->
   <main class="flex-1 max-w-4xl w-full mx-auto px-2 pt-1.5 flex flex-col gap-1.5">
 
-    <!-- Jeden řádek na výšku: [Výběr písničky] [Cvičení] [Problémové] [Kombo] [Žebříček úplně vpravo] -->
+    <!-- Řádek s výběrem písničky, Cvičení, Problémové a Žebříčkem (kombo je nad osnovou) -->
     <div id="controls-row" class="flex items-center justify-between gap-1.5 w-full">
       <div class="flex items-center gap-1.5 min-w-0 flex-1">
         <div class="flex items-center bg-slate-900 border-2 border-amber-500/50 rounded-xl px-1 py-0.5 shadow-sm min-w-0 max-w-[235px] sm:max-w-[325px]">
@@ -399,11 +399,6 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <div id="combo-badge" class="relative px-2 py-0.5 rounded-xl bg-slate-900 border border-slate-800 text-[11px] font-bold text-slate-300 flex items-center gap-1 transition whitespace-nowrap">
-          <span id="combo-icon">✨</span>
-          <span id="combo-text">Kombo: 0×</span>
-        </div>
-
         <!-- Žebříček úplně vpravo -->
         <button
           type="button"
@@ -456,19 +451,28 @@
       <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-150" style="width: 0%;"></div>
     </div>
 
+    <!-- Horní lišta nad notovou osnovou: Kombo vlevo, zpět/klíč vpravo -->
+    <div id="above-staff-bar" class="flex items-center justify-between gap-2 px-0.5">
+      <div id="combo-badge" class="relative px-2.5 py-0.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 flex items-center gap-1.5 transition whitespace-nowrap">
+        <span id="combo-icon">✨</span>
+        <span id="combo-text">Kombo: 0×</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="exit-reading-btn" title="Ukončit čistou obrazovku pro čtení" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800/90 hover:bg-slate-700 text-cyan-200 border border-slate-600 shadow transition">
+          📖 Zpět
+        </button>
+        <span id="clef-badge" class="pointer-events-none px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-800 text-slate-200 border border-slate-700">
+          Houslový klíč
+        </span>
+      </div>
+    </div>
+
     <div id="staff-wrapper" class="relative rounded-2xl border-2 border-slate-700 shadow-2xl overflow-hidden transition-colors duration-300 bg-slate-100">
-      <div class="absolute top-1.5 left-3 right-3 flex justify-between items-center z-10 gap-2">
-        <span id="feedback-badge" class="pointer-events-none px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800/85 text-white shadow truncate">
+      <div class="absolute top-1.5 left-3 right-3 flex justify-between items-center z-10 gap-2 pointer-events-none">
+        <span id="feedback-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800/85 text-white shadow truncate">
           Vyber písničku nebo klikni na Cvičení
         </span>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" id="exit-reading-btn" title="Ukončit čistou obrazovku pro čtení" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800/90 hover:bg-slate-700 text-cyan-200 border border-slate-600 shadow transition">
-            📖 Zpět
-          </button>
-          <span id="clef-badge" class="pointer-events-none px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-200/90 text-slate-700 border border-slate-300">
-            Houslový klíč
-          </span>
-        </div>
       </div>
 
       <!-- Odpočet 3-2-1 před startem -->
@@ -485,42 +489,42 @@
 
   </main>
 
-  <!-- Žebříček rekordů – kompletně z jednoho kusu bez posuvníku -->
-  <div id="leaderboard-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-2">
-    <section class="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-md w-full flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-3 py-1.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
-        <h2 class="font-bold text-xs sm:text-sm text-white flex items-center gap-1.5">
+  <!-- Žebříček rekordů – větší a dobře čitelný, přitom bez posuvníku na displeji -->
+  <div id="leaderboard-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-2.5 sm:p-4">
+    <section class="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-xl w-full flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
+        <h2 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
           <span>🏆</span>
           <span>Žebříček TOP 3</span>
         </h2>
-        <button type="button" id="btn-close-leaderboard" class="px-2 py-0.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-semibold text-white transition">
+        <button type="button" id="btn-close-leaderboard" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white transition">
           Zavřít ✓
         </button>
       </div>
 
-      <div id="leaderboard-body" class="p-2 flex flex-col gap-1.5 text-[11px] bg-slate-900 overflow-hidden"></div>
+      <div id="leaderboard-body" class="p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm bg-slate-900 overflow-hidden"></div>
     </section>
   </div>
 
-  <!-- Podpis hráče Host po umístění v žebříčku -->
+  <!-- Podpis hráče Host po umístění v žebříčku (bez nápovědy) -->
   <div id="host-sign-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3">
-    <div class="bg-slate-900 border border-amber-400/50 rounded-2xl max-w-xs w-full p-4 shadow-2xl flex flex-col gap-2.5">
-      <h3 class="text-sm font-bold text-white">🏅 Umístění v žebříčku (Host)</h3>
-      <p class="text-[11px] text-slate-300 leading-snug">
-        Máš rekord v žebříčku! Napiš své jméno, zobrazí se jako <strong id="host-sign-preview" class="text-amber-300">Host - Radim</strong>.
-      </p>
+    <div class="bg-slate-900 border border-amber-400/50 rounded-2xl max-w-xs w-full p-4 shadow-2xl flex flex-col gap-3">
+      <h3 class="text-base font-bold text-white">🏅 Umístění v žebříčku (Host)</h3>
+      <div class="text-xs font-mono text-amber-300 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5" id="host-sign-preview">
+        Host - …
+      </div>
       <input
         id="host-signature-input"
         type="text"
         maxlength="20"
-        placeholder="např. Radim"
-        class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"
+        placeholder="Vlastní jméno"
+        class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400"
       />
-      <div class="flex items-center gap-2 mt-1">
-        <button type="button" id="btn-cancel-host-sign" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-cancel-host-sign" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
           Ponechat Host
         </button>
-        <button type="button" id="btn-save-host-sign" class="flex-1 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition">
+        <button type="button" id="btn-save-host-sign" class="flex-1 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition">
           Zapsat ✓
         </button>
       </div>
@@ -707,7 +711,7 @@
       <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3 text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-900">
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
           <div class="font-bold text-emerald-300">🎵 Časovka 60s, 5 stupňů komba a podpis Host</div>
-          <p>V režimu <strong>60s</strong> se noty doplňují průběžně až do vypršení času. Kombo má 5 stupňů od základního komba až po <strong>Epické kombo</strong>. Účet <strong>Host</strong> se podepisuje až ve chvíli, kdy se umístí v žebříčku (např. <strong>Host - Radim</strong>).</p>
+          <p>V režimu <strong>60s</strong> se noty doplňují průběžně až do vypršení času. Kombo má 5 stupňů od základního komba až po <strong>Epické kombo</strong>. Účet <strong>Host</strong> se podepisuje až ve chvíli, kdy se umístí v žebříčku (např. <strong>Host - jméno</strong>).</p>
         </div>
       </div>
     </section>
@@ -818,15 +822,14 @@
       { id: 'sla_nanynka_do_zeli', title: 'Šla Nanynka do zelí', events: parseSongEvents([['G4',1],['G4',1],['A4',1],['A4',1],['H4',1],['A4',1],['G4',2],['H4',1],['A4',1],['G4',2],['G4',1],['G4',1],['A4',1],['A4',1],['H4',1],['C5',1],['D5',1],['C5',1],['A4',2],['G4',1],['G4',1],['A4',1],['G4',1],['D4',1],['D4',1],['D4',2],['G4',1],['G4',1],['A4',1],['G4',1],['E4',1],['E4',1],['E4',2],['C5',1],['C5',1],['C5',1],['A4',1],['A4',1],['A4',1],['G4',1],['E4',1],['F4',1],['D4',1],['C4',1],['C4',1],['C4',2]]) }
     ];
 
-    // Kontrastní barvy not – E (červeno-fialová) a H (žlutá) prohozené, vedle sebe vždy velký kontrast
     const NOTE_COLORS = {
-      C: '#ef4444', // červená
-      D: '#06b6d4', // tyrkysová
-      E: '#be185d', // červeno-fialová (purpurově červená)
-      F: '#7c3aed', // tmavě fialová
-      G: '#f97316', // oranžová
-      A: '#2563eb', // sytě modrá
-      H: '#eab308'  // žlutá
+      C: '#ef4444',
+      D: '#06b6d4',
+      E: '#be185d',
+      F: '#7c3aed',
+      G: '#f97316',
+      A: '#2563eb',
+      H: '#eab308'
     };
 
     const THEMES = {
@@ -907,7 +910,7 @@
       return result;
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v40';
+    const STORAGE_KEY = 'maty_trenazer_v41';
     let state = {
       activeAccount: 'Maty',
       accounts: ensureAccountsStructure({}),
@@ -1167,18 +1170,25 @@
     const hostSignPreview = document.getElementById('host-sign-preview');
     let pendingHostAfterSign = null;
 
+    function updateHostPreviewLabel() {
+      const cleaned = String(hostSignInput.value || '')
+        .replace(/^host\s*[-–—]?\s*/i, '')
+        .replace(/[^a-zA-Z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ _]/g, '')
+        .trim()
+        .slice(0, 16);
+      hostSignPreview.textContent = cleaned ? `Host - ${cleaned}` : 'Host - …';
+    }
+
     function openHostSignatureModal(afterAction = null) {
       pendingHostAfterSign = afterAction;
       const currentRaw = (getProfile('Host').hostSignature || '').replace(/^host\s*[-–—]?\s*/i, '');
       hostSignInput.value = currentRaw;
-      hostSignPreview.textContent = formatHostSignature(hostSignInput.value || 'Radim');
+      updateHostPreviewLabel();
       hostSignModal.classList.remove('hidden');
       setTimeout(() => hostSignInput.focus(), 50);
     }
 
-    hostSignInput.addEventListener('input', () => {
-      hostSignPreview.textContent = formatHostSignature(hostSignInput.value || 'Radim');
-    });
+    hostSignInput.addEventListener('input', updateHostPreviewLabel);
 
     function finishHostSignModal(customNameOrNull) {
       const prof = getProfile('Host');
@@ -1239,12 +1249,12 @@
         .sort((a, b) => b.val - a.val || a.name.localeCompare(b.name, 'cs'))
         .slice(0, 3);
       return `
-        <div class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 flex flex-col gap-0.5">
-          <div class="text-[10px] font-bold text-amber-300 uppercase tracking-wider leading-tight">${icon} ${title}</div>
-          <div class="flex flex-col gap-0.5">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-1.5">
+          <div class="text-xs font-bold text-amber-300 uppercase tracking-wider leading-tight">${icon} ${title}</div>
+          <div class="flex flex-col gap-1">
             ${top3.map((row, idx) => `
-              <div class="flex items-center justify-between py-0.5 px-1.5 rounded bg-slate-900/90 text-[11px] leading-tight">
-                <span class="truncate pr-2"><strong class="text-amber-300 mr-1">${idx + 1}.</strong>${row.name}</span>
+              <div class="flex items-center justify-between py-1 px-2 rounded-lg bg-slate-900 text-xs sm:text-sm leading-snug">
+                <span class="truncate pr-2"><strong class="text-amber-300 mr-1.5">${idx + 1}.</strong>${row.name}</span>
                 <strong class="text-amber-300 font-mono shrink-0">${row.val > 0 ? formatVal(row.val) : '–'}</strong>
               </div>
             `).join('')}
@@ -1473,12 +1483,6 @@
       s1.value = s2.value = currentSpeed;
     }
 
-    // 5 stupňů komba:
-    // 1. >= 3: Kombo
-    // 2. >= 6: Silné kombo
-    // 3. >= 10: Ohnivé kombo
-    // 4. >= 15: Pekelné kombo
-    // 5. >= 22: Epické kombo
     function getComboTier(streak) {
       if (streak >= 22) return { tier: 5, icon: '👑💥', name: 'Epické kombo', color: '#e879f9', cls: 'combo-hot border-fuchsia-400 bg-fuchsia-950/80 text-fuchsia-200' };
       if (streak >= 15) return { tier: 4, icon: '☄️🔥', name: 'Pekelné kombo', color: '#f87171', cls: 'combo-hot border-rose-500 bg-rose-950/80 text-rose-200' };
@@ -1530,7 +1534,7 @@
       if (!badge || !icon || !text) return;
 
       const info = getComboTier(comboStreak);
-      badge.className = `relative px-2 py-0.5 rounded-xl border text-[11px] font-bold flex items-center gap-1 transition whitespace-nowrap ${info.cls}`;
+      badge.className = `relative px-2.5 py-0.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap ${info.cls}`;
       icon.textContent = info.icon;
       text.textContent = info.tier > 0 ? `${info.name}: ${comboStreak}×` : `Kombo: ${comboStreak}×`;
 
@@ -1886,7 +1890,7 @@
     function setFeedback(text, type = 'neutral') {
       const el = document.getElementById('feedback-badge');
       el.textContent = text;
-      el.className = 'pointer-events-none px-2.5 py-0.5 rounded-full text-xs font-bold shadow truncate ' +
+      el.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold shadow truncate ' +
         (type === 'ok' ? 'bg-emerald-600 text-white' : (type === 'err' ? 'bg-rose-600 text-white' : (type === 'accel' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800/85 text-white')));
     }
 
