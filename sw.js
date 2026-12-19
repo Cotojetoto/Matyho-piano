@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maty-piano-v6';
+const CACHE_NAME = 'maty-piano-v7';
 const ASSETS = [
   './',
   './index.html',
