@@ -54,7 +54,7 @@
 
     .piano-chassis {
       background: linear-gradient(180deg, #1e293b 0%, #090d16 100%);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+      box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.65), 0 8px 18px rgba(0, 0, 0, 0.55);
     }
 
     #piano-container {
@@ -63,59 +63,82 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    /* Lehké a rychlé styly kláves bez náročných vícevrstvých stínů */
+    /* Plastické (3D) bílé klávesy */
     .piano-white {
       position: relative;
-      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 85%, #cbd5e1 100%);
+      background: linear-gradient(180deg, #e2e8f0 0%, #ffffff 6%, #f8fafc 78%, #cbd5e1 100%);
       border: 1px solid #64748b;
-      border-bottom-left-radius: 8px;
-      border-bottom-right-radius: 8px;
-      box-shadow: 0 3px 0 #94a3b8;
+      border-top: 2px solid #94a3b8;
+      border-bottom: 1px solid #475569;
+      border-bottom-left-radius: 9px;
+      border-bottom-right-radius: 9px;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.9),
+        inset -2px 0 3px rgba(100, 116, 139, 0.18),
+        0 6px 0 #64748b,
+        0 8px 10px rgba(0, 0, 0, 0.45);
       transform: translateY(0);
+      transition: transform 0.05s ease, box-shadow 0.05s ease;
     }
     .piano-white:active, .piano-white.active-key {
-      transform: translateY(3px);
-      background: #e2e8f0;
-      box-shadow: 0 1px 0 #64748b;
+      transform: translateY(4px);
+      background: linear-gradient(180deg, #cbd5e1 0%, #f1f5f9 15%, #e2e8f0 100%);
+      box-shadow:
+        inset 0 3px 6px rgba(15, 23, 42, 0.2),
+        0 2px 0 #475569,
+        0 3px 4px rgba(0, 0, 0, 0.4);
     }
     .piano-white.hit-correct {
-      transform: translateY(3px);
-      background: #4ade80 !important;
-      box-shadow: 0 1px 0 #15803d !important;
+      transform: translateY(4px);
+      background: linear-gradient(180deg, #86efac 0%, #4ade80 100%) !important;
+      box-shadow: inset 0 2px 5px rgba(21, 128, 61, 0.35), 0 2px 0 #15803d !important;
     }
     .piano-white.hit-wrong {
-      transform: translateY(3px);
-      background: #f87171 !important;
-      box-shadow: 0 1px 0 #991b1b !important;
+      transform: translateY(4px);
+      background: linear-gradient(180deg, #fca5a5 0%, #f87171 100%) !important;
+      box-shadow: inset 0 2px 5px rgba(153, 27, 27, 0.35), 0 2px 0 #991b1b !important;
     }
 
+    /* Plastické (3D) černé klávesy */
     .piano-black {
       position: absolute;
       top: 0;
-      background: linear-gradient(180deg, #334155 0%, #0f172a 75%, #020617 100%);
+      background: linear-gradient(180deg, #475569 0%, #1e293b 12%, #0f172a 70%, #020617 100%);
       border: 1px solid #020617;
-      border-bottom-left-radius: 6px;
-      border-bottom-right-radius: 6px;
-      box-shadow: 0 3px 0 #020617;
+      border-top: none;
+      border-bottom: 5px solid #020617;
+      border-bottom-left-radius: 7px;
+      border-bottom-right-radius: 7px;
+      box-shadow:
+        inset 0 2px 2px rgba(255, 255, 255, 0.28),
+        inset -2px 0 3px rgba(0, 0, 0, 0.6),
+        inset 2px 0 3px rgba(255, 255, 255, 0.08),
+        0 5px 8px rgba(0, 0, 0, 0.65);
       z-index: 20;
       transform: translateY(0);
+      transition: transform 0.05s ease, box-shadow 0.05s ease;
     }
     .piano-black.used-sharp {
       border-color: #f59e0b;
     }
     .piano-black:active, .piano-black.active-key {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #020617;
+      transform: translateY(4px);
+      border-bottom-width: 2px;
+      box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.15),
+        0 2px 4px rgba(0, 0, 0, 0.7);
     }
     .piano-black.hit-correct {
-      transform: translateY(3px);
-      background: #16a34a !important;
-      box-shadow: 0 1px 0 #14532d !important;
+      transform: translateY(4px);
+      border-bottom-width: 2px;
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%) !important;
+      box-shadow: 0 2px 4px #14532d !important;
     }
     .piano-black.hit-wrong {
-      transform: translateY(3px);
-      background: #dc2626 !important;
-      box-shadow: 0 1px 0 #7f1d1d !important;
+      transform: translateY(4px);
+      border-bottom-width: 2px;
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%) !important;
+      box-shadow: 0 2px 4px #7f1d1d !important;
     }
 
     @keyframes comboBurst {
@@ -360,7 +383,7 @@
   <!-- Hlavní obsah -->
   <main class="flex-1 max-w-4xl w-full mx-auto px-2 pt-1.5 flex flex-col gap-1.5">
 
-    <!-- Řádek s výběrem písničky, ukázkou, Cvičení, Problémové a Žebříčkem -->
+    <!-- Řádek s výběrem písničky, ukázkou, Cvičení, časovým limitem, Problémové a Žebříčkem -->
     <div id="controls-row" class="flex flex-wrap items-center justify-between gap-1.5 w-full">
       <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
         <div class="flex items-center bg-slate-900 border-2 border-amber-400/80 rounded-xl px-1.5 py-1 min-w-[160px] flex-1 max-w-[260px] sm:max-w-[330px]">
@@ -387,6 +410,16 @@
         >
           <span>🎯</span>
           <span>Cvičení</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-exercise-time-limit"
+          title="Nastavit časový limit cvičení (3, 5, 10, 15 min)"
+          class="px-2 py-1.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/60 text-sky-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0"
+        >
+          <span>⏱️</span>
+          <span id="label-exercise-time-limit">Bez limitu</span>
         </button>
 
         <button
@@ -432,7 +465,7 @@
           <input id="quick-slider-bpm" type="range" min="5" max="160" step="1" value="80" class="w-full h-1.5 mt-0.5 cursor-pointer" />
         </div>
         <div id="timer-box" class="hidden">
-          <div class="text-[10px] uppercase tracking-wider text-amber-400">Časovka</div>
+          <div class="text-[10px] uppercase tracking-wider text-amber-400">Čas</div>
           <div id="stat-timer" class="text-xs sm:text-sm font-bold text-amber-300 leading-tight">60 s</div>
         </div>
         <div>
@@ -476,10 +509,10 @@
         </div>
       </div>
 
-      <canvas id="staff-canvas" class="w-full h-[210px] sm:h-[245px] block"></canvas>
+      <canvas id="staff-canvas" class="w-full h-[225px] sm:h-[260px] block"></canvas>
     </div>
 
-    <div id="piano-container" class="piano-chassis relative w-full h-36 sm:h-48 p-2 rounded-2xl border border-slate-700/80 select-none"></div>
+    <div id="piano-container" class="piano-chassis relative w-full h-36 sm:h-48 p-2 pb-3 rounded-2xl border border-slate-700/80 select-none"></div>
 
   </main>
 
@@ -739,7 +772,7 @@
           <div class="help-heading font-bold text-emerald-300">🎯 Písničky, ukázka, cvičení a žebříček</div>
           <p><strong>Výběr písničky:</strong> načte skladbu a zobrazí na klaviatuře základní oktávu <strong>C–H</strong> rozšířenou přesně po nejnižší či nejvyšší použitý tón.</p>
           <p><strong>🔊 Ukázka:</strong> přehraje melodii vybrané písničky se zvýrazněním kláves.</p>
-          <p><strong>🎯 Cvičení:</strong> spustí náhodné procvičování not podle zvoleného rozsahu (<em>Od – Do</em>).</p>
+          <p><strong>🎯 Cvičení:</strong> spustí náhodné procvičování not podle zvoleného rozsahu (<em>Od – Do</em>). Tlačítkem <strong>⏱️</strong> vedle něj nastavíš časový limit (3, 5, 10, 15 min).</p>
           <p><strong>🩹 Problémové:</strong> procvičí přesně ty noty (a v tom počtu), u kterých byly chyby.</p>
           <p><strong>🏆 Žebříček:</strong> přehled TOP 3 v hvězdičkách, časovce, rychlosti a nejdelším kombu.</p>
         </div>
@@ -788,6 +821,7 @@
     const MAX_VISIBLE_OCTAVES = 4;
     const MIN_OCTAVE = 2;
     const MAX_OCTAVE = 6;
+    const EXERCISE_TIME_LIMITS = [0, 3, 5, 10, 15];
 
     const DIATONIC_NOTES = [
       { name: 'C3', midi: 48, step: -14, letter: 'C' },
@@ -893,7 +927,7 @@
       { id: 'na_tom_prazskem_moste', reqStars: 8, title: 'Na pražským mostě', events: parseSongEvents([['G4',1],['G4',1],['G4',1],['G4',1],['C5',1],['G4',2],['E4',1],['E4',1],['E4',1],['E4',1],['G4',1],['E4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['G4',1],['A4',1],['G4',2],['F4',1],['A4',1],['A4',1],['F4',1],['E4',1],['G4',1],['G4',1],['E4',1],['D4',1],['E4',1],['F4',1],['D4',1],['D4',1],['C4',2]]) },
       { id: 'vyletela_holubicka', reqStars: 8, title: 'Vyletěla holubička', events: parseSongEvents([['C4',1],['D4',1],['E4',1],['F4',1],['G4',1],['A4',1],['H4',1],['G4',1],['C5',1],['C5',1],['H4',2],['A4',1],['A4',1],['G4',2],['F4',1],['A4',1],['F4',1],['D4',1],['E4',1],['G4',1],['E4',1],['C4',1],['D4',1],['D4',1],['G4',2]]) },
       { id: 'pasla_ovecky', reqStars: 8, title: 'Pásla ovečky', events: parseSongEvents([['G4',1],['F4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['H4',1],['C5',1],['G4',1],['G4',2],['G4',1],['F4',1],['E4',1],['G4',1],['C5',1],['H4',1],['A4',1],['H4',1],['C5',2]]) },
-      { id: 'sla_nanynka_do_zeli', reqStars: 8, title: 'Šla Nanynka do zelí', events: parseTokenSongEvents(['E','E','E','E','E','F','G','A','G','F','G','F','E','E','E','E','E','E','F','G','A','G','F','E','G','G','A','G','D','D','D','G','G','A','G','E','E','E','C5','C5','C5','A','A','A','G','E','F','D','E','E','E']) },
+      { id: 'sla_nanynka_do_zeli', reqStars: 8, title: 'Šla Nanynka do zelí', events: parseTokenSongEvents(['E','E','E','E','E','F','G','A','G','F','G','F','E','E','E','E','E','E','F','G','A','G','F','E','G','G','A','G','D','D','D','G','G','A','G','E','E','E','C5','C5','C5','A','A','A','G','E','F','D','C','C','C']) },
       { id: 'rolnicky', reqStars: 16, title: 'Rolničky', events: parseTokenSongEvents(['g','E','D','C','g','a','F','E','D','h','h','F','E','D','G','G','G','A','G','F','D','C','E','E','E','E','E','E','E','G','C','D','E','F','F','F','F','F','E','E','G','G','F','D','C']) },
       { id: 'stedrej_vecer_nastal', reqStars: 16, title: 'Štědrej večer nastal', events: parseTokenSongEvents(['C','E','F','E','D','C','E','G','G','F','F','A','D','F','F','E','E','G','C','E','F','E','D','C']) },
       { id: 'hodne_stesti_zdravi', reqStars: 16, title: 'Hodně štěstí, zdraví', events: parseTokenSongEvents(['g','g','a','g','C','h','g','g','a','g','D','C','g','g','G','E','C','C','h','a','F','F','E','C','D','C']) },
@@ -987,7 +1021,7 @@
       return result;
     }
 
-    const STORAGE_KEY = 'maty_trenazer_v47';
+    const STORAGE_KEY = 'maty_trenazer_v48';
     let state = {
       activeAccount: 'Maty',
       accounts: ensureAccountsStructure({}),
@@ -995,6 +1029,7 @@
       minIdx: 7,
       maxIdx: 9,
       goalNotes: 20,
+      exerciseTimeLimitMin: 0,
       bpm: 80,
       optAutoAccel: false,
       mode: 'wait',
@@ -1025,6 +1060,7 @@
     } catch (e) {}
 
     if (!ACCOUNTS.includes(state.activeAccount)) state.activeAccount = 'Maty';
+    if (!EXERCISE_TIME_LIMITS.includes(Number(state.exerciseTimeLimitMin))) state.exerciseTimeLimitMin = 0;
     state.songId = 'none';
     state.optCountdown = state.optCountdown !== false;
     state.optMetronome = Boolean(state.optMetronome);
@@ -1432,6 +1468,27 @@
       setDrawerOpen(false);
     });
 
+    function applyExerciseTimeLimitUI() {
+      const lbl = document.getElementById('label-exercise-time-limit');
+      const btn = document.getElementById('btn-exercise-time-limit');
+      const mins = Number(state.exerciseTimeLimitMin) || 0;
+      if (lbl) lbl.textContent = mins > 0 ? `${mins} min` : 'Bez limitu';
+      if (btn) {
+        btn.className = mins > 0
+          ? 'px-2 py-1.5 rounded-xl bg-sky-600/40 hover:bg-sky-600/55 border border-sky-300 text-white text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0'
+          : 'px-2 py-1.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/60 text-sky-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0';
+      }
+    }
+
+    document.getElementById('btn-exercise-time-limit').addEventListener('click', () => {
+      const curIdx = EXERCISE_TIME_LIMITS.indexOf(Number(state.exerciseTimeLimitMin) || 0);
+      const nextVal = EXERCISE_TIME_LIMITS[(curIdx + 1) % EXERCISE_TIME_LIMITS.length];
+      state.exerciseTimeLimitMin = nextVal;
+      saveState();
+      applyExerciseTimeLimitUI();
+      setFeedback(nextVal > 0 ? `⏱️ Limit pro cvičení: ${nextVal} minut` : '⏱️ Časový limit cvičení vypnut', 'neutral');
+    });
+
     function getTotalStars() {
       return getAccountStars(state.activeAccount);
     }
@@ -1470,7 +1527,10 @@
       if (troubleModeActive) {
         return getTroubleEntries().reduce((sum, e) => sum + e.weight, 0);
       }
-      if (exerciseActive) return state.goalNotes;
+      if (exerciseActive) {
+        if (state.exerciseTimeLimitMin > 0) return Math.max(state.goalNotes, 999);
+        return state.goalNotes;
+      }
       return 0;
     }
 
@@ -1592,18 +1652,39 @@
       document.getElementById('countdown-overlay').classList.add('hidden');
     }
 
+    function formatTimeMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      if (s < 60) return `${s} s`;
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m}:${String(rem).padStart(2, '0')}`;
+    }
+
     function startTimedCountdownIfNeeded() {
       clearInterval(timerInterval);
-      if (state.mode !== 'timed') return;
-      timeLeft = 60;
-      document.getElementById('stat-timer').textContent = `${timeLeft} s`;
+      const timerBox = document.getElementById('timer-box');
+      const useExerciseTimer = exerciseActive && !troubleModeActive && state.exerciseTimeLimitMin > 0 && state.mode !== 'timed';
+
+      if (state.mode !== 'timed' && !useExerciseTimer) {
+        timerBox.classList.add('hidden');
+        return;
+      }
+
+      timerBox.classList.remove('hidden');
+      timeLeft = state.mode === 'timed' ? 60 : state.exerciseTimeLimitMin * 60;
+      document.getElementById('stat-timer').textContent = formatTimeMMSS(timeLeft);
+
       timerInterval = setInterval(() => {
         if (levelLocked) return;
         timeLeft--;
-        document.getElementById('stat-timer').textContent = `${Math.max(0, timeLeft)} s`;
+        document.getElementById('stat-timer').textContent = formatTimeMMSS(timeLeft);
         if (timeLeft <= 0) {
           clearInterval(timerInterval);
-          updateAccountRecords({ combo: sessionMaxCombo, speed: currentSpeed, timedScore: completedInLevel });
+          updateAccountRecords({
+            combo: sessionMaxCombo,
+            speed: currentSpeed,
+            timedScore: state.mode === 'timed' ? completedInLevel : null
+          });
           finishLevel(true);
         }
       }, 1000);
@@ -1715,7 +1796,6 @@
       drawStaff(0);
     }
 
-    // Web Audio se správou aktivních hlasů (zabrání hromadění zvukových uzlů)
     let audioCtx = null;
     const activeVoices = [];
     const MAX_POLYPHONY = 10;
@@ -2015,10 +2095,20 @@
       flyingNotes = [];
       particles = [];
       currentSpeed = state.bpm;
+
+      const timerBox = document.getElementById('timer-box');
       if (state.mode === 'timed') {
         timeLeft = 60;
-        document.getElementById('stat-timer').textContent = `${timeLeft} s`;
+        timerBox.classList.remove('hidden');
+        document.getElementById('stat-timer').textContent = formatTimeMMSS(timeLeft);
+      } else if (exerciseActive && !troubleModeActive && state.exerciseTimeLimitMin > 0) {
+        timeLeft = state.exerciseTimeLimitMin * 60;
+        timerBox.classList.remove('hidden');
+        document.getElementById('stat-timer').textContent = formatTimeMMSS(timeLeft);
+      } else {
+        timerBox.classList.add('hidden');
       }
+
       syncSpeedUI();
       updateComboUI(false);
       document.getElementById('level-complete-modal').classList.add('hidden');
@@ -2028,13 +2118,14 @@
       const goal = getCurrentGoalCount();
       const w = canvas.clientWidth || 600;
       const beatPx = getBeatPixelWidth();
-      const initialCount = state.mode === 'timed' ? 12 : Math.min(10, goal);
+      const isUnlimitedExercise = exerciseActive && !troubleModeActive && state.exerciseTimeLimitMin > 0;
+      const initialCount = (state.mode === 'timed' || isUnlimitedExercise) ? 12 : Math.min(10, goal);
       let cursorX = state.mode === 'wait'
         ? Math.max(w * 0.78, HIT_LINE_X + beatPx * 3)
         : Math.max(w * 0.72, HIT_LINE_X + beatPx * 4);
 
       for (let i = 0; i < initialCount; i++) {
-        const noteObj = createNoteForIndex(i, cursorX, state.mode !== 'timed' && i === goal - 1);
+        const noteObj = createNoteForIndex(i, cursorX, state.mode !== 'timed' && !isUnlimitedExercise && i === goal - 1);
         activeNotes.push(noteObj);
         cursorX += state.mode === 'wait' ? beatPx : (noteObj.dur || 1) * beatPx;
       }
@@ -2044,6 +2135,7 @@
 
       const announceReady = () => {
         if (state.mode === 'timed') setFeedback('⏱️ Časovka 60s – hraj co nejvíc not!', 'neutral');
+        else if (isUnlimitedExercise) setFeedback(`⏱️ Cvičení (${state.exerciseTimeLimitMin} min) – hraj noty na hrací čáře`, 'neutral');
         else if (troubleModeActive) setFeedback(`🩹 Nácvik problémových not (${goal} not)`, 'neutral');
         else if (song) setFeedback(`${song.title} – zahraj notu na hrací čáře`, 'neutral');
         else setFeedback(`Cvičení not (${goal} not) – zahraj notu na hrací čáře`, 'neutral');
@@ -2084,14 +2176,15 @@
 
     function appendNextNoteIfNeeded() {
       const goal = getCurrentGoalCount();
-      if (state.mode !== 'timed' && activeNotes.length >= goal - completedInLevel) return;
+      const isUnlimitedExercise = exerciseActive && !troubleModeActive && state.exerciseTimeLimitMin > 0;
+      if (state.mode !== 'timed' && !isUnlimitedExercise && activeNotes.length >= goal - completedInLevel) return;
       const nextIdx = completedInLevel + activeNotes.length;
       const w = canvas.clientWidth || 600;
       const beatPx = getBeatPixelWidth();
       const prev = activeNotes[activeNotes.length - 1];
       const gap = state.mode === 'wait' ? beatPx : ((prev?.dur || 1) * beatPx);
       const startX = prev ? Math.max(prev.x + gap, w * 0.72) : Math.max(w + 50, HIT_LINE_X + beatPx * 3);
-      activeNotes.push(createNoteForIndex(nextIdx, startX, state.mode !== 'timed' && nextIdx === goal - 1));
+      activeNotes.push(createNoteForIndex(nextIdx, startX, state.mode !== 'timed' && !isUnlimitedExercise && nextIdx === goal - 1));
     }
 
     function setFeedback(text, type = 'neutral') {
@@ -2115,7 +2208,7 @@
       updateAccountRecords({
         combo: sessionMaxCombo,
         speed: currentSpeed,
-        timedScore: (state.mode === 'timed' || fromTimer) ? completedInLevel : null
+        timedScore: state.mode === 'timed' ? completedInLevel : null
       });
 
       const song = getActiveSong();
@@ -2156,7 +2249,7 @@
       const starWord = starsEarned === 1 ? 'hvězdičku' : (starsEarned >= 2 && starsEarned <= 4 ? 'hvězdičky' : 'hvězdiček');
       document.getElementById('complete-stars').textContent = starsEarned > 0 ? ('⭐'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned)) : '☆☆☆';
       document.getElementById('complete-title').textContent = fromTimer
-        ? `Časovka 60s skončila (${completedInLevel} not)!`
+        ? `Čas vypršel! Odehráno ${completedInLevel} not`
         : (troubleModeActive ? 'Problémové noty procvičeny!' : (song ? `${song.title} – dohráno!` : 'Cvičení dokončeno!'));
       document.getElementById('complete-stars-summary').textContent = `Získal jsi ${starsEarned} ${starWord} (${starsEarned} / 3)`;
       document.getElementById('complete-next-level-hint').textContent = formatNextThemeText(newTotalStars);
@@ -2192,6 +2285,7 @@
 
       if (levelLocked || countdownActive || !activeNotes.length) return;
       const target = activeNotes[0], goal = getCurrentGoalCount();
+      const isUnlimitedExercise = exerciseActive && !troubleModeActive && state.exerciseTimeLimitMin > 0;
       const targetLabel = formatNoteLabel(target);
       if (midi === target.midi) {
         highlightKey(midi, 'correct');
@@ -2211,7 +2305,7 @@
         activeNotes.shift();
 
         let acceleratedNow = false;
-        if (state.optAutoAccel && completedInLevel > 0 && completedInLevel % 10 === 0 && (state.mode === 'timed' || completedInLevel < goal)) {
+        if (state.optAutoAccel && completedInLevel > 0 && completedInLevel % 10 === 0 && (state.mode === 'timed' || isUnlimitedExercise || completedInLevel < goal)) {
           const nextSpeed = Math.min(MAX_SPEED, currentSpeed + 5);
           if (nextSpeed > currentSpeed) {
             currentSpeed = nextSpeed; acceleratedNow = true;
@@ -2220,13 +2314,13 @@
           }
         }
         updateStatsUI();
-        if (state.mode !== 'timed' && completedInLevel >= goal) { finishLevel(false); return; }
+        if (state.mode !== 'timed' && !isUnlimitedExercise && completedInLevel >= goal) { finishLevel(false); return; }
         appendNextNoteIfNeeded();
         if (activeNotes.length > 0) scrollPianoToMidi(activeNotes[0].midi);
 
-        if (acceleratedNow) setFeedback(`⚡ 10 not! Rychlost +5 → ${currentSpeed} (${completedInLevel}/${goal})`, 'accel');
+        if (acceleratedNow) setFeedback(`⚡ 10 not! Rychlost +5 → ${currentSpeed} (${completedInLevel})`, 'accel');
         else if (target.isBoss) setFeedback('👑 Poslední nota trefena!', 'ok');
-        else setFeedback(`Správně: ${targetLabel} (${completedInLevel}/${goal})`, 'ok');
+        else setFeedback(isUnlimitedExercise ? `Správně: ${targetLabel} (${completedInLevel} not)` : `Správně: ${targetLabel} (${completedInLevel}/${goal})`, 'ok');
       } else {
         highlightKey(midi, 'wrong');
         recordTroubleNote(target.midi);
@@ -2239,14 +2333,17 @@
 
     function updateStatsUI() {
       const prof = getProfile();
+      const isUnlimitedExercise = exerciseActive && !troubleModeActive && state.exerciseTimeLimitMin > 0;
       const goal = getCurrentGoalCount();
       const savedStars = Number(prof.stars?.[getProgressKey()] || 0);
       document.getElementById('stat-progress').textContent = completedInLevel;
-      document.getElementById('stat-goal').textContent = goal;
+      document.getElementById('stat-goal').textContent = isUnlimitedExercise ? '∞' : goal;
       document.getElementById('stat-wrong').textContent = wrongCount;
       document.getElementById('stat-bpm').textContent = `${currentSpeed}`;
       document.getElementById('stat-best').textContent = savedStars > 0 ? '⭐'.repeat(savedStars) : '–';
-      document.getElementById('progress-bar-fill').style.width = `${goal > 0 ? Math.min(100, (completedInLevel / goal) * 100) : 0}%`;
+      document.getElementById('progress-bar-fill').style.width = isUnlimitedExercise
+        ? (timeLeft > 0 ? `${Math.min(100, (1 - timeLeft / (state.exerciseTimeLimitMin * 60)) * 100)}%` : '0%')
+        : `${goal > 0 ? Math.min(100, (completedInLevel / goal) * 100) : 0}%`;
     }
 
     function drawThemeBackdrop(w, h) {
@@ -2264,18 +2361,35 @@
 
     function drawStaff(dt) {
       const w = canvas.clientWidth || 600;
-      const h = canvas.clientHeight || 210;
+      const h = canvas.clientHeight || 225;
       ctx.clearRect(0, 0, w, h);
       drawThemeBackdrop(w, h);
 
       const themeCfg = THEMES[getProfile().theme] || THEMES.classic;
       const topBadgeReserve = 28;
-      const bottomMargin = 22;
+      const bottomMargin = 24;
       const usableH = Math.max(96, h - topBadgeReserve - bottomMargin);
-      const centerY = topBadgeReserve + usableH * 0.5;
-      const lineSpacing = Math.max(13, Math.min(22, usableH / 6.6));
+
+      // Dynamické přizpůsobení výšky osnovy podle nejnižší noty (např. g v Hodně štěstí, zdraví)
+      let minStep = -5;
+      const song = getActiveSong();
+      if (song && song.events && song.events.length && !troubleModeActive) {
+        for (const ev of song.events) {
+          const sp = getNoteSpec(ev.note);
+          if (sp && sp.step < minStep) minStep = sp.step;
+        }
+      } else if (activeNotes.length > 0) {
+        for (const n of activeNotes) {
+          if (n.step < minStep) minStep = n.step;
+        }
+      }
+
+      const extraBottomSteps = Math.max(0, -5 - minStep);
+      const lineSpacing = Math.max(11, Math.min(20, usableH / (6.4 + extraBottomSteps * 0.62)));
       const halfStep = lineSpacing / 2;
-      const trebleBottomY = centerY + lineSpacing * 2;
+      const labelReserve = state.optNames ? Math.round(lineSpacing * 1.9) : 8;
+      const idealBottomY = h - bottomMargin - extraBottomSteps * halfStep - labelReserve * 0.65;
+      const trebleBottomY = Math.max(topBadgeReserve + lineSpacing * 4.2, Math.min(topBadgeReserve + usableH * 0.5 + lineSpacing * 2, idealBottomY));
 
       ctx.strokeStyle = themeCfg.hitLine; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(HIT_LINE_X, topBadgeReserve - 4); ctx.lineTo(HIT_LINE_X, h - 8); ctx.stroke();
@@ -2294,7 +2408,7 @@
       ctx.fillText('𝄞', 24, trebleBottomY - lineSpacing * 0.78);
 
       const getNoteY = (step) => trebleBottomY - (step - (-5)) * halfStep;
-      const ledgerHalfSpan = Math.max(22, Math.round(lineSpacing * 1.45));
+      const ledgerHalfSpan = Math.max(20, Math.round(lineSpacing * 1.45));
 
       if (!levelLocked && !countdownActive && activeNotes.length > 0) {
         const moveSpeed = getNoteMoveSpeedPxPerSec();
@@ -2332,14 +2446,14 @@
         if (n.step <= -7) {
           for (let s = -7; s >= n.step; s -= 2) {
             const ly = getNoteY(s);
-            const span = s === -7 ? ledgerHalfSpan : Math.max(17, Math.round(lineSpacing * 1.1));
+            const span = s === -7 ? ledgerHalfSpan : Math.max(16, Math.round(lineSpacing * 1.15));
             ctx.beginPath(); ctx.moveTo(n.x - span, ly); ctx.lineTo(n.x + span, ly); ctx.stroke();
           }
         }
         if (n.step >= 5) {
           for (let s = 5; s <= n.step; s += 2) {
             const ly = getNoteY(s);
-            const span = Math.max(17, Math.round(lineSpacing * 1.1));
+            const span = Math.max(16, Math.round(lineSpacing * 1.15));
             ctx.beginPath(); ctx.moveTo(n.x - span, ly); ctx.lineTo(n.x + span, ly); ctx.stroke();
           }
         }
@@ -2368,27 +2482,24 @@
 
         if (!noStem) {
           ctx.strokeStyle = fill; ctx.lineWidth = 2.2; ctx.beginPath();
-          if (n.step < -1) { ctx.moveTo(n.x + halfStep * 1.15, y); ctx.lineTo(n.x + halfStep * 1.15, y - lineSpacing * 3.0); }
-          else { ctx.moveTo(n.x - halfStep * 1.15, y); ctx.lineTo(n.x - halfStep * 1.15, y + lineSpacing * 3.0); }
+          if (n.step < -1) { ctx.moveTo(n.x + halfStep * 1.15, y); ctx.lineTo(n.x + halfStep * 1.15, y - lineSpacing * 2.9); }
+          else { ctx.moveTo(n.x - halfStep * 1.15, y); ctx.lineTo(n.x - halfStep * 1.15, y + lineSpacing * 2.9); }
           ctx.stroke();
         }
 
-        // Rychlé vykreslení popisku bez náročného obrysu (strokeText)
         if (state.optNames) {
           const displayLabel = formatNoteLabel(n);
-          const baseLabelSize = Math.max(14, Math.min(22, Math.round(lineSpacing * 1.15)));
-          const desiredFontSize = Math.round(baseLabelSize * 1.5);
-          const maxFitSize = Math.max(14, Math.floor((h - topBadgeReserve - 8) * 0.42));
+          const baseLabelSize = Math.max(13, Math.min(21, Math.round(lineSpacing * 1.15)));
+          const desiredFontSize = Math.round(baseLabelSize * 1.35);
+          const maxFitSize = Math.max(13, Math.floor((h - topBadgeReserve - 8) * 0.35));
           const labelFontSize = Math.min(desiredFontSize, maxFitSize);
 
-          const offset = isBaseC ? (halfStep * 1.55 + labelFontSize * 0.65) : (halfStep * 1.45 + labelFontSize * 0.68);
+          const offset = halfStep * 1.4 + labelFontSize * 0.65;
           const spaceBelow = h - y - 6;
           const spaceAbove = y - topBadgeReserve;
-          const putAbove = isBaseC
-            ? (spaceBelow < offset + labelFontSize * 0.5 && spaceAbove > spaceBelow + 14)
-            : (spaceBelow < offset + labelFontSize * 0.55 && spaceAbove > spaceBelow);
+          const putAbove = spaceBelow < offset + labelFontSize * 0.55 && spaceAbove > spaceBelow;
           let labelY = putAbove ? (y - offset) : (y + offset);
-          labelY = Math.max(topBadgeReserve + labelFontSize * 0.65, Math.min(h - 5 - labelFontSize * 0.55, labelY));
+          labelY = Math.max(topBadgeReserve + labelFontSize * 0.65, Math.min(h - 6 - labelFontSize * 0.5, labelY));
 
           ctx.font = `800 ${labelFontSize}px system-ui, -apple-system, sans-serif`;
           ctx.textAlign = 'center';
@@ -2481,7 +2592,7 @@
         btn.className = 'piano-white relative flex-1 h-full flex flex-col justify-end items-center overflow-hidden focus:outline-none';
         if (state.optKeyLabels) {
           const rect = document.createElement('div');
-          rect.className = 'w-[90%] mb-1.5 rounded-md flex items-center justify-center py-2.5 sm:py-3.5 px-0.5';
+          rect.className = 'w-[90%] mb-1.5 rounded-md flex items-center justify-center py-2.5 sm:py-3.5 px-0.5 shadow-inner';
           const useColor = state.optColors && NOTE_COLORS[wk.letter];
           if (useColor) rect.style.backgroundColor = NOTE_COLORS[wk.letter];
           const lbl = document.createElement('span');
@@ -2869,8 +2980,8 @@
       if (newMode === 'timed') {
         timerBox.classList.remove('hidden');
         timeLeft = 60;
-        document.getElementById('stat-timer').textContent = `${timeLeft} s`;
-      } else {
+        document.getElementById('stat-timer').textContent = formatTimeMMSS(timeLeft);
+      } else if (!(exerciseActive && !troubleModeActive && state.exerciseTimeLimitMin > 0)) {
         clearInterval(timerInterval);
         timerBox.classList.add('hidden');
       }
@@ -2899,6 +3010,7 @@
       renderTroubleNotesUI();
       applyKeyLabelsToggleUI();
       applyOctaveCycleUI();
+      applyExerciseTimeLimitUI();
       applyReadingCleanUI();
       applyPianoVisibilityUI();
       resizeCanvas();
