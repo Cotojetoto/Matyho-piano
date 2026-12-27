@@ -2266,7 +2266,18 @@
       setFeedback(`⭐ Získáno ${starsEarned} ${starWord}`, 'ok');
     }
 
+    let lastMidiInput = null;
+    let lastMidiInputTime = 0;
+
     function handleNoteInput(midi) {
+      const now = performance.now();
+      // Ochrana proti dvojitému signálu stejné klávesy během 120 ms
+      if (midi === lastMidiInput && now - lastMidiInputTime < 120) {
+        return;
+      }
+      lastMidiInput = midi;
+      lastMidiInputTime = now;
+
       playPianoTone(midi);
       highlightKey(midi, 'active');
 
