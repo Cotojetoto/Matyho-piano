@@ -383,7 +383,7 @@
   <!-- Hlavní obsah -->
   <main class="flex-1 max-w-4xl w-full mx-auto px-2 pt-1.5 flex flex-col gap-1.5">
 
-    <!-- Řádek s výběrem písničky, ukázkou, Cvičení, časovým limitem, Problémové a Žebříčkem -->
+    <!-- Řádek s výběrem písničky, ukázkou, Cvičení, časovým limitem, počtem not, Problémové a Žebříčkem -->
     <div id="controls-row" class="flex flex-wrap items-center justify-between gap-1.5 w-full">
       <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
         <div class="flex items-center bg-slate-900 border-2 border-amber-400/80 rounded-xl px-1.5 py-1 min-w-[160px] flex-1 max-w-[260px] sm:max-w-[330px]">
@@ -415,11 +415,21 @@
         <button
           type="button"
           id="btn-exercise-time-limit"
-          title="Nastavit časový limit cvičení (3, 5, 10, 15 min)"
+          title="Nastavit časový limit cvičení (3, 5, 10, 15 min) – běží jen když se noty pohybují"
           class="px-2 py-1.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/60 text-sky-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0"
         >
           <span>⏱️</span>
           <span id="label-exercise-time-limit">Bez limitu</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-exercise-note-count"
+          title="Nastavit počet not k odehrání (10, 100, 200, 300 not)"
+          class="px-2 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-400/60 text-indigo-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0"
+        >
+          <span>🎵</span>
+          <span id="label-exercise-note-count">20 not</span>
         </button>
 
         <button
@@ -618,7 +628,7 @@
               <span class="font-semibold text-emerald-300">🏁 Počet not k dokončení cvičení</span>
               <strong id="label-goal" class="text-white font-mono">20 not</strong>
             </div>
-            <input id="slider-goal" type="range" min="5" max="200" step="5" value="20" class="w-full cursor-pointer" />
+            <input id="slider-goal" type="range" min="5" max="300" step="5" value="20" class="w-full cursor-pointer" />
           </div>
 
           <div id="range-settings-card" class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
@@ -772,7 +782,7 @@
           <div class="help-heading font-bold text-emerald-300">🎯 Písničky, ukázka, cvičení a žebříček</div>
           <p><strong>Výběr písničky:</strong> načte skladbu a zobrazí na klaviatuře základní oktávu <strong>C–H</strong> rozšířenou přesně po nejnižší či nejvyšší použitý tón.</p>
           <p><strong>🔊 Ukázka:</strong> přehraje melodii vybrané písničky se zvýrazněním kláves.</p>
-          <p><strong>🎯 Cvičení:</strong> spustí náhodné procvičování not podle zvoleného rozsahu (<em>Od – Do</em>). Tlačítkem <strong>⏱️</strong> vedle něj nastavíš časový limit (3, 5, 10, 15 min).</p>
+          <p><strong>🎯 Cvičení:</strong> spustí náhodné procvičování not podle zvoleného rozsahu (<em>Od – Do</em>). Tlačítkem <strong>⏱️</strong> nastavíš časový limit (3, 5, 10, 15 min – čas se odečítá jen když se noty pohybují) a tlačítkem <strong>🎵</strong> počet not k odehrání (10, 100, 200, 300).</p>
           <p><strong>🩹 Problémové:</strong> procvičí přesně ty noty (a v tom počtu), u kterých byly chyby.</p>
           <p><strong>🏆 Žebříček:</strong> přehled TOP 3 v hvězdičkách, časovce, rychlosti a nejdelším kombu.</p>
         </div>
@@ -822,6 +832,7 @@
     const MIN_OCTAVE = 2;
     const MAX_OCTAVE = 6;
     const EXERCISE_TIME_LIMITS = [0, 3, 5, 10, 15];
+    const EXERCISE_NOTE_COUNTS = [10, 100, 200, 300];
 
     const DIATONIC_NOTES = [
       { name: 'C3', midi: 48, step: -14, letter: 'C' },
@@ -1065,7 +1076,7 @@
     state.optCountdown = state.optCountdown !== false;
     state.optMetronome = Boolean(state.optMetronome);
     state.bpm = clampNoteSpeed(state.bpm);
-    state.goalNotes = Math.max(5, Math.min(200, parseInt(state.goalNotes, 10) || 20));
+    state.goalNotes = Math.max(5, Math.min(300, parseInt(state.goalNotes, 10) || 20));
     state.minIdx = Math.max(0, Math.min(DIATONIC_NOTES.length - 1, parseInt(state.minIdx, 10) || 7));
     state.maxIdx = Math.max(0, Math.min(DIATONIC_NOTES.length - 1, parseInt(state.maxIdx, 10) || 9));
     state.visibleOctaves = clampOctaveCount(state.visibleOctaves);
@@ -1192,6 +1203,7 @@
     const canvas = document.getElementById('staff-canvas');
     const ctx = canvas.getContext('2d');
     let rafId = null;
+    let notesAreMoving = false;
 
     function shouldAnimate() {
       return (!levelLocked && !countdownActive && activeNotes.length > 0) || flyingNotes.length > 0 || particles.length > 0;
@@ -1486,7 +1498,27 @@
       state.exerciseTimeLimitMin = nextVal;
       saveState();
       applyExerciseTimeLimitUI();
-      setFeedback(nextVal > 0 ? `⏱️ Limit pro cvičení: ${nextVal} minut` : '⏱️ Časový limit cvičení vypnut', 'neutral');
+      setFeedback(nextVal > 0 ? `⏱️ Limit pro cvičení: ${nextVal} minut (běží jen při pohybu not)` : '⏱️ Časový limit cvičení vypnut', 'neutral');
+    });
+
+    function applyExerciseNoteCountUI() {
+      const lbl = document.getElementById('label-exercise-note-count');
+      const sliderLbl = document.getElementById('label-goal');
+      const slider = document.getElementById('slider-goal');
+      const count = Number(state.goalNotes) || 20;
+      if (lbl) lbl.textContent = `${count} not`;
+      if (sliderLbl) sliderLbl.textContent = `${count} not`;
+      if (slider) slider.value = count;
+    }
+
+    document.getElementById('btn-exercise-note-count').addEventListener('click', () => {
+      const curIdx = EXERCISE_NOTE_COUNTS.indexOf(Number(state.goalNotes));
+      const nextVal = EXERCISE_NOTE_COUNTS[(curIdx + 1) % EXERCISE_NOTE_COUNTS.length];
+      state.goalNotes = nextVal;
+      saveState();
+      applyExerciseNoteCountUI();
+      if (!getActiveSong() && exerciseActive) updateStatsUI();
+      setFeedback(`🎵 Počet not k odehrání: ${nextVal} not`, 'neutral');
     });
 
     function getTotalStars() {
@@ -1676,6 +1708,8 @@
 
       timerInterval = setInterval(() => {
         if (levelLocked) return;
+        // Časomíra pro časový limit cvičení se odečítá jen když se noty pohybují po osnově
+        if (useExerciseTimer && !notesAreMoving) return;
         timeLeft--;
         document.getElementById('stat-timer').textContent = formatTimeMMSS(timeLeft);
         if (timeLeft <= 0) {
@@ -2029,6 +2063,7 @@
       stopMetronome();
       clearCountdown();
       clearInterval(timerInterval);
+      notesAreMoving = false;
       exerciseActive = false;
       troubleModeActive = false;
       timedInfiniteQueue = [];
@@ -2095,6 +2130,7 @@
       flyingNotes = [];
       particles = [];
       currentSpeed = state.bpm;
+      notesAreMoving = false;
 
       const timerBox = document.getElementById('timer-box');
       if (state.mode === 'timed') {
@@ -2201,6 +2237,7 @@
       stopMetronome();
       clearCountdown();
       clearInterval(timerInterval);
+      notesAreMoving = false;
       levelLocked = true;
       activeNotes = [];
       playFanfareSfx();
@@ -2381,7 +2418,6 @@
       const bottomMargin = 24;
       const usableH = Math.max(96, h - topBadgeReserve - bottomMargin);
 
-      // Dynamické přizpůsobení výšky osnovy podle nejnižší noty (např. g v Hodně štěstí, zdraví)
       let minStep = -5;
       const song = getActiveSong();
       if (song && song.events && song.events.length && !troubleModeActive) {
@@ -2421,6 +2457,7 @@
       const getNoteY = (step) => trebleBottomY - (step - (-5)) * halfStep;
       const ledgerHalfSpan = Math.max(20, Math.round(lineSpacing * 1.45));
 
+      let anyNoteMoved = false;
       if (!levelLocked && !countdownActive && activeNotes.length > 0) {
         const moveSpeed = getNoteMoveSpeedPxPerSec();
         const beatPx = getBeatPixelWidth();
@@ -2428,10 +2465,16 @@
           const n = activeNotes[i];
           if (state.mode === 'wait') {
             const targetX = HIT_LINE_X + i * beatPx;
-            if (n.x > targetX) n.x = Math.max(targetX, n.x - moveSpeed * dt);
-            else if (n.x < targetX) n.x = Math.min(targetX, n.x + moveSpeed * dt);
+            if (n.x > targetX + 0.5) {
+              n.x = Math.max(targetX, n.x - moveSpeed * dt);
+              anyNoteMoved = true;
+            } else if (n.x < targetX - 0.5) {
+              n.x = Math.min(targetX, n.x + moveSpeed * dt);
+              anyNoteMoved = true;
+            }
           } else {
             n.x -= moveSpeed * dt;
+            anyNoteMoved = true;
           }
         }
         if (state.mode !== 'wait' && activeNotes.length > 0 && activeNotes[0].x < HIT_LINE_X - 18) {
@@ -2443,6 +2486,7 @@
           if (activeNotes.length > 0) scrollPianoToMidi(activeNotes[0].midi);
         }
       }
+      notesAreMoving = anyNoteMoved;
 
       const comboTier = getComboTier(comboStreak);
 
@@ -2895,7 +2939,7 @@
     document.getElementById('label-goal').textContent = `${state.goalNotes} not`;
     sliderGoal.addEventListener('input', (e) => {
       state.goalNotes = parseInt(e.target.value, 10);
-      document.getElementById('label-goal').textContent = `${state.goalNotes} not`;
+      applyExerciseNoteCountUI();
       saveState();
       if (!getActiveSong() && exerciseActive) updateStatsUI();
     });
@@ -3022,6 +3066,7 @@
       applyKeyLabelsToggleUI();
       applyOctaveCycleUI();
       applyExerciseTimeLimitUI();
+      applyExerciseNoteCountUI();
       applyReadingCleanUI();
       applyPianoVisibilityUI();
       resizeCanvas();
