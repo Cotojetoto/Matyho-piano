@@ -285,12 +285,12 @@
         <span id="drawer-caret" class="text-[10px] opacity-90">▾</span>
       </button>
 
-      <!-- Přepínač účtu: Maty / Iggy / Peťák / Host -->
+      <!-- Přepínač účtu: Maty / Iggy / Peťák -->
       <div class="relative shrink-0">
         <button
           type="button"
           id="btn-account-switch"
-          title="Přepnout účet (Maty, Iggy, Peťák, Host)"
+          title="Přepnout účet (Maty, Iggy, Peťák)"
           aria-label="Přepnout účet"
           aria-expanded="false"
           class="h-8 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white flex items-center gap-1 whitespace-nowrap"
@@ -306,7 +306,6 @@
           <button type="button" data-account="Maty" class="account-opt w-full px-3 py-2 rounded-lg text-left font-semibold flex items-center justify-between"></button>
           <button type="button" data-account="Iggy" class="account-opt w-full px-3 py-2 rounded-lg text-left font-semibold flex items-center justify-between"></button>
           <button type="button" data-account="Peťák" class="account-opt w-full px-3 py-2 rounded-lg text-left font-semibold flex items-center justify-between"></button>
-          <button type="button" data-account="Host" class="account-opt w-full px-3 py-2 rounded-lg text-left font-semibold flex items-center justify-between"></button>
         </div>
       </div>
 
@@ -765,7 +764,7 @@
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5">
           <div class="help-heading font-bold text-indigo-300">🎛️ Horní lišta: účty, zobrazení, Midi a nastavení</div>
           <p><strong>🎹 (roletka vlevo):</strong> rychle přepíná popisky kláves, režim čistého čtení, skrytí klaviatury, počet oktáv (1 až 4 od C do H), rozsah not nebo nápovědu.</p>
-          <p><strong>Přepínač účtu (Maty / Iggy / Peťák / Host):</strong> každý účet má vlastní hvězdičky, tréninkový deník, problémové noty a motiv.</p>
+          <p><strong>Přepínač účtu (Maty / Iggy / Peťák):</strong> každý účet má vlastní hvězdičky, tréninkový deník, problémové noty a motiv.</p>
           <p><strong>⭐ hvězdičky:</strong> ukazují celkový počet získaných hvězdiček aktivního účtu (max. 45 ★ – 14 skladeb + Cvičení). Odemykají nové skladby (8, 16, 26 a finální <em>Bella Ciao</em> + <em>Wednesday</em> za 35 ★) i grafické motivy (<span id="help-theme-reqs">8, 16, 24 a 32 ★</span>).</p>
           <p><strong>🔌 Midi:</strong> připojí externí MIDI klávesnici (v podporovaném prohlížeči přes <em>https://</em>). Hrát lze také na dotykové klaviatuře na obrazovce nebo na klávesnici počítače (řady <em>A–K</em> a půltóny <em>W, E, T, Y, U</em>).</p>
           <p><strong>⚙️ Nastavení a 💾 Záloha:</strong> v nastavení upravíš motiv, počet not v cvičení, rozsah not, rychlost (5–160), automatické zrychlování, metronom, pomůcky, <strong>uložení/načtení zálohy JSON</strong> a reset postupu.</p>
@@ -777,7 +776,7 @@
           <p><strong>🔊 Ukázka:</strong> přehraje melodii vybrané písničky se zvýrazněním kláves.</p>
           <p><strong>🎯 Cvičení (na čas nebo na počet not):</strong> tlačítkem <strong>⏱️</strong> nastavíš časový limit (3, 5, 10, 15 min) – časomíra běží <strong>jen když se noty pohybují</strong> po osnově. Když nota stojí na hrací čáře a čeká, u času se rozsvítí <strong>⏸️</strong> a odpočet stojí. Pro cvičení na přesný počet not nech čas na <em>Bez limitu</em> a vyber tlačítkem <strong>🎵</strong> (10, 100, 200 nebo 300 not).</p>
           <p><strong>🩹 Problémové:</strong> procvičí přesně ty noty (a v tom počtu), u kterých byly chyby.</p>
-          <p><strong>🏆 Žebříček a deník:</strong> ukládá osobní rekordy (nejlepší čas pro 10/100/200/300 not a nejvíce not pro 3/5/10/15 min) plus kompletní historii s datem, rozsahem not a barevnou přesností (zelená 90 %+, oranžová 75–89 %, červená pod 75 %). Filtr <em>Dnes / Týden / Měsíc / Celkem</em> rovnou spočítá celkový počet odehraných not a čistý čas.</p>
+          <p><strong>🏆 Žebříček a deník:</strong> ukládá osobní rekordy (nejlepší čas pro 10/100/200/300 not a nejvíce not pro 3/5/10/15 min) včetně jména hráče plus kompletní historii s datem, rozsahem not a barevnou přesností (zelená 90 %+, oranžová 75–89 %, červená pod 75 %). Filtr <em>Dnes / Týden / Měsíc / Celkem</em> rovnou spočítá celkový počet odehraných not a čistý čas.</p>
         </div>
 
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5">
@@ -824,7 +823,7 @@
   </div>
 
   <script>
-    const ACCOUNTS = ['Maty', 'Iggy', 'Peťák', 'Host'];
+    const ACCOUNTS = ['Maty', 'Iggy', 'Peťák'];
     const MAX_VISIBLE_OCTAVES = 4;
     const MIN_OCTAVE = 2;
     const MAX_OCTAVE = 6;
@@ -1279,6 +1278,17 @@
       return 'text-rose-400';
     }
 
+    function getAllAccountsHistory() {
+      const merged = [];
+      ACCOUNTS.forEach(acc => {
+        const hist = state.accounts[acc]?.history;
+        if (Array.isArray(hist)) {
+          hist.forEach(h => merged.push({ ...h, account: acc }));
+        }
+      });
+      return merged.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    }
+
     function recordExerciseHistoryEntry({ type, target, notes, wrong, durationSec }) {
       const prof = getProfile(state.activeAccount);
       const attempts = notes + wrong;
@@ -1294,7 +1304,7 @@
         range: getCurrentRangeLabel()
       };
 
-      const prevMatching = prof.history.filter(h => h.type === type && Number(h.target) === Number(target));
+      const prevMatching = getAllAccountsHistory().filter(h => h.type === type && Number(h.target) === Number(target));
       let isNewRecord = false;
       if (type === 'notes') {
         if (prevMatching.length === 0) isNewRecord = true;
@@ -1326,8 +1336,7 @@
     }
 
     function renderLeaderboardBody() {
-      const prof = getProfile(state.activeAccount);
-      const allHistory = prof.history || [];
+      const allHistory = getAllAccountsHistory();
       const filtered = filterHistoryByPeriod(allHistory, lbFilter);
 
       const totalNotes = filtered.reduce((sum, h) => sum + (Number(h.notes) || 0), 0);
@@ -1350,7 +1359,7 @@
         }
         const best = [...matches].sort((a, b) => a.durationSec - b.durationSec || b.accuracy - a.accuracy)[0];
         return `<div class="flex items-center justify-between gap-2 py-1.5 px-2 rounded-lg bg-slate-900 text-xs">
-          <span class="font-semibold text-indigo-200">${cnt} not <span class="text-[10px] text-slate-400">(${best.range})</span></span>
+          <span class="font-semibold text-indigo-200">${cnt} not <span class="text-amber-200 font-bold">· ${best.account}</span> <span class="text-[10px] text-slate-400">(${best.range})</span></span>
           <span class="font-mono font-bold text-amber-300 shrink-0">${formatDurationCompact(best.durationSec)} <span class="${getAccuracyColorClass(best.accuracy)} ml-1">${best.accuracy}%</span></span>
         </div>`;
       }).join('');
@@ -1365,7 +1374,7 @@
         }
         const best = [...matches].sort((a, b) => b.notes - a.notes || b.accuracy - a.accuracy)[0];
         return `<div class="flex items-center justify-between gap-2 py-1.5 px-2 rounded-lg bg-slate-900 text-xs">
-          <span class="font-semibold text-sky-200">${mins} min <span class="text-[10px] text-slate-400">(${best.range})</span></span>
+          <span class="font-semibold text-sky-200">${mins} min <span class="text-amber-200 font-bold">· ${best.account}</span> <span class="text-[10px] text-slate-400">(${best.range})</span></span>
           <span class="font-mono font-bold text-amber-300 shrink-0">${best.notes} not <span class="${getAccuracyColorClass(best.accuracy)} ml-1">${best.accuracy}%</span></span>
         </div>`;
       }).join('');
@@ -1378,6 +1387,7 @@
             return `<div class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg bg-slate-950 border border-slate-800/80 text-xs">
               <div class="min-w-0 flex items-center gap-2 flex-wrap">
                 <span class="text-slate-400 font-mono text-[11px]">${formatShortDate(h.ts)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-bold">${h.account}</span>
                 <span class="font-bold text-white">${label}</span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">${h.range}</span>
               </div>
@@ -1433,10 +1443,10 @@
       btnClearHistory.dataset.confirm = 'false';
       btnClearHistory.textContent = 'Smazat historii';
       btnClearHistory.className = 'px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-700/70 text-[11px] font-semibold text-rose-200';
-      getProfile(state.activeAccount).history = [];
+      ACCOUNTS.forEach(acc => { getProfile(acc).history = []; });
       saveState();
       renderLeaderboardBody();
-      setFeedback('🗑️ Historie cvičení byla vymazána.', 'neutral');
+      setFeedback('🗑️ Celá historie cvičení byla vymazána.', 'neutral');
     });
 
     document.getElementById('btn-open-leaderboard').addEventListener('click', () => {
