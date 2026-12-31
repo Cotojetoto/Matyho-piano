@@ -475,8 +475,11 @@
           <input id="quick-slider-bpm" type="range" min="5" max="160" step="1" value="80" class="w-full h-1.5 mt-0.5 cursor-pointer" />
         </div>
         <div id="timer-box" class="hidden">
-          <div class="text-[10px] uppercase tracking-wider text-amber-400">Čas</div>
-          <div id="stat-timer" class="text-xs sm:text-sm font-bold text-amber-300 leading-tight">60 s</div>
+          <div id="timer-label" class="text-[10px] uppercase tracking-wider text-amber-400">Čas</div>
+          <div class="flex items-center gap-1">
+            <span id="stat-timer" class="text-xs sm:text-sm font-bold text-amber-300 leading-tight">60 s</span>
+            <span id="timer-pause-indicator" class="hidden text-[10px] font-bold px-1 rounded bg-orange-500/20 text-orange-300 border border-orange-400/40 leading-tight">⏸️</span>
+          </div>
         </div>
         <div>
           <div class="text-[10px] uppercase tracking-wider text-slate-400">Hvězdičky</div>
@@ -526,49 +529,39 @@
 
   </main>
 
-  <!-- Žebříček rekordů -->
-  <div id="leaderboard-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-2.5 sm:p-4">
-    <section class="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-xl w-full flex flex-col shadow-2xl overflow-hidden">
+  <!-- Osobní žebříček a deník cvičení -->
+  <div id="leaderboard-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+    <section class="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
         <h2 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
           <span>🏆</span>
-          <span>Žebříček TOP 3</span>
+          <span>Žebříček a deník cvičení</span>
         </h2>
-        <button type="button" id="btn-close-leaderboard" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white">
-          Zavřít ✓
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-clear-history" class="px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-700/70 text-[11px] font-semibold text-rose-200">
+            Smazat historii
+          </button>
+          <button type="button" id="btn-close-leaderboard" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white">
+            Zavřít ✓
+          </button>
+        </div>
       </div>
 
-      <div id="leaderboard-body" class="p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm bg-slate-900 overflow-hidden"></div>
+      <!-- Filtry období a souhrn -->
+      <div class="px-3 sm:px-4 py-2.5 bg-slate-950/60 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex bg-slate-950 p-0.5 rounded-lg border border-slate-800 gap-0.5">
+          <button type="button" data-filter="today" class="lb-filter-btn px-2.5 py-1 rounded-md font-semibold bg-indigo-600 text-white">Dnes</button>
+          <button type="button" data-filter="week" class="lb-filter-btn px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white">Týden</button>
+          <button type="button" data-filter="month" class="lb-filter-btn px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white">Měsíc</button>
+          <button type="button" data-filter="all" class="lb-filter-btn px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white">Celkem</button>
+        </div>
+        <div id="lb-summary-bar" class="text-[11px] sm:text-xs font-semibold text-cyan-300 bg-cyan-950/40 border border-cyan-800/50 rounded-lg px-2.5 py-1">
+          Odehráno celkem: 0 not | Čistý čas: 0 min
+        </div>
+      </div>
+
+      <div id="leaderboard-body" class="p-3 sm:p-4 overflow-y-auto flex-1 flex flex-col gap-3 text-xs sm:text-sm bg-slate-900"></div>
     </section>
-  </div>
-
-  <!-- Povinný podpis hráče Host po umístění v žebříčku -->
-  <div id="host-sign-modal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-3">
-    <div class="bg-slate-900 border border-amber-400/60 rounded-2xl max-w-xs w-full p-4 shadow-2xl flex flex-col gap-3">
-      <h3 class="text-base font-bold text-white">🏅 Podpis do žebříčku (Host)</h3>
-      <p class="text-xs text-slate-300 leading-snug">
-        Umístil ses v TOP 3 – podpis je povinný.
-      </p>
-      <div class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm font-mono text-amber-300">
-        Host
-      </div>
-      <input
-        id="host-signature-input"
-        type="text"
-        maxlength="20"
-        aria-label="Podpis"
-        class="w-full px-3 py-2 rounded-lg bg-slate-950 border-2 border-amber-400 text-sm text-white focus:outline-none focus:border-amber-300"
-      />
-      <button
-        type="button"
-        id="btn-save-host-sign"
-        disabled
-        class="w-full py-2.5 rounded-lg bg-amber-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed hover:bg-amber-400 text-xs font-bold text-slate-950"
-      >
-        Zapsat podpis ✓
-      </button>
-    </div>
   </div>
 
   <!-- Nastavení -->
@@ -693,7 +686,7 @@
           <div class="bg-slate-950 border border-indigo-900/60 rounded-xl p-3 flex flex-col gap-2">
             <div>
               <div class="text-xs font-semibold text-indigo-300">💾 Záloha a přenos postupu (všechny účty)</div>
-              <div class="text-[11px] text-slate-400">Ulož hvězdičky a žebříček do souboru JSON a nahraj je na jiném zařízení.</div>
+              <div class="text-[11px] text-slate-400">Ulož hvězdičky a deník cvičení do souboru JSON a nahraj je na jiném zařízení.</div>
             </div>
             <div class="flex flex-wrap gap-2">
               <button id="btn-export-data" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/60 text-xs font-semibold text-indigo-100">
@@ -709,7 +702,7 @@
           <div class="bg-slate-950 border border-rose-950/70 rounded-xl p-3 flex items-center justify-between gap-3">
             <div>
               <div class="text-xs font-semibold text-rose-300">🗑️ Resetovat postup aktivního účtu</div>
-              <div id="reset-account-hint" class="text-[11px] text-slate-400">Vymaže hvězdičky a rekordy účtu Maty.</div>
+              <div id="reset-account-hint" class="text-[11px] text-slate-400">Vymaže hvězdičky a historii účtu Maty.</div>
             </div>
             <button id="btn-reset-progress" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-700/70 text-xs font-semibold text-rose-200">
               Resetovat postup
@@ -772,19 +765,19 @@
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5">
           <div class="help-heading font-bold text-indigo-300">🎛️ Horní lišta: účty, zobrazení, Midi a nastavení</div>
           <p><strong>🎹 (roletka vlevo):</strong> rychle přepíná popisky kláves, režim čistého čtení, skrytí klaviatury, počet oktáv (1 až 4 od C do H), rozsah not nebo nápovědu.</p>
-          <p><strong>Přepínač účtu (Maty / Iggy / Peťák / Host):</strong> každý účet má vlastní hvězdičky, rekordy, problémové noty a motiv. Účet <strong>Host</strong> si při umístění v žebříčku musí zapsat vlastní podpis (<em>Host - podpis</em>).</p>
+          <p><strong>Přepínač účtu (Maty / Iggy / Peťák / Host):</strong> každý účet má vlastní hvězdičky, tréninkový deník, problémové noty a motiv.</p>
           <p><strong>⭐ hvězdičky:</strong> ukazují celkový počet získaných hvězdiček aktivního účtu (max. 45 ★ – 14 skladeb + Cvičení). Odemykají nové skladby (8, 16, 26 a finální <em>Bella Ciao</em> + <em>Wednesday</em> za 35 ★) i grafické motivy (<span id="help-theme-reqs">8, 16, 24 a 32 ★</span>).</p>
           <p><strong>🔌 Midi:</strong> připojí externí MIDI klávesnici (v podporovaném prohlížeči přes <em>https://</em>). Hrát lze také na dotykové klaviatuře na obrazovce nebo na klávesnici počítače (řady <em>A–K</em> a půltóny <em>W, E, T, Y, U</em>).</p>
           <p><strong>⚙️ Nastavení a 💾 Záloha:</strong> v nastavení upravíš motiv, počet not v cvičení, rozsah not, rychlost (5–160), automatické zrychlování, metronom, pomůcky, <strong>uložení/načtení zálohy JSON</strong> a reset postupu.</p>
         </div>
 
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5">
-          <div class="help-heading font-bold text-emerald-300">🎯 Písničky, ukázka, cvičení a žebříček</div>
+          <div class="help-heading font-bold text-emerald-300">🎯 Písničky, cvičení a nový žebříček</div>
           <p><strong>Výběr písničky:</strong> načte skladbu a zobrazí na klaviatuře základní oktávu <strong>C–H</strong> rozšířenou přesně po nejnižší či nejvyšší použitý tón.</p>
           <p><strong>🔊 Ukázka:</strong> přehraje melodii vybrané písničky se zvýrazněním kláves.</p>
-          <p><strong>🎯 Cvičení:</strong> spustí náhodné procvičování not podle zvoleného rozsahu (<em>Od – Do</em>). Tlačítkem <strong>⏱️</strong> nastavíš časový limit (3, 5, 10, 15 min – čas se odečítá jen když se noty pohybují) a tlačítkem <strong>🎵</strong> počet not k odehrání (10, 100, 200, 300).</p>
+          <p><strong>🎯 Cvičení (na čas nebo na počet not):</strong> tlačítkem <strong>⏱️</strong> nastavíš časový limit (3, 5, 10, 15 min) – časomíra běží <strong>jen když se noty pohybují</strong> po osnově. Když nota stojí na hrací čáře a čeká, u času se rozsvítí <strong>⏸️</strong> a odpočet stojí. Pro cvičení na přesný počet not nech čas na <em>Bez limitu</em> a vyber tlačítkem <strong>🎵</strong> (10, 100, 200 nebo 300 not).</p>
           <p><strong>🩹 Problémové:</strong> procvičí přesně ty noty (a v tom počtu), u kterých byly chyby.</p>
-          <p><strong>🏆 Žebříček:</strong> přehled TOP 3 v hvězdičkách, časovce, rychlosti a nejdelším kombu.</p>
+          <p><strong>🏆 Žebříček a deník:</strong> ukládá osobní rekordy (nejlepší čas pro 10/100/200/300 not a nejvíce not pro 3/5/10/15 min) plus kompletní historii s datem, rozsahem not a barevnou přesností (zelená 90 %+, oranžová 75–89 %, červená pod 75 %). Filtr <em>Dnes / Týden / Měsíc / Celkem</em> rovnou spočítá celkový počet odehraných not a čistý čas.</p>
         </div>
 
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2.5">
@@ -801,8 +794,12 @@
   <div id="level-complete-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-amber-400/40 rounded-2xl max-w-sm w-full p-5 shadow-2xl flex flex-col items-center text-center gap-3">
       <div id="complete-stars" class="text-4xl tracking-wider">⭐⭐⭐</div>
+      <div id="complete-record-badge" class="hidden px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-extrabold tracking-wide">
+        🏅 Nový osobní rekord!
+      </div>
       <h3 id="complete-title" class="text-xl font-bold text-white">Písnička dohrána!</h3>
       <p id="complete-stars-summary" class="text-base font-bold text-amber-300">Získal jsi 3 hvězdičky</p>
+      <p id="complete-exercise-detail" class="hidden text-xs font-semibold text-slate-200 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5"></p>
       <p id="complete-next-level-hint" class="text-xs font-semibold text-cyan-300 bg-cyan-950/40 border border-cyan-800/50 rounded-lg px-3 py-1.5">
         Do dalšího motivu zbývá 8 ★
       </p>
@@ -976,23 +973,12 @@
       return Number.isNaN(num) ? 80 : Math.max(MIN_SPEED, Math.min(MAX_SPEED, num));
     }
 
-    function formatHostSignature(rawName) {
-      const cleanMain = String(rawName || '')
-        .replace(/^host\s*[-–—]?\s*/i, '')
-        .replace(/[^a-zA-Z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ _]/g, '')
-        .trim()
-        .slice(0, 16);
-      return cleanMain ? `Host - ${cleanMain}` : 'Host';
-    }
-
     function createDefaultProfile() {
       return {
         theme: 'classic',
         stars: {},
-        records: { timed: 0, speed: 0, combo: 0 },
         troubleNotes: {},
-        hostSignature: 'Host',
-        hostSigned: false
+        history: []
       };
     }
 
@@ -1007,7 +993,6 @@
             if (Number.isFinite(n) && n > 0) cleanStars[k] = Math.min(3, Math.floor(n));
           });
         }
-        const rec = raw?.records && typeof raw.records === 'object' ? raw.records : {};
         const cleanTrouble = {};
         if (raw?.troubleNotes && typeof raw.troubleNotes === 'object') {
           Object.entries(raw.troubleNotes).forEach(([midiKey, cnt]) => {
@@ -1015,18 +1000,14 @@
             if (Number.isFinite(n) && n > 0) cleanTrouble[midiKey] = Math.min(20, Math.floor(n));
           });
         }
-        const sig = acc === 'Host' ? formatHostSignature(raw?.hostSignature || raw?.hostTag) : 'Host';
+        const cleanHistory = Array.isArray(raw?.history)
+          ? raw.history.filter(h => h && typeof h === 'object' && h.ts && (h.type === 'notes' || h.type === 'time')).slice(-250)
+          : [];
         result[acc] = {
           theme: THEMES[raw?.theme] ? raw.theme : 'classic',
           stars: cleanStars,
-          records: {
-            timed: Math.max(0, Number(rec.timed) || 0),
-            speed: Math.max(0, Number(rec.speed) || 0),
-            combo: Math.max(0, Number(rec.combo) || 0)
-          },
           troubleNotes: cleanTrouble,
-          hostSignature: sig,
-          hostSigned: acc === 'Host' ? Boolean(raw?.hostSigned && sig !== 'Host') : false
+          history: cleanHistory
         };
       });
       return result;
@@ -1085,14 +1066,9 @@
     function getProfile(accName = state.activeAccount) {
       if (!state.accounts[accName]) state.accounts[accName] = createDefaultProfile();
       if (!state.accounts[accName].stars) state.accounts[accName].stars = {};
-      if (!state.accounts[accName].records) state.accounts[accName].records = { timed: 0, speed: 0, combo: 0 };
       if (!state.accounts[accName].troubleNotes) state.accounts[accName].troubleNotes = {};
-      if (accName === 'Host') state.accounts[accName].hostSignature = formatHostSignature(state.accounts[accName].hostSignature);
+      if (!Array.isArray(state.accounts[accName].history)) state.accounts[accName].history = [];
       return state.accounts[accName];
-    }
-
-    function getLeaderboardName(accName) {
-      return accName === 'Host' ? (getProfile('Host').hostSignature || 'Host') : accName;
     }
 
     function saveState() {
@@ -1106,43 +1082,6 @@
 
     function isSongUnlocked(song, currentStars = getTotalStars()) {
       return Boolean(song) && currentStars >= (Number(song.reqStars) || 0);
-    }
-
-    function qualifiesForTop3(accName, candidateMetrics) {
-      const others = ACCOUNTS.filter(a => a !== accName).map(a => {
-        const p = getProfile(a);
-        return {
-          stars: getAccountStars(a),
-          timed: Number(p.records?.timed || 0),
-          speed: Number(p.records?.speed || 0),
-          combo: Number(p.records?.combo || 0)
-        };
-      });
-      return [
-        { key: 'stars', val: candidateMetrics.stars },
-        { key: 'timed', val: candidateMetrics.timed },
-        { key: 'speed', val: candidateMetrics.speed },
-        { key: 'combo', val: candidateMetrics.combo }
-      ].some(({ key, val }) => val > 0 && others.filter(o => o[key] > val).length < 3);
-    }
-
-    function hasHostPlacedInTop3() {
-      const prof = getProfile('Host');
-      return qualifiesForTop3('Host', {
-        stars: getAccountStars('Host'),
-        timed: Number(prof.records?.timed || 0),
-        speed: Number(prof.records?.speed || 0),
-        combo: Number(prof.records?.combo || 0)
-      });
-    }
-
-    function updateAccountRecords({ combo = 0, speed = 0, timedScore = null }) {
-      const prof = getProfile(state.activeAccount);
-      let changed = false;
-      if (combo > (prof.records.combo || 0)) { prof.records.combo = combo; changed = true; }
-      if (speed > (prof.records.speed || 0)) { prof.records.speed = speed; changed = true; }
-      if (timedScore !== null && timedScore > (prof.records.timed || 0)) { prof.records.timed = timedScore; changed = true; }
-      if (changed) saveState();
     }
 
     function recordTroubleNote(midi) {
@@ -1204,6 +1143,7 @@
     const ctx = canvas.getContext('2d');
     let rafId = null;
     let notesAreMoving = false;
+    let activeMovingSeconds = 0;
 
     function shouldAnimate() {
       return (!levelLocked && !countdownActive && activeNotes.length > 0) || flyingNotes.length > 0 || particles.length > 0;
@@ -1264,52 +1204,9 @@
       }
     });
 
-    const hostSignModal = document.getElementById('host-sign-modal');
-    const hostSignInput = document.getElementById('host-signature-input');
-    const btnSaveHostSign = document.getElementById('btn-save-host-sign');
-
-    function getSanitizedHostMain() {
-      return String(hostSignInput.value || '')
-        .replace(/^host\s*[-–—]?\s*/i, '')
-        .replace(/[^a-zA-Z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ _]/g, '')
-        .trim()
-        .slice(0, 16);
-    }
-
-    function syncHostSignatureForm() {
-      btnSaveHostSign.disabled = getSanitizedHostMain().length === 0;
-    }
-
-    function openMandatoryHostSignatureModal() {
-      hostSignInput.value = '';
-      syncHostSignatureForm();
-      hostSignModal.classList.remove('hidden');
-      setTimeout(() => hostSignInput.focus(), 50);
-    }
-
-    hostSignInput.addEventListener('input', syncHostSignatureForm);
-
-    function submitMandatoryHostSignature() {
-      const mainVal = getSanitizedHostMain();
-      if (!mainVal) { syncHostSignatureForm(); hostSignInput.focus(); return; }
-      const prof = getProfile('Host');
-      prof.hostSignature = formatHostSignature(mainVal);
-      prof.hostSigned = true;
-      saveState();
-      hostSignModal.classList.add('hidden');
-      renderAccountUI();
-      renderLeaderboardBody();
-      setFeedback(`🏅 Podpis zapsán: ${prof.hostSignature}`, 'ok');
-    }
-
-    btnSaveHostSign.addEventListener('click', submitMandatoryHostSignature);
-    hostSignInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); submitMandatoryHostSignature(); }
-    });
-
     function renderAccountUI() {
       document.getElementById('active-account-label').textContent = state.activeAccount;
-      document.getElementById('reset-account-hint').textContent = `Vymaže hvězdičky a rekordy účtu ${state.activeAccount}.`;
+      document.getElementById('reset-account-hint').textContent = `Vymaže hvězdičky a historii účtu ${state.activeAccount}.`;
 
       document.querySelectorAll('.account-opt').forEach(btn => {
         const accName = btn.dataset.account;
@@ -1347,43 +1244,200 @@
       });
     });
 
+    /* --- Nový tréninkový žebříček a deník cvičení --- */
     const leaderboardModal = document.getElementById('leaderboard-modal');
-    function renderTopCategory(title, icon, items, formatVal) {
-      const top3 = [...items].sort((a, b) => b.val - a.val || a.name.localeCompare(b.name, 'cs')).slice(0, 3);
-      return `
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-1.5">
-          <div class="text-xs font-bold text-amber-300 uppercase tracking-wider leading-tight">${icon} ${title}</div>
-          <div class="flex flex-col gap-1">
-            ${top3.map((row, idx) => `
-              <div class="flex items-center justify-between py-1 px-2 rounded-lg bg-slate-900 text-xs sm:text-sm leading-snug">
-                <span class="truncate pr-2"><strong class="text-amber-300 mr-1.5">${idx + 1}.</strong>${row.name}</span>
-                <strong class="text-amber-300 font-mono shrink-0">${row.val > 0 ? formatVal(row.val) : '–'}</strong>
+    let lbFilter = 'today';
+
+    function getCurrentRangeLabel() {
+      const low = Math.min(state.minIdx, state.maxIdx);
+      const high = Math.max(state.minIdx, state.maxIdx);
+      const minLbl = formatNoteLabel(DIATONIC_NOTES[low]);
+      const maxLbl = formatNoteLabel(DIATONIC_NOTES[high]);
+      return `${minLbl}–${maxLbl}${state.optAccidentals ? '♯' : ''}`;
+    }
+
+    function formatShortDate(ts) {
+      try {
+        const d = new Date(ts);
+        return `${d.getDate()}.${d.getMonth() + 1}. ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function formatDurationCompact(sec) {
+      const s = Math.max(0, Math.round(sec));
+      if (s < 60) return `${s} s`;
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return rem > 0 ? `${m} min ${rem} s` : `${m} min`;
+    }
+
+    function getAccuracyColorClass(acc) {
+      if (acc >= 90) return 'text-emerald-400';
+      if (acc >= 75) return 'text-amber-300';
+      return 'text-rose-400';
+    }
+
+    function recordExerciseHistoryEntry({ type, target, notes, wrong, durationSec }) {
+      const prof = getProfile(state.activeAccount);
+      const attempts = notes + wrong;
+      const accuracy = attempts > 0 ? Math.round((notes / attempts) * 100) : 100;
+      const entry = {
+        ts: Date.now(),
+        type, // 'notes' | 'time'
+        target,
+        notes,
+        wrong,
+        accuracy,
+        durationSec: Math.max(1, Math.round(durationSec)),
+        range: getCurrentRangeLabel()
+      };
+
+      const prevMatching = prof.history.filter(h => h.type === type && Number(h.target) === Number(target));
+      let isNewRecord = false;
+      if (type === 'notes') {
+        if (prevMatching.length === 0) isNewRecord = true;
+        else {
+          const bestPrevSec = Math.min(...prevMatching.map(h => h.durationSec || 999999));
+          isNewRecord = entry.durationSec < bestPrevSec;
+        }
+      } else if (type === 'time') {
+        if (prevMatching.length === 0) isNewRecord = true;
+        else {
+          const bestPrevNotes = Math.max(...prevMatching.map(h => h.notes || 0));
+          isNewRecord = entry.notes > bestPrevNotes;
+        }
+      }
+
+      prof.history.push(entry);
+      if (prof.history.length > 250) prof.history = prof.history.slice(-250);
+      saveState();
+      return { entry, isNewRecord };
+    }
+
+    function filterHistoryByPeriod(history, period) {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      if (period === 'today') return history.filter(h => h.ts >= startOfToday);
+      if (period === 'week') return history.filter(h => h.ts >= startOfToday - 6 * 86400000);
+      if (period === 'month') return history.filter(h => h.ts >= startOfToday - 29 * 86400000);
+      return history;
+    }
+
+    function renderLeaderboardBody() {
+      const prof = getProfile(state.activeAccount);
+      const allHistory = prof.history || [];
+      const filtered = filterHistoryByPeriod(allHistory, lbFilter);
+
+      const totalNotes = filtered.reduce((sum, h) => sum + (Number(h.notes) || 0), 0);
+      const totalSec = filtered.reduce((sum, h) => sum + (Number(h.durationSec) || 0), 0);
+      document.getElementById('lb-summary-bar').textContent =
+        `Odehráno celkem: ${totalNotes} not | Čistý čas: ${Math.round(totalSec / 60)} min`;
+
+      document.querySelectorAll('.lb-filter-btn').forEach(b => {
+        const active = b.dataset.filter === lbFilter;
+        b.className = `lb-filter-btn px-2.5 py-1 rounded-md font-semibold ${active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`;
+      });
+
+      const noteRecordsHtml = EXERCISE_NOTE_COUNTS.map(cnt => {
+        const matches = allHistory.filter(h => h.type === 'notes' && Number(h.target) === cnt);
+        if (!matches.length) {
+          return `<div class="flex items-center justify-between py-1.5 px-2 rounded-lg bg-slate-900 text-xs">
+            <span class="font-semibold text-slate-300">${cnt} not</span>
+            <span class="text-slate-500">–</span>
+          </div>`;
+        }
+        const best = [...matches].sort((a, b) => a.durationSec - b.durationSec || b.accuracy - a.accuracy)[0];
+        return `<div class="flex items-center justify-between gap-2 py-1.5 px-2 rounded-lg bg-slate-900 text-xs">
+          <span class="font-semibold text-indigo-200">${cnt} not <span class="text-[10px] text-slate-400">(${best.range})</span></span>
+          <span class="font-mono font-bold text-amber-300 shrink-0">${formatDurationCompact(best.durationSec)} <span class="${getAccuracyColorClass(best.accuracy)} ml-1">${best.accuracy}%</span></span>
+        </div>`;
+      }).join('');
+
+      const timeRecordsHtml = EXERCISE_TIME_LIMITS.filter(m => m > 0).map(mins => {
+        const matches = allHistory.filter(h => h.type === 'time' && Number(h.target) === mins);
+        if (!matches.length) {
+          return `<div class="flex items-center justify-between py-1.5 px-2 rounded-lg bg-slate-900 text-xs">
+            <span class="font-semibold text-slate-300">${mins} min</span>
+            <span class="text-slate-500">–</span>
+          </div>`;
+        }
+        const best = [...matches].sort((a, b) => b.notes - a.notes || b.accuracy - a.accuracy)[0];
+        return `<div class="flex items-center justify-between gap-2 py-1.5 px-2 rounded-lg bg-slate-900 text-xs">
+          <span class="font-semibold text-sky-200">${mins} min <span class="text-[10px] text-slate-400">(${best.range})</span></span>
+          <span class="font-mono font-bold text-amber-300 shrink-0">${best.notes} not <span class="${getAccuracyColorClass(best.accuracy)} ml-1">${best.accuracy}%</span></span>
+        </div>`;
+      }).join('');
+
+      const recentHtml = filtered.length === 0
+        ? `<div class="text-xs text-slate-400 py-3 text-center">V tomto období zatím není žádné dokončené cvičení.</div>`
+        : [...filtered].reverse().slice(0, 30).map(h => {
+            const label = h.type === 'notes' ? `🎵 ${h.target} not` : `⏱️ ${h.target} min`;
+            const result = h.type === 'notes' ? formatDurationCompact(h.durationSec) : `${h.notes} not`;
+            return `<div class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg bg-slate-950 border border-slate-800/80 text-xs">
+              <div class="min-w-0 flex items-center gap-2 flex-wrap">
+                <span class="text-slate-400 font-mono text-[11px]">${formatShortDate(h.ts)}</span>
+                <span class="font-bold text-white">${label}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">${h.range}</span>
               </div>
-            `).join('')}
+              <div class="shrink-0 flex items-center gap-2 font-mono">
+                <span class="text-amber-300 font-bold">${result}</span>
+                <span class="text-rose-300 text-[11px]">${h.wrong} ch.</span>
+                <span class="${getAccuracyColorClass(h.accuracy)} font-bold">${h.accuracy}%</span>
+              </div>
+            </div>`;
+          }).join('');
+
+      document.getElementById('leaderboard-body').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-1.5">
+            <div class="text-xs font-bold text-indigo-300 uppercase tracking-wider">🎵 Rekordy na počet not</div>
+            ${noteRecordsHtml}
           </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-1.5">
+            <div class="text-xs font-bold text-sky-300 uppercase tracking-wider">⏱️ Rekordy na čas</div>
+            ${timeRecordsHtml}
+          </div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-1.5">
+          <div class="text-xs font-bold text-amber-300 uppercase tracking-wider">📅 Historie cvičení</div>
+          <div class="flex flex-col gap-1">${recentHtml}</div>
         </div>
       `;
     }
 
-    function renderLeaderboardBody() {
-      const rows = ACCOUNTS.map(accName => {
-        const prof = getProfile(accName);
-        return {
-          name: getLeaderboardName(accName),
-          stars: getAccountStars(accName),
-          timed: Number(prof.records?.timed || 0),
-          speed: Number(prof.records?.speed || 0),
-          combo: Number(prof.records?.combo || 0)
-        };
+    document.querySelectorAll('.lb-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        lbFilter = btn.dataset.filter;
+        renderLeaderboardBody();
       });
+    });
 
-      document.getElementById('leaderboard-body').innerHTML = [
-        renderTopCategory('Nejvíce hvězdiček', '⭐', rows.map(r => ({ name: r.name, val: r.stars })), v => `⭐ ${v}`),
-        renderTopCategory('Časovka (60s)', '⏱️', rows.map(r => ({ name: r.name, val: r.timed })), v => `${v} not`),
-        renderTopCategory('Rychlost', '🐇', rows.map(r => ({ name: r.name, val: r.speed })), v => `${v}`),
-        renderTopCategory('Nejdelší kombo', '🔥', rows.map(r => ({ name: r.name, val: r.combo })), v => `${v}×`)
-      ].join('');
-    }
+    let clearHistoryConfirmTimer = null;
+    const btnClearHistory = document.getElementById('btn-clear-history');
+    btnClearHistory.addEventListener('click', () => {
+      if (btnClearHistory.dataset.confirm !== 'true') {
+        btnClearHistory.dataset.confirm = 'true';
+        btnClearHistory.textContent = 'Opravdu smazat?';
+        btnClearHistory.className = 'px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 border border-rose-400 text-[11px] font-bold text-white';
+        clearTimeout(clearHistoryConfirmTimer);
+        clearHistoryConfirmTimer = setTimeout(() => {
+          btnClearHistory.dataset.confirm = 'false';
+          btnClearHistory.textContent = 'Smazat historii';
+          btnClearHistory.className = 'px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-700/70 text-[11px] font-semibold text-rose-200';
+        }, 3500);
+        return;
+      }
+      clearTimeout(clearHistoryConfirmTimer);
+      btnClearHistory.dataset.confirm = 'false';
+      btnClearHistory.textContent = 'Smazat historii';
+      btnClearHistory.className = 'px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-700/70 text-[11px] font-semibold text-rose-200';
+      getProfile(state.activeAccount).history = [];
+      saveState();
+      renderLeaderboardBody();
+      setFeedback('🗑️ Historie cvičení byla vymazána.', 'neutral');
+    });
 
     document.getElementById('btn-open-leaderboard').addEventListener('click', () => {
       setDrawerOpen(false);
@@ -1692,6 +1746,19 @@
       return `${m}:${String(rem).padStart(2, '0')}`;
     }
 
+    function setTimerPausedUI(isPaused) {
+      const statEl = document.getElementById('stat-timer');
+      const pauseEl = document.getElementById('timer-pause-indicator');
+      if (!statEl || !pauseEl) return;
+      if (isPaused) {
+        pauseEl.classList.remove('hidden');
+        statEl.className = 'text-xs sm:text-sm font-bold text-orange-400 leading-tight';
+      } else {
+        pauseEl.classList.add('hidden');
+        statEl.className = 'text-xs sm:text-sm font-bold text-amber-300 leading-tight';
+      }
+    }
+
     function startTimedCountdownIfNeeded() {
       clearInterval(timerInterval);
       const timerBox = document.getElementById('timer-box');
@@ -1699,26 +1766,26 @@
 
       if (state.mode !== 'timed' && !useExerciseTimer) {
         timerBox.classList.add('hidden');
+        setTimerPausedUI(false);
         return;
       }
 
       timerBox.classList.remove('hidden');
+      setTimerPausedUI(false);
       timeLeft = state.mode === 'timed' ? 60 : state.exerciseTimeLimitMin * 60;
       document.getElementById('stat-timer').textContent = formatTimeMMSS(timeLeft);
 
       timerInterval = setInterval(() => {
         if (levelLocked) return;
-        // Časomíra pro časový limit cvičení se odečítá jen když se noty pohybují po osnově
-        if (useExerciseTimer && !notesAreMoving) return;
+        if (useExerciseTimer && !notesAreMoving) {
+          setTimerPausedUI(true);
+          return;
+        }
+        setTimerPausedUI(false);
         timeLeft--;
         document.getElementById('stat-timer').textContent = formatTimeMMSS(timeLeft);
         if (timeLeft <= 0) {
           clearInterval(timerInterval);
-          updateAccountRecords({
-            combo: sessionMaxCombo,
-            speed: currentSpeed,
-            timedScore: state.mode === 'timed' ? completedInLevel : null
-          });
           finishLevel(true);
         }
       }, 1000);
@@ -2063,7 +2130,9 @@
       stopMetronome();
       clearCountdown();
       clearInterval(timerInterval);
+      setTimerPausedUI(false);
       notesAreMoving = false;
+      activeMovingSeconds = 0;
       exerciseActive = false;
       troubleModeActive = false;
       timedInfiniteQueue = [];
@@ -2121,6 +2190,7 @@
 
       clearCountdown();
       clearInterval(timerInterval);
+      setTimerPausedUI(false);
       timedInfiniteQueue = [];
       completedInLevel = 0;
       wrongCount = 0;
@@ -2131,6 +2201,7 @@
       particles = [];
       currentSpeed = state.bpm;
       notesAreMoving = false;
+      activeMovingSeconds = 0;
 
       const timerBox = document.getElementById('timer-box');
       if (state.mode === 'timed') {
@@ -2148,7 +2219,6 @@
       syncSpeedUI();
       updateComboUI(false);
       document.getElementById('level-complete-modal').classList.add('hidden');
-      hostSignModal.classList.add('hidden');
 
       levelLocked = false;
       const goal = getCurrentGoalCount();
@@ -2237,16 +2307,11 @@
       stopMetronome();
       clearCountdown();
       clearInterval(timerInterval);
+      setTimerPausedUI(false);
       notesAreMoving = false;
       levelLocked = true;
       activeNotes = [];
       playFanfareSfx();
-
-      updateAccountRecords({
-        combo: sessionMaxCombo,
-        speed: currentSpeed,
-        timedScore: state.mode === 'timed' ? completedInLevel : null
-      });
 
       const song = getActiveSong();
       const prof = getProfile(state.activeAccount);
@@ -2260,6 +2325,33 @@
       if (starsEarned > 0) {
         prof.stars[pKey] = Math.max(Number(prof.stars[pKey] || 0), starsEarned);
         saveState();
+      }
+
+      // Zápis do nového žebříčku / historie pouze u skutečně dokončeného cvičení (ochrana proti proklikání)
+      let isNewRecord = false;
+      let savedEntry = null;
+      if (!song && exerciseActive && !troubleModeActive && state.mode !== 'timed') {
+        if (fromTimer && state.exerciseTimeLimitMin > 0 && completedInLevel > 0) {
+          const res = recordExerciseHistoryEntry({
+            type: 'time',
+            target: state.exerciseTimeLimitMin,
+            notes: completedInLevel,
+            wrong: wrongCount,
+            durationSec: state.exerciseTimeLimitMin * 60
+          });
+          isNewRecord = res.isNewRecord;
+          savedEntry = res.entry;
+        } else if (!fromTimer && state.exerciseTimeLimitMin === 0 && completedInLevel >= state.goalNotes) {
+          const res = recordExerciseHistoryEntry({
+            type: 'notes',
+            target: state.goalNotes,
+            notes: completedInLevel,
+            wrong: wrongCount,
+            durationSec: Math.max(1, Math.round(activeMovingSeconds))
+          });
+          isNewRecord = res.isNewRecord;
+          savedEntry = res.entry;
+        }
       }
 
       const newTotalStars = getTotalStars();
@@ -2291,13 +2383,19 @@
       document.getElementById('complete-stars-summary').textContent = `Získal jsi ${starsEarned} ${starWord} (${starsEarned} / 3)`;
       document.getElementById('complete-next-level-hint').textContent = formatNextThemeText(newTotalStars);
 
+      const recBadge = document.getElementById('complete-record-badge');
+      recBadge.classList.toggle('hidden', !isNewRecord);
+
+      const detailEl = document.getElementById('complete-exercise-detail');
+      if (savedEntry) {
+        detailEl.textContent = `Čistý čas: ${formatDurationCompact(savedEntry.durationSec)} | Přesnost: ${savedEntry.accuracy}% | Chyby: ${savedEntry.wrong}`;
+        detailEl.classList.remove('hidden');
+      } else {
+        detailEl.classList.add('hidden');
+      }
+
       const unlockEl = document.getElementById('complete-unlock-msg');
       if (unlockMsgs.length) { unlockEl.textContent = unlockMsgs.join(' '); unlockEl.classList.remove('hidden'); } else unlockEl.classList.add('hidden');
-
-      if (state.activeAccount === 'Host' && hasHostPlacedInTop3()) {
-        openMandatoryHostSignatureModal();
-        return;
-      }
 
       document.getElementById('level-complete-modal').classList.remove('hidden');
       setFeedback(`⭐ Získáno ${starsEarned} ${starWord}`, 'ok');
@@ -2308,7 +2406,6 @@
 
     function handleNoteInput(midi) {
       const now = performance.now();
-      // Ochrana proti dvojitému signálu stejné klávesy během 120 ms
       if (midi === lastMidiInput && now - lastMidiInputTime < 120) {
         return;
       }
@@ -2340,7 +2437,6 @@
         decayTroubleNote(target.midi);
         completedInLevel++; comboStreak++;
         if (comboStreak > sessionMaxCombo) sessionMaxCombo = comboStreak;
-        updateAccountRecords({ combo: sessionMaxCombo, speed: currentSpeed, timedScore: state.mode === 'timed' ? completedInLevel : null });
         const tierInfo = getComboTier(comboStreak);
         updateComboUI(true);
         spawnSparks(target.x, 100, 4, tierInfo.tier > 0 ? tierInfo.color : '#22c55e');
@@ -2357,7 +2453,6 @@
           const nextSpeed = Math.min(MAX_SPEED, currentSpeed + 5);
           if (nextSpeed > currentSpeed) {
             currentSpeed = nextSpeed; acceleratedNow = true;
-            updateAccountRecords({ combo: sessionMaxCombo, speed: currentSpeed });
             syncSpeedUI(); playAccelSfx();
           }
         }
@@ -2487,6 +2582,7 @@
         }
       }
       notesAreMoving = anyNoteMoved;
+      if (anyNoteMoved && !levelLocked && !countdownActive) activeMovingSeconds += dt;
 
       const comboTier = getComboTier(comboStreak);
 
@@ -2830,7 +2926,7 @@
 
     document.getElementById('btn-export-data').addEventListener('click', () => {
       try {
-        const payload = { app: 'maty_trenazer', version: 1, exportedAt: new Date().toISOString(), accounts: state.accounts };
+        const payload = { app: 'maty_trenazer', version: 2, exportedAt: new Date().toISOString(), accounts: state.accounts };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -2911,7 +3007,7 @@
       renderSongSelect();
       updateStatsUI();
       renderLeaderboardBody();
-      setFeedback(`🗑️ Hvězdičky a rekordy účtu ${state.activeAccount} byly vynulovány.`, 'neutral');
+      setFeedback(`🗑️ Hvězdičky a historie účtu ${state.activeAccount} byly vynulovány.`, 'neutral');
     });
 
     document.getElementById('btn-replay-level').addEventListener('click', () => {
@@ -3038,6 +3134,7 @@
         document.getElementById('stat-timer').textContent = formatTimeMMSS(timeLeft);
       } else if (!(exerciseActive && !troubleModeActive && state.exerciseTimeLimitMin > 0)) {
         clearInterval(timerInterval);
+        setTimerPausedUI(false);
         timerBox.classList.add('hidden');
       }
       updateStatsUI();
